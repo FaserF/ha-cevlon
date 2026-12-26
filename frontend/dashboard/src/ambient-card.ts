@@ -82,19 +82,9 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
   private _wallpaperReady = false;
   private _readyDispatched = false;
 
-  private readonly _onOfflineChange = (ev: Event): void => {
-    const detail = (ev as CustomEvent<{ offline?: boolean }>).detail;
-    this._offline = detail?.offline ?? isHaOffline(this.hass, window);
-  };
-  private readonly _onSpatialChange = (ev: Event): void => {
-    const detail = (ev as CustomEvent<SpatialBridgeDetail>).detail;
-    this._spatialBridge = detail ?? window.__faserfSpatialDepth;
-  };
-
-  private readonly _onStepEvent = (ev: Event): void => {
-    const dir = (ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1;
-    this._stepSpotlight(dir);
-  };
+  private readonly _onOfflineChange = (ev: Event): void => { this._offline = (ev as CustomEvent<{ offline?: boolean }>).detail?.offline ?? isHaOffline(this.hass, window); };
+  private readonly _onSpatialChange = (ev: Event): void => { this._spatialBridge = (ev as CustomEvent<SpatialBridgeDetail>).detail ?? window.__faserfSpatialDepth; };
+  private readonly _onStepEvent = (ev: Event): void => { this._stepSpotlight((ev as CustomEvent<{ dir?: number }>).detail?.dir ?? 1); };
   private readonly _onKeyDown = (ev: KeyboardEvent): void => {
     if (ev.key === "ArrowRight") { ev.preventDefault(); this._stepSpotlight(1); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); this._stepSpotlight(-1); }
@@ -463,7 +453,12 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const { pinned, secondary } = buildKpis(snap, this._payload, { showSmarthome, showMedia, isDe });
     const stagePills = stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3);
 
-    const dimOpacity = computeIdleDimOpacity(this._dimOpacity(), elapsedMin, snap.scenario === "night-clock");
+    const dimOpacity = computeIdleDimOpacity(
+      this._dimOpacity(),
+      elapsedMin,
+      snap.scenario === "night-clock",
+      Boolean(this._spatialBridge),
+    );
     const spatial = resolveEffectiveSpatialState({
       configuredMode: this._cfg.spatial_depth_mode ?? this._settings.spatial_depth_mode ?? this._payload?.settings?.spatial_depth_mode,
       bridge: this._spatialBridge,

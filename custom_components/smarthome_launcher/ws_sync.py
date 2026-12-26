@@ -30,13 +30,21 @@ DEFAULT_AMBIENT_SETTINGS: dict[str, Any] = {
     "show_seconds": False,
     "energy_saver": True,
     "show_notifications": True,
-    "show_ai_briefing": True,
+    "show_ai_briefing": False,
     "show_appliances": True,
     "show_transit": True,
-    "show_news": True,
+    "show_news": False,
+    "show_alerts": True,
+    "show_weather_warnings": True,
+    "show_all_day_events": True,
+    "show_integrations": False,
     "show_media_picks": True,
     "show_fleet_pill": True,
     "living_room_chat_privacy": True,
+    "layout_mode": "unified",
+    "calendar_lookahead_hours": 48,
+    "excluded_alert_entities": "",
+    "excluded_calendars": "",
     "dim_level": 0.35,
     "spatial_depth_mode": "subtle",
     "force_locale": "auto",
@@ -60,12 +68,17 @@ _BOOL_KEYS = frozenset(
         "show_appliances",
         "show_transit",
         "show_news",
+        "show_alerts",
+        "show_weather_warnings",
+        "show_all_day_events",
+        "show_integrations",
         "show_media_picks",
         "show_fleet_pill",
         "living_room_chat_privacy",
         "wallpaper_motion",
     }
 )
+_VALID_LAYOUT_MODES = frozenset({"unified", "auto_scenarios"})
 
 
 def _get_store(hass: HomeAssistant, key: str) -> Store[dict[str, Any]]:
@@ -92,6 +105,15 @@ def sanitize_ambient_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
     for key in ("wallpaper_source", "custom_url"):
         if isinstance(raw.get(key), str):
             merged[key] = raw[key].strip()[:512]
+    for key in ("excluded_alert_entities", "excluded_calendars"):
+        if isinstance(raw.get(key), str):
+            merged[key] = raw[key].strip()[:1024]
+    if isinstance(raw.get("calendar_lookahead_hours"), (int, float)):
+        merged["calendar_lookahead_hours"] = max(12, min(168, int(raw["calendar_lookahead_hours"])))
+    raw_layout = raw.get("layout_mode")
+    if isinstance(raw_layout, str):
+        nl = raw_layout.strip().lower()
+        merged["layout_mode"] = nl if nl in _VALID_LAYOUT_MODES else "unified"
     raw_spatial = raw.get("spatial_depth_mode")
     if isinstance(raw_spatial, str):
         norm = raw_spatial.strip().lower()

@@ -50,6 +50,7 @@ export interface AmbientCardConfig {
   news_query?: string;
   news_rss_urls?: string[];
   show_alerts?: boolean;
+  layout_mode?: "unified" | "auto_scenarios";
   spatial_depth_mode?: "off" | "subtle" | "cinema";
 }
 
@@ -314,6 +315,7 @@ export function buildAmbientSnapshot(
     hasWarning,
     hour: now.getHours(),
     powerWatts: energyNum ?? 0,
+    layoutMode: cfg.layout_mode,
   });
 
   const weatherState = cfg.weather_entity ? hass?.states[cfg.weather_entity] : undefined;
@@ -445,18 +447,6 @@ export function buildInsightCards(
   const allDayCal = snap.calendarEvents.filter((c) => c.isAllDay);
   items.splice(Math.min(items.length, 1), 0, ...timedCal);
   items.push(...allDayCal);
-
-  if (!items.length) {
-    items.push({
-      category: "SMART HOME AMBIENT",
-      icon: "✨",
-      title: isDe ? "Home Assistant Live" : "Home Assistant Live",
-      subtitle: isDe
-        ? "Bereit für Wetter, Pendeln, Medien und Briefings."
-        : "Ready for weather, commute, media, and briefings.",
-      accent_hex: "oklch(0.75 0.14 235)",
-    });
-  }
   return items;
 }
 

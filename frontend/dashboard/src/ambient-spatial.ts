@@ -37,7 +37,7 @@ export function resolveEffectiveSpatialState(opts: {
 }): EffectiveSpatialState {
   const rawMode = opts.bridge?.mode ?? opts.configuredMode;
   const mode = normalizeSpatialMode(rawMode);
-  if (mode === "off" || opts.reducedMotion || opts.scenario === "night-clock" || opts.bridge?.nightFlat) {
+  if (mode === "off" || opts.reducedMotion) {
     return { mode: "off", intensity: 0 };
   }
   const opacityFactor = Math.max(0, Math.min(1, 1 - Math.max(0, Math.min(1, opts.dimOpacity))));
@@ -46,12 +46,8 @@ export function resolveEffectiveSpatialState(opts: {
       ? Math.max(0, Math.min(1, opts.bridge.dimFactor))
       : 1;
   const effectiveDimFactor = Math.min(opacityFactor, bridgeFactor);
-  if (effectiveDimFactor <= SPATIAL_DIM_FLAT_THRESHOLD) {
-    return { mode: "off", intensity: 0 };
-  }
-  const intensity =
-    effectiveDimFactor >= SPATIAL_DIM_RAMP_START
-      ? 1
-      : (effectiveDimFactor - SPATIAL_DIM_FLAT_THRESHOLD) / (SPATIAL_DIM_RAMP_START - SPATIAL_DIM_FLAT_THRESHOLD);
+  // Smooth continuous attenuation instead of an abrupt shutoff cliff mid-idle.
+  const floor = opts.scenario === "night-clock" || opts.bridge?.nightFlat ? 0.18 : 0.25;
+  const intensity = Math.max(floor, Math.min(1, effectiveDimFactor));
   return { mode, intensity: Number(intensity.toFixed(3)) };
 }

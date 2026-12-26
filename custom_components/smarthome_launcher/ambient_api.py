@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .ambient_calendar import format_calendar_insight as _format_calendar_insight
 from .ambient_inbox import (
     AmbientActionView,
     build_spotlight_stage,
@@ -155,29 +156,51 @@ def _collect_insights(
     location: str,
     commute: dict[str, Any] | None,
     calendars: list[str],
+    *,
+    is_de: bool = False,
+    lookahead_hours: int = 48,
+    show_all_day: bool = True,
+    excluded_calendars: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     insights: list[dict[str, Any]] = []
     if warning:
+        sub = f"{'Wetterwarnung aktiv' if is_de else 'Active weather advisory'}" + (f" · {location}" if location else "")
         insights.append(
             {
                 "category": "WEATHER WARNING",
                 "icon": "⚠️",
                 "title": warning,
-                "subtitle": location,
+                "subtitle": sub,
+                "accent_hex": "#F2B8B5",
             }
         )
-    for cal_eid in calendars[:4]:
+    now_local = dt_util.now()
+    skip_cals = {c.strip().lower() for c in (excluded_calendars or set()) if c and c.strip()}
+    for cal_eid in calendars[:6]:
+        if cal_eid.lower() in skip_cals:
+            continue
         cal_st = hass.states.get(cal_eid)
-        msg = cal_st.attributes.get("message") if cal_st else None
-        if isinstance(msg, str) and msg.strip():
-            insights.append(
-                {
-                    "category": "CALENDAR",
-                    "icon": "📅",
-                    "title": msg.strip(),
-                    "subtitle": str(cal_st.attributes.get("start_time") or ""),
-                }
-            )
+        if not cal_st or cal_st.state in {"unavailable", "unknown"}:
+            continue
+        formatted = _format_calendar_insight(
+            dict(cal_st.attributes or {}),
+            now_local,
+            is_de,
+            lookahead_hours=lookahead_hours,
+            show_all_day=show_all_day,
+        )
+        if not formatted:
+            continue
+        cat, subtitle = formatted
+        insights.append(
+            {
+                "category": cat,
+                "icon": "📅",
+                "title": str(cal_st.attributes.get("message") or "").strip(),
+                "subtitle": subtitle,
+                "accent_hex": "#C5B3F2",
+            }
+        )
     return insights
 
 
@@ -345,9 +368,41 @@ async def async_build_ambient_snapshot(
         watts=energy["watts"],
     )
 
-    insights = _collect_insights(hass, warning, weather["location"], commute, calendars)
-    show_alerts = bool(card_cfg.get("show_alerts", True))
-    alerts = collect_smarthome_alerts(hass, german=is_de) if show_alerts else []
+    lookahead_hours = int(
+        card_cfg.get("calendar_lookahead_hours", ambient_settings.get("calendar_lookahead_hours", 48)) or 48
+    )
+    show_all_day = bool(
+        card_cfg.get("show_all_day_events", ambient_settings.get("show_all_day_events", True))
+    )
+    excl_cals_raw = card_cfg.get("excluded_calendars") or ambient_settings.get("excluded_calendars") or ""
+    excluded_cals = (
+        {x.strip() for x in excl_cals_raw.split(",")}
+        if isinstance(excl_cals_raw, str)
+        else set(excl_cals_raw)
+    )
+    excl_alerts_raw = card_cfg.get("excluded_alert_entities") or ambient_settings.get("excluded_alert_entities") or ""
+    excluded_alerts = (
+        {x.strip() for x in excl_alerts_raw.split(",")}
+        if isinstance(excl_alerts_raw, str)
+        else set(excl_alerts_raw)
+    )
+    insights = _collect_insights(
+        hass,
+        warning,
+        weather["location"],
+        commute,
+        calendars,
+        is_de=is_de,
+        lookahead_hours=lookahead_hours,
+        show_all_day=show_all_day,
+        excluded_calendars=excluded_cals,
+    )
+    show_alerts = bool(card_cfg.get("show_alerts", ambient_settings.get("show_alerts", True)))
+    alerts = (
+        collect_smarthome_alerts(hass, german=is_de, excluded_entities=excluded_alerts)
+        if show_alerts
+        else []
+    )
     for al in alerts[:2]:
         insights.append(
             {
@@ -359,7 +414,7 @@ async def async_build_ambient_snapshot(
             }
         )
     enable_news = bool(
-        card_cfg.get("enable_news", opts.get("ambient_enable_news", False))
+        card_cfg.get("enable_news", opts.get("ambient_enable_news", ambient_settings.get("show_news", False)))
     )
     news_items = await async_fetch_ambient_news(
         hass,
@@ -436,11 +491,16 @@ async def async_build_ambient_snapshot(
         ),
         "force_locale": force_locale,
         "wallpaper_motion": wallpaper_motion,
+        "layout_mode": str(card_cfg.get("layout_mode", ambient_settings.get("layout_mode", "unified"))),
+        "show_all_day_events": show_all_day,
+        "calendar_lookahead_hours": lookahead_hours,
+        "show_alerts": show_alerts,
+        "show_news": enable_news,
     }
     active_notices = get_active_notices(
         hass, living_room_privacy=bool(settings.get("living_room_chat_privacy", True))
     )
-    appliances = collect_running_appliances(hass)
+    appliances = collect_running_appliances(hass, german=is_de)
     spotlight_stage = build_spotlight_stage(
         notices=active_notices,
         appliances=appliances,

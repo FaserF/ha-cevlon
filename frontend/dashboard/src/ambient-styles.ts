@@ -193,14 +193,14 @@ export const ambientCardStyles = css`
     margin-top: 0.55rem;
   }
   .chip {
-    background: rgba(15, 23, 42, 0.17);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    padding: 0.3rem 0.72rem;
-    border-radius: 10px;
+    background: rgba(24, 28, 36, 0.50);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.34rem 0.78rem;
+    border-radius: 999px;
     font-size: 0.94rem;
     color: var(--ambient-fg);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
   }
   .warn {
     background: rgba(185, 28, 28, 0.76);
@@ -249,12 +249,12 @@ export const ambientCardStyles = css`
   .card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(155deg, rgba(15, 23, 42, 0.22), rgba(11, 17, 32, 0.16));
-    backdrop-filter: blur(14px) saturate(1.2);
+    background: linear-gradient(155deg, rgba(24, 28, 36, 0.56), rgba(18, 21, 28, 0.44));
+    backdrop-filter: blur(18px) saturate(1.12);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 20px;
-    padding: 1.05rem 1.35rem;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    border-radius: 24px;
+    padding: 1.1rem 1.4rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   .card.urgent { background: linear-gradient(155deg, rgba(69, 10, 10, 0.42), rgba(28, 12, 18, 0.30)); border-color: rgba(248, 113, 113, 0.45); }
   .snap-thumb { width: 92px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18); }

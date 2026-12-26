@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -14,80 +15,135 @@ _URGENT_TIERS = frozenset({"urgent", "critical"})
 _PINNABLE_KINDS = frozenset(
     {"camera_alert", "live_appliance", "weather_warning", "fleet_critical"}
 )
+_ISO_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
+_NOISY_APPLIANCE_SUFFIXES = (
+    "finish_time", "end_time", "start_time", "remaining_time", "program", "programm",
+    "last_done", "letzter", "power", "energy", "voltage", "current", "kwh",
+    "door", "tuer", "child_lock", "remote_control", "remote_start", "beep", "sound",
+    "brightness", "water_hardness", "salt", "rinse_aid", "temperature", "spin_speed",
+)
 
 
-def collect_running_appliances(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Collect active HA timer.* entities and kitchen/laundry appliance states."""
+def _format_countdown(rem_sec: int, end_local: Any | None, german: bool) -> str:
+    if rem_sec <= 0:
+        return "Fertig" if german else "Done"
+    mins = rem_sec // 60
+    if mins < 1:
+        base = f"Noch {rem_sec} Sek" if german else f"{rem_sec}s left"
+    elif mins < 60:
+        base = f"Noch {mins} Min" if german else f"{mins} min left"
+    else:
+        hrs, rmin = divmod(mins, 60)
+        base = (f"Noch {hrs} Std {rmin} Min" if rmin else f"Noch {hrs} Std") if german else (f"{hrs}h {rmin}m left" if rmin else f"{hrs}h left")
+    if end_local is not None:
+        hhmm = end_local.strftime("%H:%M")
+        done_word = "Fertig" if german else "Done"
+        return f"{base} · {done_word} {hhmm}"
+    return base
+
+
+def _clean_appliance_key(eid: str) -> str:
+    slug = eid.split(".", 1)[-1].lower()
+    for token in ("_operation_state", "_state", "_status", "_progress", "_timer"):
+        if slug.endswith(token):
+            slug = slug[: -len(token)]
+    return slug
+
+
+def collect_running_appliances(hass: HomeAssistant, german: bool = False) -> list[dict[str, Any]]:
+    """Collect active HA timer.* and real running appliance states (zero raw timestamps)."""
     now = dt_util.utcnow()
     cards: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
     for st in hass.states.async_all():
         eid = st.entity_id
-        state = str(st.state or "").strip().lower()
-        if eid.startswith("timer.") and state == "active":
-            name = str(st.attributes.get("friendly_name") or eid.replace("timer.", ""))
-            finishes_raw = st.attributes.get("finishes_at")
+        low_eid = eid.lower()
+        state = str(st.state or "").strip()
+        state_low = state.lower()
+        attrs = st.attributes or {}
+        dc = str(attrs.get("device_class") or "").lower()
+        if eid.startswith("timer.") and state_low == "active":
+            name = str(attrs.get("friendly_name") or eid.replace("timer.", "").replace("_", " ").title()).strip()
+            finishes_raw = attrs.get("finishes_at")
             rem_min: int | None = None
-            eta_label = "Active"
+            rem_s = 0
+            eta_label = "Läuft" if german else "Active"
             if isinstance(finishes_raw, str) and finishes_raw:
                 dt_end = dt_util.parse_datetime(finishes_raw)
                 if dt_end is not None:
-                    rem_s = max(0, int((dt_util.as_utc(dt_end) - now).total_seconds()))
+                    dt_end_utc = dt_util.as_utc(dt_end)
+                    rem_s = max(0, int((dt_end_utc - now).total_seconds()))
                     rem_min = max(0, rem_s // 60)
-                    eta_label = f"{rem_min}m" if rem_min > 0 else f"{rem_s}s"
+                    eta_label = _format_countdown(rem_s, dt_util.as_local(dt_end_utc), german)
             cards.append(
                 {
                     "id": eid,
                     "name": name,
-                    "state_label": "Running",
+                    "state_label": "Timer",
                     "eta_minutes": rem_min,
                     "eta_label": eta_label,
                     "icon": "⏱️",
-                    "accent_hex": "#38BDF8",
+                    "accent_hex": "#A8C7FA",
                     "urgent": rem_min is not None and rem_min <= 1,
                 }
             )
         elif any(
-            k in eid
+            k in low_eid
             for k in (
                 "washing_machine",
                 "dishwasher",
                 "dryer",
                 "airfryer",
                 "rice_cooker",
+                "waschmaschine",
+                "spuelmaschine",
+                "geschirrspueler",
+                "trockner",
             )
         ):
-            if state in (
-                "unknown",
-                "unavailable",
-                "off",
-                "idle",
-                "stop",
-                "0",
-                "0.0",
-                "none",
-                "",
+            if dc in ("timestamp", "date", "power", "energy", "voltage", "current", "temperature", "duration"):
+                continue
+            if _ISO_TS_RE.match(state):
+                continue
+            if any(sfx in low_eid for sfx in _NOISY_APPLIANCE_SUFFIXES):
+                continue
+            if state_low in (
+                "unknown", "unavailable", "off", "idle", "stop", "stopped",
+                "0", "0.0", "none", "", "ready", "standby",
             ):
                 continue
-            name = str(
-                st.attributes.get("friendly_name")
-                or eid.split(".", 1)[-1].replace("_", " ").title()
-            )
-            pct_raw = st.attributes.get("progress") or st.attributes.get(
-                "progress_percent"
-            )
+            dedupe_key = _clean_appliance_key(low_eid)
+            if dedupe_key in seen_keys:
+                continue
+            seen_keys.add(dedupe_key)
+            name = str(attrs.get("friendly_name") or eid.split(".", 1)[-1].replace("_", " ").title()).strip()
+            pct_raw = attrs.get("progress") or attrs.get("progress_percent")
             pct = int(float(pct_raw)) if isinstance(pct_raw, (int, float)) else None
-            urgent = state in ("done", "finished", "fertig", "error", "alert")
+            raw_eta = str(attrs.get("eta") or attrs.get("finish_time") or "").strip()
+            eta_label = ""
+            if raw_eta:
+                dt_end = dt_util.parse_datetime(raw_eta)
+                if dt_end is not None:
+                    dt_end_utc = dt_util.as_utc(dt_end)
+                    rem_s = max(0, int((dt_end_utc - now).total_seconds()))
+                    eta_label = _format_countdown(rem_s, dt_util.as_local(dt_end_utc), german)
+                elif not _ISO_TS_RE.match(raw_eta):
+                    eta_label = raw_eta
+            urgent = state_low in ("done", "finished", "fertig", "error", "alert")
+            clean_state = (
+                ("Fertig" if german else "Finished") if state_low in ("done", "finished", "fertig")
+                else ("Läuft" if german else "Running") if state_low in ("run", "running", "active", "on")
+                else state.replace("_", " ").title()
+            )
             cards.append(
                 {
                     "id": eid,
                     "name": name,
-                    "state_label": state.title(),
-                    "progress_percent": max(0, min(100, pct))
-                    if pct is not None
-                    else None,
-                    "eta_label": str(st.attributes.get("eta") or ""),
-                    "icon": "🧺" if ("wash" in eid or "dry" in eid) else "🍳",
-                    "accent_hex": "#EF4444" if urgent else "#F59E0B",
+                    "state_label": clean_state,
+                    "progress_percent": max(0, min(100, pct)) if pct is not None else None,
+                    "eta_label": eta_label,
+                    "icon": "🧺" if ("wash" in low_eid or "dry" in low_eid or "trock" in low_eid) else "🍳",
+                    "accent_hex": "#F2B8B5" if urgent else "#F3C38B",
                     "urgent": urgent,
                 }
             )
@@ -193,9 +249,11 @@ def build_spotlight_stage(
             continue
         if kind == "calendar" and not settings.get("show_calendar", True):
             continue
-        if kind == "news" and not settings.get("show_news", True):
+        if kind == "news" and not settings.get("show_news", False):
             continue
-        if kind == "ai_briefing" and not settings.get("show_ai_briefing", True):
+        if kind == "weather_warning" and not settings.get("show_weather_warnings", True):
+            continue
+        if kind == "ai_briefing" and not settings.get("show_ai_briefing", False):
             continue
         tier = "urgent" if kind == "weather_warning" or "ALERT" in cat else "ambient"
         items.append(

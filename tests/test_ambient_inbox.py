@@ -61,7 +61,7 @@ def test_spotlight_stage_adaptive_one_to_two_and_pill_cap() -> None:
             {"category": "AI BRIEFING", "title": "Good morning", "subtitle": "Sunny"}
         ],
         kpis=["⚡ 200 W", "💡 2", "🚆 On time", "Overflow"],
-        settings={"show_fleet_pill": True},
+        settings={"show_fleet_pill": True, "show_ai_briefing": True},
         local_hour=9,
         fleet_pill="🤖 1 agent",
     )

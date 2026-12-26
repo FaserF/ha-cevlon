@@ -120,20 +120,23 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean, liveIcons
 function renderInsightsGrid(ctx: AmbientRenderContext) {
   const { snap, showMedia, cards } = ctx;
   const alertItem = snap.alerts?.[0];
+  const hasTopPills = Boolean(alertItem) || (showMedia && Boolean(snap.media));
+  if (!hasTopPills && cards.length === 0) return nothing;
   return html`
-    ${alertItem
+    ${hasTopPills
       ? html`
           <div class="mid">
-            <div class="pill alert ${alertItem.severity === "critical" ? "critical" : ""}">
-              ⚠️ ${alertItem.title}${alertItem.detail ? ` — ${alertItem.detail}` : ""}
-            </div>
+            ${alertItem
+              ? html`<div class="pill alert ${alertItem.severity === "critical" ? "critical" : ""}">
+                  ⚠️ ${alertItem.title}${alertItem.detail ? ` — ${alertItem.detail}` : ""}
+                </div>`
+              : nothing}
             ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
           </div>
         `
-      : showMedia && snap.media
-        ? html`<div class="mid"><div class="pill media">🎵 ${snap.media.title}</div></div>`
-        : nothing}
-    <div class="insights ${ctx.hasPinnedAlert && cards.length > 1 ? "split" : ""}">
+      : nothing}
+    ${cards.length > 0
+      ? html`<div class="insights ${ctx.hasPinnedAlert && cards.length > 1 ? "split" : ""}">
       ${cards.map((c, idx) => {
         const qrSrc = buildQrDataUrl(c.qr_url);
         const isUrgent = c.triage_tier === "urgent" || c.triage_tier === "critical" || c.kind === "camera_alert";
@@ -165,7 +168,8 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
           </div>
         `;
       })}
-    </div>
+    </div>`
+      : nothing}
   `;
 }
 

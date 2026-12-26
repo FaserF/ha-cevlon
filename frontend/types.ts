@@ -55,6 +55,12 @@ export interface AmbientSettings {
   spatial_depth_mode?: "off" | "subtle" | "cinema";
   force_locale?: "auto" | "de" | "en";
   wallpaper_motion?: boolean;
+  layout_mode?: "unified" | "auto_scenarios";
+  show_all_day_events?: boolean;
+  calendar_lookahead_hours?: number;
+  show_alerts?: boolean;
+  show_news?: boolean;
+  show_integrations?: boolean;
 }
 
 export interface AmbientWallpaper {

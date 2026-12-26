@@ -35,12 +35,14 @@ export function staticOnlyPool(pool: AmbientWallpaper[]): AmbientWallpaper[] {
 export function computeIdleDimOpacity(
   baseDim: number,
   elapsedMinutes: number,
-  isNight: boolean
+  isNight: boolean,
+  hostControlsDim = false
 ): number {
-  if (isNight) return 0.72;
   const clampedBase = Math.min(0.95, Math.max(0.08, baseDim));
-  if (elapsedMinutes < 5) return clampedBase;
-  const rampTarget = Math.max(clampedBase, 0.62);
-  const progress = Math.min(1, (elapsedMinutes - 5) / 10);
+  if (hostControlsDim) return clampedBase;
+  if (isNight) return Math.max(clampedBase, 0.62);
+  if (elapsedMinutes < 10) return clampedBase;
+  const rampTarget = Math.max(clampedBase, 0.58);
+  const progress = Math.min(1, (elapsedMinutes - 10) / 20);
   return Number((clampedBase + (rampTarget - clampedBase) * progress).toFixed(2));
 }

@@ -20,7 +20,26 @@ _CACHE_TTL_SEC = 900.0
 _NEWS_CACHE: dict[str, tuple[float, list[dict[str, str]]]] = {}
 
 _SECURITY_CLASSES = frozenset(
-    {"smoke", "gas", "moisture", "tamper", "carbon_monoxide", "problem"}
+    {"smoke", "gas", "moisture", "tamper", "carbon_monoxide"}
+)
+_HAZARD_LABELS_DE = {
+    "smoke": "Rauchmelder ausgelöst",
+    "gas": "Gasalarm aktiv",
+    "moisture": "Wasserleck erkannt",
+    "tamper": "Manipulation erkannt",
+    "carbon_monoxide": "CO-Warnung aktiv",
+}
+_HAZARD_LABELS_EN = {
+    "smoke": "Smoke alarm triggered",
+    "gas": "Gas alert active",
+    "moisture": "Water leak detected",
+    "tamper": "Tamper detected",
+    "carbon_monoxide": "CO warning active",
+}
+_NOISY_ALERT_HINTS = (
+    "router", "wifi", "wi-fi", "2.4 ghz", "5 ghz", "rssi", "uptime", "update",
+    "diagnostic", "status_led", "led indicator", "child lock", "programm",
+    "program", "last_done", "letzter", "remind", "assistent", "mydealz",
 )
 _APPLIANCE_HINTS = (
     "washer",
@@ -30,8 +49,32 @@ _APPLIANCE_HINTS = (
     "waschmaschine",
     "trockner",
     "spülmaschine",
+    "geschirrspüler",
 )
 _DONE_STATES = frozenset({"done", "finished", "complete", "completed", "fertig"})
+
+
+def _format_active_since(last_changed: Any, german: bool) -> str:
+    if not last_changed:
+        return ""
+    try:
+        from homeassistant.util import dt as dt_util
+
+        dt_obj = dt_util.parse_datetime(str(last_changed)) if isinstance(last_changed, str) else last_changed
+        if dt_obj is None:
+            return ""
+        mins = max(0, int((dt_util.utcnow() - dt_util.as_utc(dt_obj)).total_seconds() // 60))
+    except (TypeError, ValueError):
+        return ""
+    if mins < 1:
+        return "gerade eben" if german else "just now"
+    if mins < 60:
+        return f"seit {mins} Min" if german else f"for {mins}m"
+    hours, rem = divmod(mins, 60)
+    if hours < 24:
+        return (f"seit {hours} Std {rem} Min" if rem else f"seit {hours} Std") if german else (f"for {hours}h {rem}m" if rem else f"for {hours}h")
+    days = hours // 24
+    return f"seit {days} Tag" if days == 1 and german else (f"seit {days} Tagen" if german else f"for {days}d")
 
 
 def _locale_params(hass: HomeAssistant) -> tuple[str, str, str]:
@@ -158,59 +201,76 @@ async def async_fetch_ambient_news(
     return merged
 
 
-def collect_smarthome_alerts(hass: HomeAssistant, german: bool = False) -> list[dict[str, str]]:
-    """Collect prioritized window/door/security/appliance alerts from HA state machine."""
+def collect_smarthome_alerts(
+    hass: HomeAssistant,
+    german: bool = False,
+    excluded_entities: set[str] | frozenset[str] | None = None,
+) -> list[dict[str, str]]:
+    """Collect prioritized actionable alerts with specific hazard & duration context."""
+    excluded = {e.strip().lower() for e in (excluded_entities or ()) if e and e.strip()}
     alerts: list[dict[str, str]] = []
     for st in hass.states.async_all():
         eid = st.entity_id
+        if eid.lower() in excluded:
+            continue
         state = str(st.state or "").lower()
         if state in {"unavailable", "unknown", ""}:
             continue
         attrs = st.attributes or {}
-        name = str(attrs.get("friendly_name") or eid)
+        name = str(attrs.get("friendly_name") or eid).strip()
         low_text = f"{eid} {name}".lower()
+        if any(hint in low_text for hint in _NOISY_ALERT_HINTS):
+            continue
         dc = str(attrs.get("device_class") or "").lower()
         domain = eid.split(".", 1)[0]
+        since = _format_active_since(getattr(st, "last_changed", None), german)
+        room = str(attrs.get("area_name") or attrs.get("room") or "").strip()
+
+        def _detail(base: str) -> str:
+            return " · ".join(p for p in (base, room if room and room.lower() not in name.lower() else "", since) if p)
 
         if domain == "lock" and state == "unlocked":
             alerts.append(
                 {
                     "severity": "critical",
                     "title": f"{'Entriegelt' if german else 'Unlocked'}: {name}",
-                    "detail": "Smart Home",
+                    "detail": _detail("Türschloss offen" if german else "Door lock unlocked"),
                 }
             )
         elif domain == "binary_sensor" and state == "on":
             if dc in _SECURITY_CLASSES:
+                hazard_map = _HAZARD_LABELS_DE if german else _HAZARD_LABELS_EN
+                hazard_label = hazard_map.get(dc, "Sensor ausgelöst" if german else "Sensor triggered")
                 alerts.append(
                     {
                         "severity": "critical",
                         "title": name,
-                        "detail": "Sicherheitsalarm" if german else "Security alert",
+                        "detail": _detail(hazard_label),
                     }
                 )
             elif dc == "window" or "fenster" in low_text or "window" in low_text:
                 alerts.append(
                     {
                         "severity": "warning",
-                        "title": f"{'Offen' if german else 'Open'}: {name}",
-                        "detail": "Fensterkontakt" if german else "Window contact",
+                        "title": f"{'Fenster offen' if german else 'Window open'}: {name}",
+                        "detail": _detail("Lüftung aktiv" if german else "Open contact"),
                     }
                 )
             elif dc in {"door", "garage_door"}:
+                base = "Garagentor offen" if (dc == "garage_door" and german) else ("Garage door open" if dc == "garage_door" else ("Tür offen" if german else "Door open"))
                 alerts.append(
                     {
                         "severity": "warning",
-                        "title": f"{'Offen' if german else 'Open'}: {name}",
-                        "detail": "Türkontakt" if german else "Door contact",
+                        "title": f"{base}: {name}",
+                        "detail": _detail("Kontakt offen" if german else "Contact open"),
                     }
                 )
         elif domain == "sensor" and state in _DONE_STATES and any(k in low_text for k in _APPLIANCE_HINTS):
             alerts.append(
                 {
                     "severity": "info",
-                    "title": f"{'Fertig' if german else 'Done'}: {name}",
-                    "detail": "Gerät bereit" if german else "Appliance finished",
+                    "title": f"{'Fertig' if german else 'Finished'}: {name}",
+                    "detail": _detail("Bereit zum Ausräumen" if german else "Ready to unload"),
                 }
             )
     prio = {"critical": 0, "warning": 1, "info": 2}

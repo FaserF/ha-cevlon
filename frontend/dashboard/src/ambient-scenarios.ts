@@ -289,11 +289,24 @@ export function getSortedCalendarEvents(
     }
     const desc = typeof st.attributes?.description === "string" ? st.attributes.description.trim() : "";
     const loc = typeof st.attributes?.location === "string" ? st.attributes.location.trim() : "";
-    const extra = [desc, loc].filter(Boolean).join(" · ");
+    const extra = [loc, desc].filter(Boolean).join(" · ");
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const tomorrowStart = new Date(today);
+    tomorrowStart.setDate(today.getDate() + 1);
+    const dayLabel = isAllDay && sortMs !== Number.MAX_SAFE_INTEGER
+      ? isSameDay(sortMs, today)
+        ? (isDe ? "Heute" : "Today")
+        : isSameDay(sortMs, tomorrowStart)
+          ? (isDe ? "Morgen" : "Tomorrow")
+          : label
+      : label;
     let category = isAllDay
       ? isDe ? "KALENDER • GANZTÄGIG" : "CALENDAR • ALL DAY"
       : isDe ? "KALENDER" : "CALENDAR";
-    let subtitle = [label || calId.replace("calendar.", ""), extra].filter(Boolean).join(" · ");
+    const timeSummary = isAllDay
+      ? `${dayLabel || (isDe ? "Heute" : "Today")} · ${isDe ? "Ganztägig" : "All day"}`
+      : dayLabel || calId.replace("calendar.", "");
+    let subtitle = [timeSummary, extra].filter(Boolean).join(" · ");
     let accent_hex = "oklch(0.76 0.14 295)";
 
     if (waste && sortMs !== Number.MAX_SAFE_INTEGER && isSameDay(sortMs, now) && hour < 9) {
@@ -322,9 +335,14 @@ export function resolveActiveScenario(params: {
   hour: number;
   powerWatts?: number;
   appliancesCount?: number;
+  layoutMode?: "unified" | "auto_scenarios";
 }): { scenario: TvScenario; isAuto: boolean } {
   if (params.manual && params.manual !== "auto" && SCENARIO_CYCLE.includes(params.manual as TvScenario)) {
     return { scenario: params.manual as TvScenario, isAuto: false };
+  }
+  // Unified M3 Expressive mode (default): keep ONE stable layout across all states.
+  if (params.layoutMode !== "auto_scenarios") {
+    return { scenario: "ambient", isAuto: true };
   }
   if (params.hasWarning) return { scenario: "ambient", isAuto: true };
   if (params.hasMedia) return { scenario: "media", isAuto: true };
