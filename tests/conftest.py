@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -44,6 +44,10 @@ def mock_frontend_panel(hass: HomeAssistant) -> Generator[None]:
         patch(
             "homeassistant.components.zeroconf.async_get_instance",
             return_value=None,
+        ),
+        patch(
+            "custom_components.smarthome_launcher.self_update_base.async_fetch_github_release",
+            new_callable=AsyncMock,
         ),
     ):
         yield

@@ -378,7 +378,17 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
             }
         }
     )
-    snap = await async_build_ambient_snapshot(hass, device_id="tv-living")
+    with (
+        patch(
+            "custom_components.smarthome_launcher.ambient_api.async_fetch_ambient_news",
+            return_value=[],
+        ),
+        patch(
+            "custom_components.smarthome_launcher.ambient_api.async_get_wallpapers",
+            return_value=([], {}),
+        ),
+    ):
+        snap = await async_build_ambient_snapshot(hass, device_id="tv-living")
     assert snap["settings"]["force_locale"] == "de"
     assert snap["settings"]["wallpaper_motion"] is True
     assert all(i["category"] != "COMMUTE" for i in snap["insights"])

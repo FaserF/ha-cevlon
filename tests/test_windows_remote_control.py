@@ -197,8 +197,24 @@ async def test_capability_gating_and_entities(hass: HomeAssistant) -> None:
     assert not any(isinstance(e, WindowsDesktopScreenCamera) for e in await _collect(setup_cameras, android_coord))
     assert len(await _collect(setup_sensors, win_coord)) == len(await _collect(setup_sensors, android_coord)) + 4
     assert len(await _collect(setup_binary_sensors, win_coord)) == len(await _collect(setup_binary_sensors, android_coord)) + 4
-    assert len(await _collect(setup_switches, win_coord)) == len(await _collect(setup_switches, android_coord)) + 3
-    assert len(await _collect(setup_buttons, win_coord)) == len(await _collect(setup_buttons, android_coord)) + 4
+    win_switches = await _collect(setup_switches, win_coord)
+    android_switches = await _collect(setup_switches, android_coord)
+    win_switch_types = {type(e) for e in win_switches}
+    android_switch_types = {type(e) for e in android_switches}
+    assert {RemoteAgentSwitchEntity, RemoteKillSwitchEntity} <= win_switch_types
+    assert not ({RemoteAgentSwitchEntity, RemoteKillSwitchEntity} & android_switch_types)
+    assert len(win_switches) == 6
+    assert len(android_switches) == 4
+    win_buttons = await _collect(setup_buttons, win_coord)
+    android_buttons = await _collect(setup_buttons, android_coord)
+    win_btn_keys = {e.entity_description.key for e in win_buttons}
+    android_btn_keys = {e.entity_description.key for e in android_buttons}
+    assert {"lock_pc", "display_off", "sleep_pc", "refresh_screenshot"} <= win_btn_keys
+    assert not (
+        {"lock_pc", "display_off", "sleep_pc", "refresh_screenshot"} & android_btn_keys
+    )
+    assert len(win_buttons) == 13
+    assert len(android_buttons) == 11
 
     # Camera fetch + graceful fallback
     cam = WindowsDesktopScreenCamera(win_coord)

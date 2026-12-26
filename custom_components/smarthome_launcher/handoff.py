@@ -228,15 +228,20 @@ def async_register_handoff_services(hass: HomeAssistant) -> None:
         payload = build_handoff_payload(dict(call.data))
         target_ids = [str(t) for t in payload.get("target_ids") or []]
         fleet_ids = {d["deviceId"] for d in list_fleet_devices(hass)}
+        hub_error: CannotConnect | None = None
         try:
             clients = resolve_media_hub_clients(hass, call.data.get("entry_id"))
-        except CannotConnect:
+        except CannotConnect as err:
+            hub_error = err
             clients = []
 
         if not clients or (target_ids and all(tid in fleet_ids for tid in target_ids)):
+            mesh_targets = target_ids or sorted(fleet_ids)
+            if not clients and (call.data.get("entry_id") or not mesh_targets):
+                raise hub_error or CannotConnect("No Media Hub instance configured")
             mesh_results = [
                 await async_dispatch_handoff(hass, "home_assistant", tid, payload)
-                for tid in (target_ids or sorted(fleet_ids))
+                for tid in mesh_targets
             ]
             return (
                 mesh_results[0]

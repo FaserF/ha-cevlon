@@ -226,8 +226,21 @@ def collect_smarthome_alerts(
         since = _format_active_since(getattr(st, "last_changed", None), german)
         room = str(attrs.get("area_name") or attrs.get("room") or "").strip()
 
-        def _detail(base: str) -> str:
-            return " · ".join(p for p in (base, room if room and room.lower() not in name.lower() else "", since) if p)
+        def _detail(
+            base: str,
+            _room: str = room,
+            _name: str = name,
+            _since: str = since,
+        ) -> str:
+            return " · ".join(
+                p
+                for p in (
+                    base,
+                    _room if _room and _room.lower() not in _name.lower() else "",
+                    _since,
+                )
+                if p
+            )
 
         if domain == "lock" and state == "unlocked":
             alerts.append(

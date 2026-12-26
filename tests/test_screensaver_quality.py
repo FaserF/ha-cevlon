@@ -5,13 +5,16 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 
-from custom_components.smarthome_launcher.ambient_calendar import format_calendar_insight
+from homeassistant.util import dt as dt_util
+
+from custom_components.smarthome_launcher.ambient_calendar import (
+    format_calendar_insight,
+)
 from custom_components.smarthome_launcher.ambient_news import collect_smarthome_alerts
 from custom_components.smarthome_launcher.ambient_spotlight import (
     build_spotlight_stage,
     collect_running_appliances,
 )
-from homeassistant.util import dt as dt_util
 
 
 def _make_state(eid: str, state: str, attrs: dict | None = None) -> MagicMock:
