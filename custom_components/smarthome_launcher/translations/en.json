@@ -20,6 +20,12 @@
           "port": "Companion port",
           "pin": "Pairing PIN",
           "device_name": "Device name"
+        },
+        "data_description": {
+          "host": "Hostname or local IP address of the Smart Home Launcher device.",
+          "port": "TCP port exposed by the Smart Home Launcher Companion service (default: 8765).",
+          "pin": "6-digit pairing PIN currently displayed on the device screen.",
+          "device_name": "Friendly display name for this device in Home Assistant."
         }
       },
       "androidtv_remote": {
@@ -27,12 +33,19 @@
         "data": {
           "host": "Host or IP address",
           "device_name": "Device name"
+        },
+        "data_description": {
+          "host": "Hostname or local IP address of the Android TV device.",
+          "device_name": "Friendly display name for this Android TV in Home Assistant."
         }
       },
       "androidtv_remote_pair": {
         "title": "Enter Android TV PIN",
         "data": {
           "pin": "PIN shown on TV"
+        },
+        "data_description": {
+          "pin": "Hexadecimal pairing PIN currently shown on the Android TV screen."
         }
       },
       "adb": {
@@ -43,12 +56,22 @@
           "device_name": "Device name",
           "adb_pair_port": "Wireless debugging pairing port (optional)",
           "adb_pair_code": "Wireless debugging pairing code (optional)"
+        },
+        "data_description": {
+          "host": "Hostname or local IP address of the Android device.",
+          "adb_port": "TCP port used for ADB connections (default: 5555).",
+          "device_name": "Friendly display name for this device in Home Assistant.",
+          "adb_pair_port": "Temporary pairing port shown under Wireless Debugging settings when pairing for the first time.",
+          "adb_pair_code": "6-digit Wireless Debugging pairing code displayed alongside the pairing port."
         }
       },
       "reauth_confirm": {
         "title": "Re-pair Companion",
         "data": {
           "pin": "New pairing PIN"
+        },
+        "data_description": {
+          "pin": "New 6-digit pairing PIN shown on the device to restore authentication."
         }
       },
       "reconfigure": {
@@ -56,6 +79,10 @@
         "data": {
           "host": "Host or IP address",
           "port": "Companion port"
+        },
+        "data_description": {
+          "host": "Updated hostname or local IP address for the device.",
+          "port": "Updated TCP port of the Companion service (default: 8765)."
         }
       },
       "media_hub": {
@@ -65,6 +92,11 @@
           "host": "Host or IP address",
           "port": "Port",
           "api_key": "API Token (optional on local network)"
+        },
+        "data_description": {
+          "host": "Hostname or local IP address of the Media Hub add-on or standalone server.",
+          "port": "HTTP API port used by the Media Hub server.",
+          "api_key": "Bearer token for authenticating against a remote Media Hub instance. Leave empty when using local add-on auto-auth."
         }
       },
       "media_hub_companion": {
@@ -72,6 +104,9 @@
         "description": "Configure the generated webhook URL inside the Home Assistant Companion extension in the Revera app.",
         "data": {
           "device_name": "Device name"
+        },
+        "data_description": {
+          "device_name": "Friendly display name for the Revera / Media Hub companion device."
         }
       },
       "privacy": {
@@ -81,6 +116,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Required confirmation that you have reviewed the data processing summary above.",
+          "sentinel_issues_opt_in": "When enabled, redacted error traces and diagnostics are shared to help fix bugs faster.",
+          "sentinel_analytics_opt_in": "When enabled, anonymous aggregate usage counters are shared with HA Sentinel."
         }
       }
     },
@@ -141,6 +181,34 @@
           "mcp_api_token": "MCP API Token (auto-generated if empty when enabled)",
           "mcp_read_only": "MCP Read-Only Mode",
           "sync_excluded_entities": "Excluded entities / patterns (CSV or newline, supports * and ?)"
+        },
+        "data_description": {
+          "allow_privileged_actions": "Allow advanced ADB/device actions such as shell commands, screenshots, sideloading, and debloating.",
+          "parent_pin": "Optional PIN used to guard parental-control and privileged launcher actions.",
+          "panel_enabled": "Register the Smart Home Launcher management panel in the Home Assistant sidebar.",
+          "scan_interval": "How frequently Home Assistant polls the device for updated state and telemetry (in seconds).",
+          "audio_format": "Preferred streaming audio codec used when forwarding Media Hub playback.",
+          "ambilight_enabled": "Synchronize configured lights with active Ambilight colors or the current ambient wallpaper.",
+          "ambilight_mode": "Default color-sampling mode applied when Ambilight synchronization starts.",
+          "ambilight_lights": "Light entities controlled as a single whole-room color target during Ambilight sync.",
+          "ambilight_segments": "Addressable multi-segment light entities driven by Ambilight screen zones.",
+          "ambilight_fallback_light": "Single light entity used as a fallback when segmented strip control is unavailable.",
+          "ambilight_min_interval": "Minimum delay between successive Ambilight color updates to avoid flooding lights (in seconds).",
+          "ambilight_guard_entities": "Entities that temporarily pause Ambilight sync whenever they are turned on or playing.",
+          "primary_media_player": "Primary media player entity associated with the screensaver and active playback display.",
+          "linked_media_players": "Additional media players (e.g. Jellyfin, Plex, Spotify) aggregated into playback status.",
+          "ambient_dashboard_path": "Lovelace dashboard path rendered as the ambient screensaver view.",
+          "briefing_weather_entity": "Weather entity supplying forecast conditions for the ambient briefing.",
+          "briefing_precip_entity": "Sensor reporting upcoming precipitation probability or amount for the briefing.",
+          "briefing_warning_entity": "Sensor providing active weather or safety warnings for the briefing.",
+          "briefing_energy_entity": "Sensor supplying live power or energy usage figures for the briefing.",
+          "briefing_calendars": "Calendar entities whose upcoming events are summarized in the briefing.",
+          "briefing_media_entities": "Media player entities included in the briefing now-playing summary.",
+          "briefing_transit_entities": "Transit departure or delay sensors shown in the briefing commute insight.",
+          "mcp_enabled": "Expose the built-in Model Context Protocol (MCP) HTTP endpoint at /api/smarthome_launcher/mcp.",
+          "mcp_api_token": "Bearer token protecting the MCP endpoint; generated automatically when left empty while enabled.",
+          "mcp_read_only": "Restrict MCP clients to read-only inspection tools without mutating device state.",
+          "sync_excluded_entities": "Comma- or newline-separated entity IDs or wildcard patterns (* and ?) excluded from sync and alerts."
         }
       }
     }
