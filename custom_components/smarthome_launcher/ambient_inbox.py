@@ -61,12 +61,14 @@ def record_ambient_notice(
     """Store or coalesce a notification envelope in the HA ambient inbox."""
     inbox = _get_inbox(hass)
     now_ms = int(time.time() * 1000)
+
     nid = str(
-        payload.get("replace_tag")
-        or payload.get("tag")
-        or payload.get("id")
-        or f"ha_{now_ms}"
+        payload.get("id")
+        or payload.get("notice_id")
+        or payload.get("replace_tag")
+        or f"ambient_{now_ms}"
     ).strip()
+    replace_tag = str(payload.get("replace_tag") or "").strip()
     topic = str(payload.get("topic") or "smarthome").strip().lower()
     tier = str(payload.get("triage_tier") or "normal").strip().lower()
     camera_eid = str(payload.get("camera_entity_id") or "").strip()
@@ -74,18 +76,33 @@ def record_ambient_notice(
     if camera_eid and not snapshot_url:
         snapshot_url = f"/api/camera_proxy/{camera_eid}"
 
-    prev = inbox.get(nid)
+    # Match existing notice by exact id or non-empty replace_tag only
+    match_key = nid if nid in inbox else None
+    if match_key is None and replace_tag:
+        for k, existing in inbox.items():
+            if existing.get("replace_tag") == replace_tag:
+                match_key = k
+                break
+    prev = inbox.get(match_key) if match_key else None
+    if match_key and match_key != nid:
+        inbox.pop(match_key, None)
+
     occ = int(
         payload.get("occurrence_count")
         or (
             int(prev.get("occurrence_count", 1)) + 1
-            if prev and not payload.get("replace_tag")
+            if prev
+            and (
+                not replace_tag
+                or replace_tag == "agy_digest:done"
+                or nid == "agy_digest:done"
+            )
             else 1
         )
     )
     record: dict[str, Any] = {
         "id": nid,
-        "replace_tag": str(payload.get("replace_tag") or "").strip(),
+        "replace_tag": replace_tag,
         "topic": topic,
         "triage_tier": tier,
         "badge": str(payload.get("badge") or topic.upper()).strip(),
@@ -107,6 +124,18 @@ def record_ambient_notice(
         "timestamp_ms": int(payload.get("timestamp_ms") or now_ms),
         "expires_at_ms": int(payload.get("expires_at_ms") or 0),
     }
+    for key in (
+        "actions",
+        "cinema_defer_to_phone",
+        "session_id",
+        "entry_id",
+        "source",
+        "node_name",
+        "summary_1l",
+        "pending_question",
+    ):
+        if key in payload:
+            record[key] = payload[key]
     inbox[nid] = record
     if len(inbox) > MAX_INBOX_ITEMS:
         oldest = sorted(

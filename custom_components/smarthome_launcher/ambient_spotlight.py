@@ -9,7 +9,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-MAX_STATUS_PILLS = 3
+MAX_STATUS_PILLS = 4
 COMMUTE_HOURS = frozenset({6, 7, 8, 9, 16, 17, 18, 19})
 _URGENT_TIERS = frozenset({"urgent", "critical"})
 _PINNABLE_KINDS = frozenset(
@@ -99,6 +99,10 @@ def collect_running_appliances(hass: HomeAssistant, german: bool = False) -> lis
                 "spuelmaschine",
                 "geschirrspueler",
                 "trockner",
+                "careli_maf05a",
+                "chunmi_eh1",
+                "fritteuse",
+                "reiskocher",
             )
         ):
             if dc in ("timestamp", "date", "power", "energy", "voltage", "current", "temperature", "duration"):
@@ -163,8 +167,13 @@ def build_spotlight_stage(
     """Project HA snapshot data into an adaptive 1-to-2 spotlight card stage + max 3 pills."""
     now_ms = int(time.time() * 1000)
     items: list[dict[str, Any]] = []
+    agy_digest_count = 0
     if settings.get("show_notifications", True):
         for n in notices:
+            nid = str(n.get("id") or "notice")
+            if nid == "agy_digest:done" or n.get("replace_tag") == "agy_digest:done":
+                agy_digest_count += max(1, int(n.get("occurrence_count") or 1))
+                continue
             tier = str(n.get("triage_tier") or "normal").lower()
             kind = (
                 "camera_alert"
@@ -313,10 +322,13 @@ def build_spotlight_stage(
         and fleet_pill.strip() not in pills
     ):
         pills.append(fleet_pill.strip())
+    if agy_digest_count > 0:
+        pills.append(f"✅ AGY {agy_digest_count}")
     return {
         "primary_card": pinned or (rotating[0] if rotating else None),
         "secondary_card": rotating[0] if (pinned and rotating) else None,
         "items": items,
         "status_pills": pills[:MAX_STATUS_PILLS],
         "has_pinned_alert": pinned is not None,
+        "agy_digest_count": agy_digest_count,
     }
