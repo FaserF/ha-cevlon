@@ -115,7 +115,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
         port = int(cfg.get("port") or DEFAULT_MEDIA_HUB_PORT)
         self._discovered_host = host
         self._discovered_port = port
-        self._discovered_name = f"Media Hub ({host})"
+        self._discovered_name = "SmartHome Media Hub"
         await self.async_set_unique_id(f"media_hub_{host}_{port}")
         self._abort_if_unique_id_configured()
         return await self.async_step_media_hub()

@@ -43,6 +43,7 @@ from .mcp_server import async_setup_mcp_server
 from .media_hub_client import MediaHubApiClient
 from .media_hub_coordinator import MediaHubCoordinator
 from .models import LauncherRuntimeData
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_register_services
 from .transport_androidtv_remote import AndroidTvRemoteTransport
 from .transport_companion import CompanionClient
@@ -131,6 +132,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Smart Home Launcher (device or Media Hub) from a config entry."""
     _init_logging(entry)
+    await async_sanitize_entry_and_registry(hass, entry, "SmartHome Media Hub")
     mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_COMPANION))
     if mode in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):
         return await _async_setup_media_hub_entry(hass, entry)

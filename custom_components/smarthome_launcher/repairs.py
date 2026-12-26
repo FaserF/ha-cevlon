@@ -16,10 +16,15 @@ class _RestartRequiredRepairFlow(RepairsFlow):
     async def async_step_init(
         self, user_input: dict[str, str] | None = None
     ) -> FlowResult:
+        return await self.async_step_confirm(user_input)
+
+    async def async_step_confirm(
+        self, user_input: dict[str, str] | None = None
+    ) -> FlowResult:
         if user_input is not None:
             await self.hass.services.async_call("homeassistant", "restart")
             return self.async_create_entry(data={})
-        return self.async_show_form(step_id="init")
+        return self.async_show_form(step_id="confirm")
 
 
 async def async_create_fix_flow(

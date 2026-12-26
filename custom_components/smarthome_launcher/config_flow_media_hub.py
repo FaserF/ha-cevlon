@@ -63,7 +63,7 @@ class MediaHubFlowMixin:
                 await self.async_set_unique_id(unique)  # type: ignore[attr-defined]
                 self._abort_if_unique_id_configured()  # type: ignore[attr-defined]
                 return self.async_create_entry(  # type: ignore[attr-defined]
-                    title=f"Media Hub ({host})",
+                    title="SmartHome Media Hub",
                     data={
                         CONF_SETUP_MODE: SETUP_MODE_MEDIA_HUB,
                         CONF_HOST: host,
