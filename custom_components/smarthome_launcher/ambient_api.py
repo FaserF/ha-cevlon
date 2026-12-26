@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
-from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .ambient_calendar import format_calendar_insight as _format_calendar_insight
+from .ambient_api_helpers import (
+    LOVELACE_SCREENSAVER_KEY,
+    async_load_dashboard_card_config as _async_load_dashboard_card_config,
+    collect_insights as _collect_insights,
+    device_media_player_entity as _device_media_player_entity,
+    normalize_wallpapers as _normalize_wallpapers,
+    parse_csv_set as _parse_csv_set,
+    resolve_coordinator as _resolve_coordinator,
+)
 from .ambient_http import AmbientSnapshotView, WallpaperCurrentView
 from .ambient_inbox import (
     AmbientActionView,
@@ -47,7 +50,6 @@ from .const import (
     CONF_COMMUTE_DEPARTURES_ENTITY,
     CONF_COMMUTE_TARGET_LABEL,
     CONF_CUSTOM_WALLPAPER_URLS,
-    CONF_DEVICE_ID,
     CONF_FORCE_LOCALE,
     CONF_IDLE_DIM_LEVEL,
     CONF_LINKED_MEDIA_PLAYERS,
@@ -61,7 +63,6 @@ from .const import (
     CONF_WALLPAPER_MOTION,
     CONF_WALLPAPER_TYPE,
     DATA_AMBIENT_VIEW_REGISTERED,
-    DATA_COORDINATOR_MAP,
     DEFAULT_AMBIENT_DASHBOARD_PATH,
     DEFAULT_FORCE_LOCALE,
     DEFAULT_IDLE_DIM_LEVEL,
@@ -71,16 +72,8 @@ from .const import (
     DEFAULT_WALLPAPER_MODE,
     DEFAULT_WALLPAPER_MOTION,
     DEFAULT_WALLPAPER_TYPE,
-    DOMAIN,
 )
 from .ws_sync import async_load_ambient_settings
-
-_LOGGER = logging.getLogger(__name__)
-
-LOVELACE_SCREENSAVER_KEY = "lovelace.dashboard_tv_screensaver"
-_AMBIENT_CARD_TYPES = frozenset(
-    {"custom:smarthome-launcher-ambient-card", "custom:hermes-tv-ambient-card"}
-)
 
 __all__ = [
     "LOVELACE_SCREENSAVER_KEY",
@@ -89,140 +82,6 @@ __all__ = [
     "async_build_ambient_snapshot",
     "async_register_ambient_http_view",
 ]
-
-
-def _resolve_coordinator(
-    hass: HomeAssistant,
-    device_id: str | None = None,
-    entry_id: str | None = None,
-) -> Any | None:
-    coords = hass.data.get(DATA_COORDINATOR_MAP, {})
-    if entry_id and entry_id in coords:
-        return coords[entry_id]
-    if device_id:
-        for coord in coords.values():
-            if (
-                coord.config_entry.data.get(CONF_DEVICE_ID) == device_id
-                or coord.data.device_id == device_id
-            ):
-                return coord
-    return next(iter(coords.values()), None)
-
-
-async def _async_load_dashboard_card_config(hass: HomeAssistant) -> dict[str, Any]:
-    """Load card config from lovelace.dashboard_tv_screensaver if present."""
-    try:
-        store: Store[dict[str, Any]] = Store(hass, 1, LOVELACE_SCREENSAVER_KEY)
-        raw = await store.async_load()
-    except Exception as err:  # noqa: BLE001
-        _LOGGER.debug("Could not read %s: %s", LOVELACE_SCREENSAVER_KEY, err)
-        return {}
-    if not isinstance(raw, dict):
-        return {}
-    cfg = raw.get("config") if isinstance(raw.get("config"), dict) else raw
-    views = cfg.get("views") if isinstance(cfg.get("views"), list) else []
-    ordered_views = sorted(
-        (v for v in views if isinstance(v, dict)),
-        key=lambda v: 0 if v.get("path") == "ambient" else 1,
-    )
-    for view in ordered_views:
-        cards = view.get("cards") if isinstance(view.get("cards"), list) else []
-        for card in cards:
-            if isinstance(card, dict) and card.get("type") in _AMBIENT_CARD_TYPES:
-                return dict(card)
-        for card in cards:
-            if isinstance(card, dict):
-                return dict(card)
-    return {}
-
-
-def _device_media_player_entity(hass: HomeAssistant, coord: Any | None) -> str | None:
-    if coord is None:
-        return None
-    try:
-        registry = er.async_get(hass)
-        for ent in er.async_entries_for_config_entry(
-            registry, coord.config_entry.entry_id
-        ):
-            if ent.domain == "media_player" and not ent.disabled:
-                return ent.entity_id
-    except Exception as err:  # noqa: BLE001
-        _LOGGER.debug("Entity registry lookup skipped: %s", err)
-    return None
-
-
-def _collect_insights(
-    hass: HomeAssistant,
-    warning: str | None,
-    location: str,
-    commute: dict[str, Any] | None,
-    calendars: list[str],
-    *,
-    is_de: bool = False,
-    lookahead_hours: int = 48,
-    show_all_day: bool = True,
-    excluded_calendars: set[str] | None = None,
-) -> list[dict[str, Any]]:
-    insights: list[dict[str, Any]] = []
-    if warning:
-        sub = f"{'Wetterwarnung aktiv' if is_de else 'Active weather advisory'}" + (f" · {location}" if location else "")
-        insights.append(
-            {
-                "category": "WEATHER WARNING",
-                "icon": "⚠️",
-                "title": warning,
-                "subtitle": sub,
-                "accent_hex": "#F2B8B5",
-            }
-        )
-    now_local = dt_util.now()
-    skip_cals = {c.strip().lower() for c in (excluded_calendars or set()) if c and c.strip()}
-    for cal_eid in calendars[:6]:
-        if cal_eid.lower() in skip_cals:
-            continue
-        cal_st = hass.states.get(cal_eid)
-        if not cal_st or cal_st.state in {"unavailable", "unknown"}:
-            continue
-        formatted = _format_calendar_insight(
-            dict(cal_st.attributes or {}),
-            now_local,
-            is_de,
-            lookahead_hours=lookahead_hours,
-            show_all_day=show_all_day,
-        )
-        if not formatted:
-            continue
-        cat, subtitle = formatted
-        insights.append(
-            {
-                "category": cat,
-                "icon": "📅",
-                "title": str(cal_st.attributes.get("message") or "").strip(),
-                "subtitle": subtitle,
-                "accent_hex": "#C5B3F2",
-            }
-        )
-    return insights
-
-
-def _normalize_wallpapers(
-    raw_walls: list[Any], custom_url: str | None
-) -> list[dict[str, str]]:
-    wallpapers: list[dict[str, str]] = []
-    for wp in raw_walls:
-        if isinstance(wp, str) and wp.strip():
-            wallpapers.append({"url": wp.strip(), "title": "", "source": ""})
-        elif isinstance(wp, dict) and wp.get("url"):
-            wallpapers.append(
-                {
-                    "url": str(wp["url"]),
-                    "title": str(wp.get("title") or ""),
-                    "source": str(wp.get("source") or ""),
-                }
-            )
-    if not wallpapers and custom_url:
-        wallpapers.append({"url": str(custom_url), "title": "", "source": "Custom"})
-    return wallpapers
 
 
 async def async_build_ambient_snapshot(
@@ -375,17 +234,12 @@ async def async_build_ambient_snapshot(
     show_all_day = bool(
         card_cfg.get("show_all_day_events", ambient_settings.get("show_all_day_events", True))
     )
-    excl_cals_raw = card_cfg.get("excluded_calendars") or ambient_settings.get("excluded_calendars") or ""
-    excluded_cals = (
-        {x.strip() for x in excl_cals_raw.split(",")}
-        if isinstance(excl_cals_raw, str)
-        else set(excl_cals_raw)
+    excluded_cals = _parse_csv_set(
+        card_cfg.get("excluded_calendars") or ambient_settings.get("excluded_calendars")
     )
-    excl_alerts_raw = card_cfg.get("excluded_alert_entities") or ambient_settings.get("excluded_alert_entities") or ""
-    excluded_alerts = (
-        {x.strip() for x in excl_alerts_raw.split(",")}
-        if isinstance(excl_alerts_raw, str)
-        else set(excl_alerts_raw)
+    excluded_alerts = _parse_csv_set(
+        card_cfg.get("excluded_alert_entities")
+        or ambient_settings.get("excluded_alert_entities")
     )
     insights = _collect_insights(
         hass,
@@ -393,6 +247,7 @@ async def async_build_ambient_snapshot(
         weather["location"],
         commute,
         calendars,
+        now_local=local_now,
         is_de=is_de,
         lookahead_hours=lookahead_hours,
         show_all_day=show_all_day,
