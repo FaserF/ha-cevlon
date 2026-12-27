@@ -79,3 +79,56 @@ def async_register_tcl_services(
         {**base, vol.Optional("id", default="all"): cv.string},
         supports_response=SupportsResponse.OPTIONAL,
     )
+
+    async def _handle_refresh_hdmi(call: ServiceCall) -> ServiceResponse:
+        coord = resolve_coordinator(hass, call.data.get("entry_id"))
+        comp = require_companion(coord, "refresh_hdmi")
+        output = await comp.async_adb_command("dumpsys tv_input")
+        await coord.async_request_refresh()
+        return {"ok": True, "source": "dumpsys tv_input", "output": str(output)[:4000]}
+
+    async def _handle_rebuild_sources(call: ServiceCall) -> ServiceResponse:
+        coord = resolve_coordinator(hass, call.data.get("entry_id"))
+        comp = require_companion(coord, "rebuild_sources")
+        if hasattr(coord, "data") and hasattr(coord.data, "hdmi_inputs"):
+            coord.data.hdmi_inputs = []
+        output = await comp.async_adb_command("dumpsys tv_input")
+        await coord.async_request_refresh()
+        return {"ok": True, "rebuilt": True, "output": str(output)[:4000]}
+
+    async def _handle_remove_hdmi_inputs(call: ServiceCall) -> ServiceResponse:
+        coord = resolve_coordinator(hass, call.data.get("entry_id"))
+        inputs = [str(i).strip() for i in call.data.get("inputs", []) if str(i).strip()]
+        removed: list[str] = []
+        if hasattr(coord, "data") and hasattr(coord.data, "hdmi_inputs"):
+            existing = list(coord.data.hdmi_inputs or [])
+            lowered = {i.lower() for i in inputs}
+            kept = []
+            for item in existing:
+                label = str(item.get("name") or item.get("id") or item).lower() if isinstance(item, dict) else str(item).lower()
+                if label in lowered:
+                    removed.append(label)
+                else:
+                    kept.append(item)
+            coord.data.hdmi_inputs = kept
+        await coord.async_request_refresh()
+        return {"ok": True, "requested": inputs, "removed": removed}
+
+    reg(
+        "refresh_hdmi",
+        _handle_refresh_hdmi,
+        base,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    reg(
+        "rebuild_sources",
+        _handle_rebuild_sources,
+        base,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    reg(
+        "remove_hdmi_inputs",
+        _handle_remove_hdmi_inputs,
+        {**base, vol.Required("inputs"): vol.All(cv.ensure_list, [cv.string])},
+        supports_response=SupportsResponse.OPTIONAL,
+    )

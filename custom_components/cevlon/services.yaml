@@ -4,6 +4,27 @@ adb_command:
   fields:
     entry_id: { name: Device entry ID, selector: { text: } }
     command: { name: Command, required: true, selector: { text: } }
+refresh_hdmi:
+  name: Refresh HDMI sources
+  description: Rediscover HDMI inputs on the Android TV via Cevlon Companion and refresh entity state.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+rebuild_sources:
+  name: Rebuild HDMI sources
+  description: Reset cached HDMI sources and rediscover inputs from the TV via Cevlon Companion.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+remove_hdmi_inputs:
+  name: Remove HDMI inputs
+  description: Remove cached HDMI inputs by ID or display name.
+  fields:
+    entry_id: { name: Device entry ID, selector: { text: } }
+    inputs:
+      name: Inputs
+      required: true
+      selector:
+        text:
+          multiple: true
 download:
   name: Download file from device
   description: Download a file from the device via the Cevlon APK Companion API into an allowed Home Assistant directory.

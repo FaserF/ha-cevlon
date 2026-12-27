@@ -7,6 +7,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import SmartHomeLauncherCoordinator
+from .device_identity import mac_connection
 
 
 class SmartHomeLauncherEntity(CoordinatorEntity[SmartHomeLauncherCoordinator]):
@@ -18,13 +19,17 @@ class SmartHomeLauncherEntity(CoordinatorEntity[SmartHomeLauncherCoordinator]):
         super().__init__(coordinator)
         state = coordinator.data
         self._attr_unique_id = f"{state.device_id}_{key}"
-        self._attr_device_info = DeviceInfo(
+        conn = mac_connection(getattr(state, "mac", None) or getattr(state, "mac_address", None))
+        info = DeviceInfo(
             identifiers={(DOMAIN, state.device_id)},
             name=state.device_name,
             manufacturer="FaserF",
             model=f"Cevlon ({state.device_class})",
             sw_version=state.launcher_version,
         )
+        if conn is not None:
+            info["connections"] = {conn}
+        self._attr_device_info = info
 
     @property
     def available(self) -> bool:
