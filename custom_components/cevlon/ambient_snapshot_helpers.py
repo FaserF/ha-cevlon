@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import SCREENSAVER_SCENARIOS
@@ -13,6 +14,17 @@ from .const import SCREENSAVER_SCENARIOS
 PAUSED_GRACE_SECONDS = 300
 _VALID_SCENARIOS = frozenset(s for s in SCREENSAVER_SCENARIOS if s != "auto")
 _UNAVAILABLE = frozenset({"unknown", "unavailable", ""})
+_NOISY_LIGHT_KEYWORDS = (
+    "xiaomi",
+    "ax3600",
+    "router",
+    "status_led",
+    "status led",
+    "led indicator",
+    "blue:network",
+    "blue:system",
+    "led_blue",
+)
 
 
 def dedupe_entities(items: list[Any]) -> list[str]:
@@ -326,16 +338,24 @@ def resolve_energy(
         except ValueError:
             watts = None
     skip = {e.lower() for e in excluded_lights}
+    ent_reg = er.async_get(hass)
     active_lights: list[str] = []
     for light_st in hass.states.async_all("light"):
         eid = light_st.entity_id
         if light_st.state != "on" or eid.lower() in skip:
             continue
+        if light_st.attributes.get("restored", False):
+            continue
         if eid.endswith("_all") or "_segment_" in eid:
             continue
-        active_lights.append(
-            str(light_st.attributes.get("friendly_name") or eid.replace("light.", ""))
-        )
+        entry = ent_reg.async_get(eid)
+        if entry is not None and (entry.hidden_by is not None or entry.disabled_by is not None):
+            continue
+        friendly_name = str(light_st.attributes.get("friendly_name") or eid.replace("light.", ""))
+        combined = f"{eid} {friendly_name}".lower()
+        if any(kw in combined for kw in _NOISY_LIGHT_KEYWORDS):
+            continue
+        active_lights.append(friendly_name)
     return {
         "value": val,
         "unit": unit,

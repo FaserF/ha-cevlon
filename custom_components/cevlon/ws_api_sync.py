@@ -173,7 +173,7 @@ def register_v2_sync_commands(
             ):
                 continue
             entry = ent_reg.async_get(eid_str)
-            if entry is not None and (entry.disabled_by is not None or entry.hidden_by == "user"):
+            if entry is not None and (entry.disabled_by is not None or entry.hidden_by is not None):
                 continue
             st = hass.states.get(eid_str)
             if st is not None and not st.attributes.get("restored", False):
