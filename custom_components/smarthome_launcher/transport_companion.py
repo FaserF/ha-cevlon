@@ -239,12 +239,12 @@ class CompanionClient:
             return
         await self._request("POST", "/api/v1/remote/key", json_body={"key": key})
 
-    async def async_get_screenshot(self) -> bytes | None:
+    async def async_get_screenshot(self, *, telegram_approved: bool = False) -> bytes | None:
         """Capture an on-demand PNG screenshot via Companion."""
         try:
             async with self._session.get(
                 f"{self._base_url}/api/v1/screenshot",
-                headers=self._headers(),
+                headers=self._headers(telegram_approved=telegram_approved),
                 timeout=aiohttp.ClientTimeout(total=DEFAULT_REQUEST_TIMEOUT),
             ) as resp:
                 if resp.status == 401:
@@ -364,7 +364,25 @@ class CompanionClient:
     async def async_check_updates(self) -> None: await self._request("POST", "/api/v1/updates/check", json_body={})
     async def async_update_all(self) -> dict[str, Any]: return await self.async_install_update("all")
     async def async_set_tweak(self, key: str, value: Any) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/tweaks", json_body={"key": key, "value": value})
-    async def async_shell(self, command: str) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/shell", json_body={"command": command}, timeout=30)
+    async def async_shell(self, command: str, *, telegram_approved: bool = False) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/shell", json_body={"command": command}, timeout=30, telegram_approved=telegram_approved)
+    async def async_get_ui_tree(self, max_nodes: int = 80) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/ui/tree", params={"max_nodes": str(max(10, min(int(max_nodes), 200)))}, timeout=20)
+    async def async_ui_action(self, action: str, params: dict[str, Any] | None = None, *, telegram_approved: bool = False) -> dict[str, Any]:
+        body = _approved_body({"action": action, "params": dict(params or {})}, telegram_approved)
+        return await self._req_dict("POST", "/api/v1/ui/action", json_body=body, timeout=20, telegram_approved=telegram_approved)
+    async def async_tap(self, x: float, y: float, *, normalized: bool = False, telegram_approved: bool = False) -> dict[str, Any]:
+        body = _approved_body({"x": x, "y": y, "normalized": bool(normalized)}, telegram_approved)
+        return await self._req_dict("POST", "/api/v1/remote/tap", json_body=body, timeout=15, telegram_approved=telegram_approved)
+    async def async_swipe(self, x1: float, y1: float, x2: float, y2: float, duration_ms: int = 260, *, normalized: bool = False, telegram_approved: bool = False) -> dict[str, Any]:
+        body = _approved_body({"x1": x1, "y1": y1, "x2": x2, "y2": y2, "duration_ms": int(duration_ms), "normalized": bool(normalized)}, telegram_approved)
+        return await self._req_dict("POST", "/api/v1/remote/swipe", json_body=body, timeout=15, telegram_approved=telegram_approved)
+    async def async_logcat(self, lines: int = 120, filter_spec: str = "", tag: str = "", *, telegram_approved: bool = False) -> dict[str, Any]:
+        body = _approved_body({"lines": max(1, min(int(lines), 500)), "filter": filter_spec, "tag": tag}, telegram_approved)
+        return await self._req_dict("POST", "/api/v1/logcat", json_body=body, timeout=20, telegram_approved=telegram_approved)
+    async def async_phone_rpc(self, method: str, params: dict[str, Any] | None = None, *, telegram_approved: bool = False) -> dict[str, Any]:
+        body = _approved_body({"method": method, "params": dict(params or {})}, telegram_approved)
+        return await self._req_dict("POST", "/api/v1/phone/rpc", json_body=body, timeout=25, telegram_approved=telegram_approved)
     async def async_download_file(self, device_path: str) -> bytes: return await self._raw_file_op("GET", device_path)
     async def async_upload_file(self, device_path: str, payload: bytes) -> dict[str, Any]: return await self._raw_file_op("POST", device_path, payload)
     async def async_learn_sendevent(self, duration_s: int = 8) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/learn_sendevent", json_body={"duration_s": max(2, min(int(duration_s), 15))}, timeout=30)
@@ -412,20 +430,20 @@ class CompanionClient:
         body: dict[str, Any] = {"id": item_id, **({"version": version} if version else {})}
         return await self._req_dict("POST", "/api/v1/updates/install", json_body=body, timeout=60)
 
-    async def async_debloat_package(self, package_name: str, *, undo: bool = False) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply", json_body={"packages": [package_name]})
+    async def async_list_debloat(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/debloat")
+    async def async_debloat_package(self, package_name: str, *, undo: bool = False, telegram_approved: bool = False) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply", json_body={"packages": [package_name]}, telegram_approved=telegram_approved)
 
-    async def async_install_apk_from_url(self, url: str) -> dict[str, Any]:
+    async def async_install_apk_from_url(self, url: str, *, telegram_approved: bool = False) -> dict[str, Any]:
         if url.startswith(("http://", "https://")):
             async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=120)) as dl:
                 dl.raise_for_status()
                 apk_bytes = await dl.read()
-            headers = {**self._headers(), "Content-Type": "application/vnd.android.package-archive"}
+            headers = {**self._headers(telegram_approved=telegram_approved), "Content-Type": "application/vnd.android.package-archive"}
             async with self._session.post(f"{self._base_url}/api/v1/install", data=apk_bytes, headers=headers, timeout=aiohttp.ClientTimeout(total=120)) as resp:
                 resp.raise_for_status()
                 data = await resp.json(content_type=None)
                 return data if isinstance(data, dict) else {}
-        return await self._req_dict("POST", "/api/v1/install/from_path", json_body={"path": url}, timeout=120)
+        return await self._req_dict("POST", "/api/v1/install/from_path", json_body={"path": url}, timeout=120, telegram_approved=telegram_approved)
 
     async def async_start_ws(self) -> None:
         if not self.token:

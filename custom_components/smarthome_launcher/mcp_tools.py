@@ -8,13 +8,14 @@ from typing import TYPE_CHECKING, Any
 from .const import (
     DATA_COORDINATOR_MAP,
     DOMAIN,
-    SERVICE_ADB_COMMAND,
     SERVICE_LAUNCH_APP,
     SERVICE_OPEN_CAMERA,
     SERVICE_SEND_NOTIFICATION,
     SERVICE_SET_TWEAK,
     SERVICE_STOP_PROCESS,
 )
+from .mcp_tools_adb import check_privileged_gate, register_adb_mcp_tools
+from .mcp_tools_phone import register_phone_mcp_tools
 from .mcp_tools_tcl import register_tcl_mcp_tools
 
 try:
@@ -295,18 +296,25 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
 
     @core.tool(
         "launcher_install_apk",
-        "Install an APK by local path or HTTP(S) URL on a Smart Home Launcher device (requires allow_privileged_actions).",
-        {"type": "object", "properties": {"device": {"type": "string"}, "url": {"type": "string"}}, "required": ["url"]},
+        "Install an APK by local path or HTTP(S) URL on an Android TV, Phone, or Virtual Android via Launcher Companion (replaces adb install; gated on Pixel unless telegram_approved=true).",
+        {"type": "object", "properties": {"device": {"type": "string"}, "url": {"type": "string"}, "telegram_approved": {"type": "boolean"}}, "required": ["url"]},
         read_only=False,
         category="apps",
     )
     async def _install_apk(args: dict[str, Any]) -> dict[str, Any]:
-        payload: dict[str, Any] = {"url": str(args["url"])}
-        eid = _resolve_entry_id(hass, args.get("device"))
-        if eid:
-            payload["entry_id"] = eid
-        await hass.services.async_call(DOMAIN, "install_apk", payload, blocking=True)
-        return {"ok": True, **payload}
+        found = _iter_devices(hass, args.get("device"))
+        if not found:
+            return {"ok": False, "error": "device_not_found"}
+        eid, coord = found[0]
+        approved = bool(args.get("telegram_approved", False))
+        blocked = check_privileged_gate(coord, "launcher_install_apk", approved)
+        if blocked:
+            return {**blocked, "entry_id": eid}
+        comp = getattr(coord.config_entry.runtime_data.hub, "companion", None)
+        if comp is None:
+            return {"ok": False, "entry_id": eid, "error": "companion_unavailable"}
+        res = await comp.async_install_apk_from_url(str(args["url"]), telegram_approved=approved)
+        return {"ok": bool(res.get("ok", True)), "entry_id": eid, "url": str(args["url"]), "result": res}
 
     @core.tool(
         "launcher_ambilight_control",
@@ -342,21 +350,6 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             payload["entry_id"] = eid
         await hass.services.async_call(DOMAIN, SERVICE_SET_TWEAK, payload, blocking=True)
         return {"ok": True, **payload}
-
-    @core.tool(
-        "launcher_adb_command",
-        "Run a raw ADB shell command on a device (requires allow_privileged_actions enabled on that device).",
-        {"type": "object", "properties": {"device": {"type": "string"}, "command": {"type": "string"}}, "required": ["command"]},
-        read_only=False,
-        category="adb",
-    )
-    async def _adb(args: dict[str, Any]) -> dict[str, Any]:
-        payload: dict[str, Any] = {"command": str(args["command"])}
-        eid = _resolve_entry_id(hass, args.get("device"))
-        if eid:
-            payload["entry_id"] = eid
-        resp = await hass.services.async_call(DOMAIN, SERVICE_ADB_COMMAND, payload, blocking=True, return_response=True)
-        return {"ok": True, "entry_id": eid, "response": resp}
 
     # --- Windows Desktop Companion v2 MCP tools ---
 
@@ -488,5 +481,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         )
         return {"ok": True, "entry_id": eid, "result": res}
 
+    register_adb_mcp_tools(core, hass, _iter_devices, _obj_schema)
+    register_phone_mcp_tools(core, hass, _iter_devices, _obj_schema)
     register_tcl_mcp_tools(core, hass, _resolve_entry_id, _obj_schema)
     return core

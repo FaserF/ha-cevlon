@@ -74,6 +74,19 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
         "launcher_launch_app",
         "launcher_send_remote_key",
         "launcher_adb_command",
+        "launcher_screenshot",
+        "launcher_ui_tree",
+        "launcher_ui_action",
+        "launcher_logcat",
+        "launcher_list_apps",
+        "launcher_uninstall_app",
+        "launcher_files_transfer",
+        "launcher_debloat",
+        "launcher_device_vitals",
+        "launcher_phone_notifications",
+        "launcher_phone_sms",
+        "launcher_phone_calls",
+        "launcher_phone_control",
     } <= names
 
     devs = await core.handle_jsonrpc(
@@ -136,3 +149,66 @@ def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> No
     importlib.reload(mcp_tools_mod)
     importlib.reload(mcp_server_mod)
     importlib.reload(config_flow_mod)
+
+
+@pytest.mark.asyncio
+async def test_mcp_per_device_gating_pixel_vs_privileged() -> None:
+    comp = SimpleNamespace(
+        async_shell=AsyncMock(return_value={"ok": True, "output": "komodo"}),
+        async_get_screenshot=AsyncMock(return_value=b"\x89PNG\r\n"),
+        async_get_ui_tree=AsyncMock(return_value={"ok": True, "nodes": []}),
+        async_ui_action=AsyncMock(return_value={"ok": True}),
+        async_tap=AsyncMock(return_value={"ok": True}),
+        async_logcat=AsyncMock(return_value={"ok": True, "output": "log"}),
+        async_get_vitals=AsyncMock(return_value={"battery": 88}),
+        async_phone_rpc=AsyncMock(return_value={"ok": True}),
+    )
+
+    def _entry(eid: str, name: str, priv: bool) -> SimpleNamespace:
+        return SimpleNamespace(
+            entry_id=eid,
+            title=name,
+            data={"device_id": eid, "device_name": name, "device_class": "android_mobile", CONF_MCP_ENABLED: True, CONF_MCP_API_TOKEN: "tok"},
+            options={"allow_privileged_actions": priv},
+            runtime_data=SimpleNamespace(hub=SimpleNamespace(companion=comp, async_send_key=AsyncMock()), ambilight=None),
+        )
+
+    e_pixel = _entry("pixel", "Pixel 10 Pro", False)
+    e_virt = _entry("virtual", "Virtual Android", True)
+    hass = SimpleNamespace(
+        data={
+            DATA_COORDINATOR_MAP: {
+                "pixel": SimpleNamespace(config_entry=e_pixel, last_update_success=True, data={"online": True}),
+                "virtual": SimpleNamespace(config_entry=e_virt, last_update_success=True, data={"online": True}),
+            }
+        },
+        config_entries=SimpleNamespace(async_entries=lambda _d: [e_pixel, e_virt]),
+        services=SimpleNamespace(async_call=AsyncMock(return_value={"ok": True})),
+        states=SimpleNamespace(get=lambda _e: None),
+    )
+    core = build_launcher_mcp_core(hass)  # type: ignore[arg-type]
+
+    async def _call(tool: str, args: dict[str, object]) -> dict[str, object]:
+        res = await core.handle_jsonrpc(
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}}
+        )
+        return json.loads(res["result"]["content"][0]["text"])  # type: ignore[index]
+
+    # Pixel read-only works without approval
+    assert (await _call("launcher_ui_tree", {"device": "Pixel 10 Pro"}))["ok"] is True
+    assert (await _call("launcher_device_vitals", {"device": "Pixel 10 Pro"}))["ok"] is True
+
+    # Pixel privileged/mutating blocked without telegram_approved, allowed with it
+    blocked = await _call("launcher_adb_command", {"device": "Pixel 10 Pro", "command": "id"})
+    assert blocked["blocked"] is True
+    blocked_sms = await _call("launcher_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi"})
+    assert blocked_sms["blocked"] is True
+
+    assert (await _call("launcher_adb_command", {"device": "Pixel 10 Pro", "command": "id", "telegram_approved": True}))["ok"] is True
+    assert (await _call("launcher_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi", "telegram_approved": True}))["ok"] is True
+
+    # Virtual Android (allow_privileged_actions=True) succeeds without telegram_approved
+    assert (await _call("launcher_adb_command", {"device": "Virtual Android", "command": "getprop ro.product.model"}))["ok"] is True
+    assert (await _call("launcher_screenshot", {"device": "Virtual Android"}))["ok"] is True
+    assert (await _call("launcher_ui_action", {"device": "Virtual Android", "action": "tap", "params": {"x": 10, "y": 20}}))["ok"] is True
+    assert (await _call("launcher_logcat", {"device": "Virtual Android", "lines": 20}))["ok"] is True
