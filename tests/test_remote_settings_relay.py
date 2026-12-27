@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_ACTIVE_WS_SESSIONS,
     DATA_COORDINATOR_MAP,
 )
-from custom_components.smarthome_launcher.remote_settings_relay import (
+from custom_components.cevlon.remote_settings_relay import (
     async_broadcast_settings_push,
     async_fetch_remote_settings_schema,
     async_mutate_remote_setting,

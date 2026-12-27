@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_COORDINATOR_MAP,
     DOMAIN,
     SERVICE_ADB_COMMAND,
@@ -30,7 +30,7 @@ from custom_components.smarthome_launcher.const import (
     SERVICE_SYNC_SETTINGS,
     SERVICE_UNINSTALL_APP,
 )
-from custom_components.smarthome_launcher.faserf_update.version import (
+from custom_components.cevlon.faserf_update.version import (
     clamp_latest,
     compare_versions,
     is_dev_sha,
@@ -38,12 +38,12 @@ from custom_components.smarthome_launcher.faserf_update.version import (
     is_newer,
     normalize_version,
 )
-from custom_components.smarthome_launcher.services import (
+from custom_components.cevlon.services import (
     _require_privileged,
     _resolve_coordinator,
     async_register_services,
 )
-from custom_components.smarthome_launcher.update_base import (
+from custom_components.cevlon.update_base import (
     GitHubReleaseCache,
     _find_extracted_component,
     _install_zip_sync,
@@ -216,14 +216,14 @@ async def test_services_all_handlers_registered_and_invoked() -> None:
         _call({"photos": ["https://example.invalid/w.jpg"]})
     )
     with patch(
-        "custom_components.smarthome_launcher.services.async_save_synced_settings",
+        "custom_components.cevlon.services.async_save_synced_settings",
         AsyncMock(),
     ):
         await handlers[SERVICE_SYNC_SETTINGS](_call({"patch": {"a": 1}}))
     assert (await handlers[SERVICE_BACKUP_CONFIG](_call({})))["created_at"] == "now"
     await handlers[SERVICE_RESTORE_CONFIG](_call({"payload": {"a": 1}}))
     with patch(
-        "custom_components.smarthome_launcher.services.build_briefing_context",
+        "custom_components.cevlon.services.build_briefing_context",
         return_value={"ok": True},
     ):
         assert (await handlers[SERVICE_GET_BRIEFING_CONTEXT](_call({}))) == {"ok": True}
@@ -231,7 +231,7 @@ async def test_services_all_handlers_registered_and_invoked() -> None:
 
 @pytest.mark.asyncio
 async def test_adb_and_remote_v2_transports(tmp_path: Path) -> None:
-    from custom_components.smarthome_launcher.transport_androidtv_remote import (
+    from custom_components.cevlon.transport_androidtv_remote import (
         AndroidTvRemoteTransport,
     )
 

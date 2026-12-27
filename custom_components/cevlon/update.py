@@ -184,7 +184,7 @@ class SmartHomeLauncherAppUpdateEntity(
         item = self._item
         if item is None:
             return {
-                "managed_by": "smarthome_launcher",
+                "managed_by": "cevlon",
                 "store_id": self._item_id,
                 "source": self._restored_attrs.get("source"),
                 "provider_id": self._restored_attrs.get("provider_id"),
@@ -199,7 +199,7 @@ class SmartHomeLauncherAppUpdateEntity(
                 "cached": True,
             }
         return {
-            "managed_by": "smarthome_launcher",
+            "managed_by": "cevlon",
             "store_id": item.item_id,
             "source": item.source,
             "provider_id": item.provider_id,

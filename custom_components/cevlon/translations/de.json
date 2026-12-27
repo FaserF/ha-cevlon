@@ -2,10 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Smart Home Launcher oder Android TV hinzufügen",
+        "title": "Cevlon oder Android TV hinzufügen",
         "description": "{start_banner}\n\nWähle eine Kopplungsmethode.",
         "menu_options": {
-          "companion": "Smart Home Launcher Companion (:8765 PIN & Zero-Copy-HA-Auth)",
+          "companion": "Cevlon Companion (:8765 PIN & Zero-Copy-HA-Auth)",
           "androidtv_remote": "Standard Android TV Remote v2 (PIN-Kopplung)",
           "adb": "ADB TCP oder Wireless Debugging",
           "media_hub": "Media Hub Add-on / Server (ersetzt ha-revera)",
@@ -13,7 +13,7 @@
         }
       },
       "companion": {
-        "title": "Smart Home Launcher Companion koppeln",
+        "title": "Cevlon Companion koppeln",
         "description": "Gib Host und den 6-stelligen Pairing-Code vom Gerät ein.",
         "data": {
           "host": "Host oder IP-Adresse",
@@ -22,8 +22,8 @@
           "device_name": "Gerätename"
         },
         "data_description": {
-          "host": "Hostname oder lokale IP-Adresse des Smart Home Launcher Geräts.",
-          "port": "TCP-Port des Smart Home Launcher Companion-Dienstes (Standard: 8765).",
+          "host": "Hostname oder lokale IP-Adresse des Cevlon Geräts.",
+          "port": "TCP-Port des Cevlon Companion-Dienstes (Standard: 8765).",
           "pin": "6-stellige Pairing-PIN, die aktuell auf dem Gerätebildschirm angezeigt wird.",
           "device_name": "Anzeigename für dieses Gerät in Home Assistant."
         }
@@ -153,7 +153,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Smart Home Launcher Optionen",
+        "title": "Cevlon Optionen",
         "data": {
           "allow_privileged_actions": "Privilegierte ADB-/Geräteverwaltung erlauben (Shell, Screenshot, Sideload, Debloat)",
           "parent_pin": "Eltern-PIN (maskiert, optional)",
@@ -177,7 +177,7 @@
           "briefing_calendars": "Briefing Kalender",
           "briefing_media_entities": "Briefing Media-Player",
           "briefing_transit_entities": "Briefing ÖPNV-/Verkehrs-Sensoren",
-          "mcp_enabled": "MCP-Server aktivieren (/api/smarthome_launcher/mcp)",
+          "mcp_enabled": "MCP-Server aktivieren (/api/cevlon/mcp)",
           "mcp_api_token": "MCP-API-Token (wird bei Aktivierung automatisch erzeugt, wenn leer)",
           "mcp_read_only": "MCP-Schreibschutzmodus",
           "sync_excluded_entities": "Ausgeschlossene Entitäten / Muster (CSV oder Zeilenumbruch, mit * und ?)"
@@ -185,7 +185,7 @@
         "data_description": {
           "allow_privileged_actions": "Erlaubt erweiterte ADB-/Geräteaktionen wie Shell-Befehle, Screenshots, Sideloading und Debloat.",
           "parent_pin": "Optionale PIN zum Schutz von Kindersicherung und privilegierten Launcher-Aktionen.",
-          "panel_enabled": "Registriert das Smart Home Launcher Verwaltungs-Panel in der Home Assistant Seitenleiste.",
+          "panel_enabled": "Registriert das Cevlon Verwaltungs-Panel in der Home Assistant Seitenleiste.",
           "scan_interval": "Abfrageintervall für Gerätestatus und Telemetriedaten in Sekunden.",
           "audio_format": "Bevorzugter Audio-Codec für den Media Hub Stream.",
           "ambilight_enabled": "Synchronisiert ausgewählte Lampen mit Ambilight-Farben oder dem aktuellen Ambient-Hintergrund.",
@@ -205,7 +205,7 @@
           "briefing_calendars": "Kalender-Entitäten, deren nächste Termine im Briefing zusammengefasst werden.",
           "briefing_media_entities": "Media-Player-Entitäten für die Wiedergabe-Übersicht im Briefing.",
           "briefing_transit_entities": "ÖPNV-Abfahrts- oder Verspätungssensoren für die Pendler-Übersicht im Briefing.",
-          "mcp_enabled": "Aktiviert den integrierten MCP-HTTP-Endpunkt unter /api/smarthome_launcher/mcp.",
+          "mcp_enabled": "Aktiviert den integrierten MCP-HTTP-Endpunkt unter /api/cevlon/mcp.",
           "mcp_api_token": "Bearer-Token zum Schutz des MCP-Endpunkts; wird leer bei Aktivierung automatisch erzeugt.",
           "mcp_read_only": "Beschränkt MCP-Clients auf lesende Werkzeuge ohne Zustandsänderungen.",
           "sync_excluded_entities": "Durch Komma oder Zeilenumbruch getrennte Entitäts-IDs oder Muster (* und ?), die vom Sync und von Warnungen ausgenommen werden."
@@ -215,7 +215,7 @@
   },
   "exceptions": {
     "cannot_connect": {
-      "message": "Das Smart Home Launcher Gerät ist nicht erreichbar."
+      "message": "Das Cevlon Gerät ist nicht erreichbar."
     },
     "invalid_auth": {
       "message": "Die Authentifizierung wurde abgelehnt oder widerrufen."

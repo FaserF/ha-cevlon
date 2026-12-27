@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.smarthome_launcher.ws_sync import (
+from custom_components.cevlon.ws_sync import (
     DEFAULT_AMBIENT_SETTINGS,
     sanitize_ambient_settings,
 )

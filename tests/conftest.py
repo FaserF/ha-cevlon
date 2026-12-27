@@ -1,4 +1,4 @@
-"""Pytest configuration for Smart Home Launcher tests (HA 2026.12+ shims)."""
+"""Pytest configuration for Cevlon tests (HA 2026.12+ shims)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def mock_frontend_panel(hass: HomeAssistant) -> Generator[None]:
             return_value=None,
         ),
         patch(
-            "custom_components.smarthome_launcher.self_update_base.async_fetch_github_release",
+            "custom_components.cevlon.self_update_base.async_fetch_github_release",
             new_callable=AsyncMock,
         ),
     ):

@@ -1,12 +1,12 @@
-"""Constants for the Smart Home Launcher integration."""
+"""Constants for the Cevlon integration."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "smarthome_launcher"
+DOMAIN: Final = "cevlon"
 LEGACY_WS_PREFIX: Final = "flick_tv"
-NAME: Final = "Smart Home Launcher"
+NAME: Final = "Cevlon"
 PLATFORMS: Final = [
     "binary_sensor",
     "button",
@@ -182,7 +182,7 @@ DEFAULT_SCREENSHOT_MIN_INTERVAL: Final = 2.0
 DEFAULT_AMBILIGHT_MIN_INTERVAL: Final = 10.0
 DEFAULT_ALLOW_PRIVILEGED_ACTIONS: Final = False
 DEFAULT_PANEL_ENABLED: Final = True
-DEFAULT_PANEL_TITLE: Final = "Smart Home Launcher"
+DEFAULT_PANEL_TITLE: Final = "Cevlon"
 DEFAULT_PANEL_ICON: Final = "mdi:television-box"
 DEFAULT_AMBILIGHT_MODE: Final = "off"
 DEFAULT_SCREENSAVER_SCENARIO: Final = "auto"
@@ -223,9 +223,9 @@ DATA_AMBIENT_VIEW_REGISTERED: Final = f"{DOMAIN}_ambient_view_registered"
 DATA_ACTIVE_WS_SESSIONS: Final = f"{DOMAIN}_ws_sessions"
 DATA_PENDING_NOTIFICATIONS: Final = f"{DOMAIN}_pending_notifications"
 
-PANEL_URL_PATH: Final = "smarthome-launcher"
+PANEL_URL_PATH: Final = "cevlon"
 STATIC_URL_PATH: Final = f"/{DOMAIN}_static"
-DASHBOARD_URL_PATH: Final = f"/{DOMAIN}_static/dashboard/smarthome-launcher-cards.js"
+DASHBOARD_URL_PATH: Final = f"/{DOMAIN}_static/dashboard/cevlon-cards.js"
 
 # Protocol limits
 WS_PROTOCOL_VERSION: Final = 2

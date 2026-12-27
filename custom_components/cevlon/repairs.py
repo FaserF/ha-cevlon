@@ -1,4 +1,4 @@
-"""Repair issue helpers for Smart Home Launcher."""
+"""Repair issue helpers for Cevlon."""
 
 from __future__ import annotations
 

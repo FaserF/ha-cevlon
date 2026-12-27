@@ -1,4 +1,4 @@
-"""Binary sensor entities for Smart Home Launcher."""
+"""Binary sensor entities for Cevlon."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _read_bool(state: Any, key: str) -> bool:
 
 @dataclass(frozen=True, kw_only=True)
 class LauncherBinarySensorDescription(BinarySensorEntityDescription):
-    """Describes a Smart Home Launcher binary sensor."""
+    """Describes a Cevlon binary sensor."""
 
     value_fn: Callable[[LauncherState], bool]
 

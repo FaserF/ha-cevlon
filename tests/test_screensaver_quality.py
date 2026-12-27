@@ -7,11 +7,11 @@ from unittest.mock import MagicMock
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.smarthome_launcher.ambient_calendar import (
+from custom_components.cevlon.ambient_calendar import (
     format_calendar_insight,
 )
-from custom_components.smarthome_launcher.ambient_news import collect_smarthome_alerts
-from custom_components.smarthome_launcher.ambient_spotlight import (
+from custom_components.cevlon.ambient_news import collect_smarthome_alerts
+from custom_components.cevlon.ambient_spotlight import (
     build_spotlight_stage,
     collect_running_appliances,
 )

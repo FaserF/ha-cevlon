@@ -73,7 +73,7 @@ __all__ = [
 
 
 class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
-    """Multi-mode config flow for Smart Home Launcher, stock Android TVs, and Media Hub."""
+    """Multi-mode config flow for Cevlon, stock Android TVs, and Media Hub."""
 
     VERSION = 1
 
@@ -157,7 +157,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
     async def async_step_companion(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pair with Smart Home Launcher Companion (:8765) & mint zero-copy HA token."""
+        """Pair with Cevlon Companion (:8765) & mint zero-copy HA token."""
         errors: dict[str, str] = {}
         if user_input is not None:
             host = str(user_input[CONF_HOST]).strip()

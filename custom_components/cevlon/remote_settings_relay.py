@@ -60,7 +60,7 @@ def _companion_url_for_coord(coord: Any) -> str | None:
 
 
 def list_fleet_devices(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Return all registered Smart Home Launcher devices with live online status."""
+    """Return all registered Cevlon devices with live online status."""
     ws_sessions = hass.data.get(DATA_ACTIVE_WS_SESSIONS, {})
     devices: list[dict[str, Any]] = []
     for coord in hass.data.get(DATA_COORDINATOR_MAP, {}).values():

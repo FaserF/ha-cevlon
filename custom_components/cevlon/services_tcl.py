@@ -1,4 +1,4 @@
-"""Native TCL TV service registrations for Smart Home Launcher."""
+"""Native TCL TV service registrations for Cevlon."""
 
 from __future__ import annotations
 

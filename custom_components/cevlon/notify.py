@@ -1,4 +1,4 @@
-"""Rich v2 Notify entity with full HA Companion parity for Smart Home Launcher."""
+"""Rich v2 Notify entity with full HA Companion parity for Cevlon."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Smart Home Launcher notify entity."""
+    """Set up Cevlon notify entity."""
     coord = entry.runtime_data.coordinator
     if coord is not None:
         async_add_entities([SmartHomeLauncherNotifyEntity(coord)])

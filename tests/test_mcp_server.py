@@ -1,4 +1,4 @@
-"""Unit tests for the opt-in Smart Home Launcher MCP server (/api/smarthome_launcher/mcp)."""
+"""Unit tests for the opt-in Cevlon MCP server (/api/cevlon/mcp)."""
 
 from __future__ import annotations
 
@@ -11,15 +11,15 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_MCP_API_TOKEN,
     CONF_MCP_ENABLED,
     CONF_MCP_READ_ONLY,
     DATA_COORDINATOR_MAP,
     DOMAIN,
 )
-from custom_components.smarthome_launcher.mcp_server import _resolve_mcp_config
-from custom_components.smarthome_launcher.mcp_tools import build_launcher_mcp_core
+from custom_components.cevlon.mcp_server import _resolve_mcp_config
+from custom_components.cevlon.mcp_tools import build_launcher_mcp_core
 
 
 def _fake_hass() -> SimpleNamespace:
@@ -70,23 +70,23 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
     )
     names = {t["name"] for t in listed["result"]["tools"]}  # type: ignore[index]
     assert {
-        "launcher_list_devices",
-        "launcher_launch_app",
-        "launcher_send_remote_key",
-        "launcher_adb_command",
-        "launcher_screenshot",
-        "launcher_ui_tree",
-        "launcher_ui_action",
-        "launcher_logcat",
-        "launcher_list_apps",
-        "launcher_uninstall_app",
-        "launcher_files_transfer",
-        "launcher_debloat",
-        "launcher_device_vitals",
-        "launcher_phone_notifications",
-        "launcher_phone_sms",
-        "launcher_phone_calls",
-        "launcher_phone_control",
+        "cevlon_list_devices",
+        "cevlon_launch_app",
+        "cevlon_send_remote_key",
+        "cevlon_adb_command",
+        "cevlon_screenshot",
+        "cevlon_ui_tree",
+        "cevlon_ui_action",
+        "cevlon_logcat",
+        "cevlon_list_apps",
+        "cevlon_uninstall_app",
+        "cevlon_files_transfer",
+        "cevlon_debloat",
+        "cevlon_device_vitals",
+        "cevlon_phone_notifications",
+        "cevlon_phone_sms",
+        "cevlon_phone_calls",
+        "cevlon_phone_control",
     } <= names
 
     devs = await core.handle_jsonrpc(
@@ -94,7 +94,7 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
             "jsonrpc": "2.0",
             "id": 2,
             "method": "tools/call",
-            "params": {"name": "launcher_list_devices"},
+            "params": {"name": "cevlon_list_devices"},
         }
     )
     data = json.loads(devs["result"]["content"][0]["text"])  # type: ignore[index]
@@ -107,21 +107,21 @@ async def test_launcher_mcp_tools_and_readonly() -> None:
             "id": 3,
             "method": "tools/call",
             "params": {
-                "name": "launcher_launch_app",
+                "name": "cevlon_launch_app",
                 "arguments": {"package": "foo.bar"},
             },
         },
         read_only=True,
     )
     assert ro_block["result"]["isError"] is True  # type: ignore[index]
-    assert DOMAIN == "smarthome_launcher"
+    assert DOMAIN == "cevlon"
 
 
 def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> None:
     """Regression for issue #2: fallback when faserf_ha_templates.mcp_core is missing and v9.2.1 pin."""
     root = Path(__file__).resolve().parent.parent
     manifest_text = (
-        root / "custom_components" / "smarthome_launcher" / "manifest.json"
+        root / "custom_components" / "cevlon" / "manifest.json"
     ).read_text(encoding="utf-8")
     req_text = (root / "requirements_test.txt").read_text(encoding="utf-8")
     manifest_data = __import__("json").loads(manifest_text)
@@ -131,9 +131,9 @@ def test_mcp_core_fallback_and_v9_2_1_pin(monkeypatch: pytest.MonkeyPatch) -> No
     assert whl_reqs, "manifest.json must pin faserf-ha-templates wheel"
     assert whl_reqs[0] in req_text or "faserf-ha-templates" in req_text
 
-    import custom_components.smarthome_launcher.config_flow as config_flow_mod
-    import custom_components.smarthome_launcher.mcp_server as mcp_server_mod
-    import custom_components.smarthome_launcher.mcp_tools as mcp_tools_mod
+    import custom_components.cevlon.config_flow as config_flow_mod
+    import custom_components.cevlon.mcp_server as mcp_server_mod
+    import custom_components.cevlon.mcp_tools as mcp_tools_mod
 
     monkeypatch.setitem(sys.modules, "faserf_ha_templates.mcp_core", None)
     monkeypatch.setitem(sys.modules, "faserf_ha_templates.mcp_server_base", None)
@@ -195,20 +195,20 @@ async def test_mcp_per_device_gating_pixel_vs_privileged() -> None:
         return json.loads(res["result"]["content"][0]["text"])  # type: ignore[index]
 
     # Pixel read-only works without approval
-    assert (await _call("launcher_ui_tree", {"device": "Pixel 10 Pro"}))["ok"] is True
-    assert (await _call("launcher_device_vitals", {"device": "Pixel 10 Pro"}))["ok"] is True
+    assert (await _call("cevlon_ui_tree", {"device": "Pixel 10 Pro"}))["ok"] is True
+    assert (await _call("cevlon_device_vitals", {"device": "Pixel 10 Pro"}))["ok"] is True
 
     # Pixel privileged/mutating blocked without telegram_approved, allowed with it
-    blocked = await _call("launcher_adb_command", {"device": "Pixel 10 Pro", "command": "id"})
+    blocked = await _call("cevlon_adb_command", {"device": "Pixel 10 Pro", "command": "id"})
     assert blocked["blocked"] is True
-    blocked_sms = await _call("launcher_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi"})
+    blocked_sms = await _call("cevlon_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi"})
     assert blocked_sms["blocked"] is True
 
-    assert (await _call("launcher_adb_command", {"device": "Pixel 10 Pro", "command": "id", "telegram_approved": True}))["ok"] is True
-    assert (await _call("launcher_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi", "telegram_approved": True}))["ok"] is True
+    assert (await _call("cevlon_adb_command", {"device": "Pixel 10 Pro", "command": "id", "telegram_approved": True}))["ok"] is True
+    assert (await _call("cevlon_phone_sms", {"device": "Pixel 10 Pro", "action": "send", "to": "123", "body": "hi", "telegram_approved": True}))["ok"] is True
 
     # Virtual Android (allow_privileged_actions=True) succeeds without telegram_approved
-    assert (await _call("launcher_adb_command", {"device": "Virtual Android", "command": "getprop ro.product.model"}))["ok"] is True
-    assert (await _call("launcher_screenshot", {"device": "Virtual Android"}))["ok"] is True
-    assert (await _call("launcher_ui_action", {"device": "Virtual Android", "action": "tap", "params": {"x": 10, "y": 20}}))["ok"] is True
-    assert (await _call("launcher_logcat", {"device": "Virtual Android", "lines": 20}))["ok"] is True
+    assert (await _call("cevlon_adb_command", {"device": "Virtual Android", "command": "getprop ro.product.model"}))["ok"] is True
+    assert (await _call("cevlon_screenshot", {"device": "Virtual Android"}))["ok"] is True
+    assert (await _call("cevlon_ui_action", {"device": "Virtual Android", "action": "tap", "params": {"x": 10, "y": 20}}))["ok"] is True
+    assert (await _call("cevlon_logcat", {"device": "Virtual Android", "lines": 20}))["ok"] is True

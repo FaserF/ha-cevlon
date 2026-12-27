@@ -1,4 +1,4 @@
-"""Options flow for Smart Home Launcher (privileged gate, Ambilight, briefing, MCP)."""
+"""Options flow for Cevlon (privileged gate, Ambilight, briefing, MCP)."""
 
 from __future__ import annotations
 

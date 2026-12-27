@@ -1,4 +1,4 @@
-"""Service registration for Smart Home Launcher (Android + Windows Companion v2)."""
+"""Service registration for Cevlon (Android + Windows Companion v2)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _resolve_coordinator(hass: HomeAssistant, entry_id: str | None) -> Any:
         return coordinators[entry_id]
     if coordinators:
         return next(iter(coordinators.values()))
-    raise CannotConnect("No Smart Home Launcher device configured")
+    raise CannotConnect("No Cevlon device configured")
 
 
 def _require_privileged(coord: Any, action: str) -> None:
@@ -92,7 +92,7 @@ def _require_companion(coord: Any, action: str) -> Any:
 
 
 def async_register_services(hass: HomeAssistant) -> None:
-    """Register Smart Home Launcher services once per HA instance."""
+    """Register Cevlon services once per HA instance."""
     if hass.data.get(DATA_SERVICES_REGISTERED):
         return
 

@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     TRANSPORT_ADB,
     TRANSPORT_MQTT,
     TRANSPORT_PRIORITY,
 )
-from custom_components.smarthome_launcher.models import UpdateStoreItem
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.transport_mqtt import MqttTransport
+from custom_components.cevlon.models import UpdateStoreItem
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.transport_mqtt import MqttTransport
 
 
 def test_transport_priority_is_mqtt_first_adb_last() -> None:

@@ -1,4 +1,4 @@
-"""The Smart Home Launcher integration (TV/Mobile/Desktop + Media Hub)."""
+"""The Cevlon integration (TV/Mobile/Desktop + Media Hub)."""
 
 from __future__ import annotations
 
@@ -132,7 +132,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Smart Home Launcher (device or Media Hub) from a config entry."""
+    """Set up Cevlon (device or Media Hub) from a config entry."""
     _init_logging(entry)
     await async_sanitize_entry_and_registry(hass, entry, "SmartHome Media Hub")
     mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_COMPANION))
@@ -210,7 +210,7 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a Smart Home Launcher config entry cleanly."""
+    """Unload a Cevlon config entry cleanly."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         runtime: LauncherRuntimeData = entry.runtime_data

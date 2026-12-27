@@ -7,26 +7,26 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from custom_components.smarthome_launcher.const import DATA_COORDINATOR_MAP, DOMAIN
-from custom_components.smarthome_launcher.exceptions import CannotConnect, InvalidAuth
-from custom_components.smarthome_launcher.media_hub_client import (
+from custom_components.cevlon.const import DATA_COORDINATOR_MAP, DOMAIN
+from custom_components.cevlon.exceptions import CannotConnect, InvalidAuth
+from custom_components.cevlon.media_hub_client import (
     MediaHubApiClient,
     async_probe_media_hub_host,
     read_local_media_hub_token,
 )
-from custom_components.smarthome_launcher.models import (
+from custom_components.cevlon.models import (
     DeviceVitals,
     LauncherState,
     ProfileInfo,
     UpdateStoreItem,
 )
-from custom_components.smarthome_launcher.ws_api_handlers import (
+from custom_components.cevlon.ws_api_handlers import (
     ws_ambient_config,
     ws_ambient_payload,
     ws_briefing_context,
     ws_devices_snapshot,
 )
-from custom_components.smarthome_launcher.ws_sync import (
+from custom_components.cevlon.ws_sync import (
     DEFAULT_AMBIENT_SETTINGS,
     async_get_synced_settings,
     async_list_backups,
@@ -92,7 +92,7 @@ async def test_ws_sync_ambient_settings_and_backups() -> None:
         return stores.setdefault(key, _make_store())
 
     with patch(
-        "custom_components.smarthome_launcher.ws_sync._get_store",
+        "custom_components.cevlon.ws_sync._get_store",
         side_effect=_store_for,
     ):
         loaded = await async_load_ambient_settings(hass)
@@ -187,15 +187,15 @@ async def test_ws_api_handlers_snapshot_ambient_and_briefing() -> None:
 
     with (
         patch(
-            "custom_components.smarthome_launcher.ws_api_handlers.async_load_ambient_settings",
+            "custom_components.cevlon.ws_api_handlers.async_load_ambient_settings",
             AsyncMock(return_value=dict(DEFAULT_AMBIENT_SETTINGS)),
         ),
         patch(
-            "custom_components.smarthome_launcher.ws_api_handlers.async_save_ambient_settings",
+            "custom_components.cevlon.ws_api_handlers.async_save_ambient_settings",
             AsyncMock(return_value={**DEFAULT_AMBIENT_SETTINGS, "dim_level": 0.5}),
         ),
         patch(
-            "custom_components.smarthome_launcher.ws_api_handlers.build_briefing_context",
+            "custom_components.cevlon.ws_api_handlers.build_briefing_context",
             return_value={"items": []},
         ),
     ):

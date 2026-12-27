@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.smarthome_launcher.models import LauncherState
-from custom_components.smarthome_launcher.select import TclAudioOutputSelectEntity
-from custom_components.smarthome_launcher.switch import TclAudioOnlySwitchEntity
+from custom_components.cevlon.models import LauncherState
+from custom_components.cevlon.select import TclAudioOutputSelectEntity
+from custom_components.cevlon.switch import TclAudioOnlySwitchEntity
 
 
 def _make_coord() -> SimpleNamespace:

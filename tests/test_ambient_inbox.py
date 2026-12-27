@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.smarthome_launcher.ambient_inbox import (
+from custom_components.cevlon.ambient_inbox import (
     MAX_STATUS_PILLS,
     build_spotlight_stage,
     dismiss_ambient_notice,

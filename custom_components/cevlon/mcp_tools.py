@@ -1,4 +1,4 @@
-"""MCP tool definitions for Smart Home Launcher (/api/smarthome_launcher/mcp)."""
+"""MCP tool definitions for Cevlon (/api/cevlon/mcp)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from .const import (
 )
 from .mcp_tools_adb import check_privileged_gate, register_adb_mcp_tools
 from .mcp_tools_phone import register_phone_mcp_tools
+from .mcp_tools_qa import register_qa_mcp_tools
 from .mcp_tools_tcl import register_tcl_mcp_tools
 
 try:
@@ -76,20 +77,20 @@ def _obj_schema(
 
 
 def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
-    """Create and populate the Smart Home Launcher McpServerCore."""
+    """Create and populate the Cevlon McpServerCore."""
     core = McpServerCore(
-        server_name="smarthome-launcher",
+        server_name="cevlon",
         server_version="1.0.0",
         instructions=(
-            "Smart Home Launcher MCP server: list TV/mobile/desktop devices, launch or stop apps, "
+            "Cevlon MCP server: list TV/mobile/desktop devices, launch or stop apps, "
             "send remote keys, control media/ambilight/briefing, open cameras, send notifications, "
             "apply tweaks, execute gated ADB commands, and manage Windows Desktop Companion v2."
         ),
     )
 
     @core.tool(
-        "launcher_list_devices",
-        "List all Smart Home Launcher devices (TV, phone, desktop) with online state, foreground app, and transport.",
+        "cevlon_list_devices",
+        "List all Cevlon devices (TV, phone, desktop) with online state, foreground app, and transport.",
         {"type": "object", "properties": {"device": {"type": "string"}}},
         read_only=True,
         category="devices",
@@ -124,8 +125,8 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"count": len(devices), "devices": devices}
 
     @core.tool(
-        "launcher_launch_app",
-        "Launch an installed app by package name on a Smart Home Launcher device.",
+        "cevlon_launch_app",
+        "Launch an installed app by package name on a Cevlon device.",
         {"type": "object", "properties": {"device": {"type": "string"}, "package": {"type": "string"}}, "required": ["package"]},
         read_only=False,
         category="apps",
@@ -139,7 +140,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, **payload}
 
     @core.tool(
-        "launcher_stop_app",
+        "cevlon_stop_app",
         "Force-stop a running app package via Companion transport.",
         {"type": "object", "properties": {"device": {"type": "string"}, "package": {"type": "string"}}, "required": ["package"]},
         read_only=False,
@@ -154,7 +155,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, **payload}
 
     @core.tool(
-        "launcher_send_remote_key",
+        "cevlon_send_remote_key",
         "Send a remote control keycode (e.g. DPAD_UP, HOME, BACK, ENTER, PLAY_PAUSE, VOLUME_UP).",
         {"type": "object", "properties": {"device": {"type": "string"}, "key": {"type": "string"}}, "required": ["key"]},
         read_only=False,
@@ -169,7 +170,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, "entry_id": eid, "key": str(args["key"])}
 
     @core.tool(
-        "launcher_media_control",
+        "cevlon_media_control",
         "Send a media action (play|pause|stop|next|previous|volume_up|volume_down|mute) to a launcher device.",
         {
             "type": "object",
@@ -197,8 +198,8 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, "entry_id": eid, "action": action}
 
     @core.tool(
-        "launcher_send_notification",
-        "Display a toast/overlay notification on a Smart Home Launcher device.",
+        "cevlon_send_notification",
+        "Display a toast/overlay notification on a Cevlon device.",
         {
             "type": "object",
             "properties": {"device": {"type": "string"}, "title": {"type": "string"}, "message": {"type": "string"}, "timeout": {"type": "integer"}},
@@ -220,7 +221,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, **payload}
 
     @core.tool(
-        "launcher_open_camera",
+        "cevlon_open_camera",
         "Open a Home Assistant camera overlay on the launcher screen.",
         {
             "type": "object",
@@ -241,7 +242,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, **payload}
 
     @core.tool(
-        "launcher_trigger_briefing",
+        "cevlon_trigger_briefing",
         "Fetch briefing context (weather, warnings, energy, calendar, media, transit) for a device.",
         {"type": "object", "properties": {"device": {"type": "string"}}},
         read_only=True,
@@ -257,8 +258,8 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, "entry_id": eid, "briefing": build_briefing_context(hass, dict(coord.config_entry.options))}
 
     @core.tool(
-        "launcher_check_updates",
-        "Trigger a Store & OS update check on a Smart Home Launcher device.",
+        "cevlon_check_updates",
+        "Trigger a Store & OS update check on a Cevlon device.",
         {"type": "object", "properties": {"device": {"type": "string"}}},
         read_only=False,
         category="updates",
@@ -276,8 +277,8 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, "entry_id": eid}
 
     @core.tool(
-        "launcher_install_update",
-        "Install a pending update (or 'all') on a Smart Home Launcher device.",
+        "cevlon_install_update",
+        "Install a pending update (or 'all') on a Cevlon device.",
         {"type": "object", "properties": {"device": {"type": "string"}, "item_id": {"type": "string"}, "version": {"type": "string"}}, "required": ["item_id"]},
         read_only=False,
         category="updates",
@@ -295,7 +296,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": resp.get("ok", True), "entry_id": eid, "result": resp}
 
     @core.tool(
-        "launcher_install_apk",
+        "cevlon_install_apk",
         "Install an APK by local path or HTTP(S) URL on an Android TV, Phone, or Virtual Android via Launcher Companion (replaces adb install; gated on Pixel unless telegram_approved=true).",
         {"type": "object", "properties": {"device": {"type": "string"}, "url": {"type": "string"}, "telegram_approved": {"type": "boolean"}}, "required": ["url"]},
         read_only=False,
@@ -307,7 +308,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             return {"ok": False, "error": "device_not_found"}
         eid, coord = found[0]
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_install_apk", approved)
+        blocked = check_privileged_gate(coord, "cevlon_install_apk", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         comp = getattr(coord.config_entry.runtime_data.hub, "companion", None)
@@ -317,7 +318,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "url": str(args["url"]), "result": res}
 
     @core.tool(
-        "launcher_ambilight_control",
+        "cevlon_ambilight_control",
         "Toggle or restore native Ambilight light sync for a device.",
         {"type": "object", "properties": {"device": {"type": "string"}, "enabled": {"type": "boolean"}}, "required": ["enabled"]},
         read_only=False,
@@ -337,7 +338,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
         return {"ok": True, "entry_id": eid, "enabled": enabled}
 
     @core.tool(
-        "launcher_set_tweak",
+        "cevlon_set_tweak",
         "Apply a Companion tweak (private_dns, animation_scale, clear_caches).",
         {"type": "object", "properties": {"device": {"type": "string"}, "key": {"type": "string"}, "value": {}}, "required": ["key", "value"]},
         read_only=False,
@@ -483,5 +484,6 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
 
     register_adb_mcp_tools(core, hass, _iter_devices, _obj_schema)
     register_phone_mcp_tools(core, hass, _iter_devices, _obj_schema)
+    register_qa_mcp_tools(core, hass, _iter_devices, _obj_schema)
     register_tcl_mcp_tools(core, hass, _resolve_entry_id, _obj_schema)
     return core

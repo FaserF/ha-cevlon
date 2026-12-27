@@ -1,4 +1,4 @@
-"""Core tests for ha-smarthome-launcher."""
+"""Core tests for ha-cevlon."""
 
 from __future__ import annotations
 
@@ -13,14 +13,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.ambilight_sync import AmbilightSyncCoordinator
-from custom_components.smarthome_launcher.auth_manager import (
+from custom_components.cevlon.ambilight_sync import AmbilightSyncCoordinator
+from custom_components.cevlon.auth_manager import (
     async_mint_device_refresh_token,
     async_revoke_device_token,
     verify_device_secret,
 )
-from custom_components.smarthome_launcher.briefing import build_briefing_context
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.briefing import build_briefing_context
+from custom_components.cevlon.const import (
     CONF_ALLOW_PRIVILEGED_ACTIONS,
     CONF_AMBILIGHT_ENABLED,
     CONF_AMBILIGHT_LIGHTS,
@@ -40,21 +40,21 @@ from custom_components.smarthome_launcher.const import (
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.diagnostics import (
+from custom_components.cevlon.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-from custom_components.smarthome_launcher.exceptions import (
+from custom_components.cevlon.exceptions import (
     CannotConnect,
     PrivilegedActionDisabled,
 )
-from custom_components.smarthome_launcher.models import UpdateStoreItem
-from custom_components.smarthome_launcher.transport_hub import TransportHub
+from custom_components.cevlon.models import UpdateStoreItem
+from custom_components.cevlon.transport_hub import TransportHub
 
 COMP_DIR = (
-    Path(__file__).resolve().parent.parent / "custom_components" / "smarthome_launcher"
+    Path(__file__).resolve().parent.parent / "custom_components" / "cevlon"
 )
 
 
@@ -148,30 +148,30 @@ async def test_setup_unload_and_privileged_gate(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_start_ws",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_start_ws",
             new_callable=AsyncMock,
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_stop_ws",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_stop_ws",
             new_callable=AsyncMock,
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_get_info",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_get_info",
             new_callable=AsyncMock,
             return_value={"device_class": "android_tv", "launcher_version": "8.6.0"},
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_get_vitals",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_get_vitals",
             new_callable=AsyncMock,
             return_value={"cpu_percent": 12.5, "ram_percent": 40.0, "screen_on": True},
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_get_apps",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_get_apps",
             new_callable=AsyncMock,
             return_value=[{"package": "org.example.app", "label": "Example"}],
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_companion.CompanionClient.async_get_updates",
+            "custom_components.cevlon.transport_companion.CompanionClient.async_get_updates",
             new_callable=AsyncMock,
             return_value=[
                 {
@@ -185,7 +185,7 @@ async def test_setup_unload_and_privileged_gate(hass: HomeAssistant) -> None:
             ],
         ),
         patch(
-            "custom_components.smarthome_launcher.transport_androidtv_remote.AndroidTvRemoteTransport.async_connect",
+            "custom_components.cevlon.transport_androidtv_remote.AndroidTvRemoteTransport.async_connect",
             new_callable=AsyncMock,
             return_value=False,
         ),
@@ -216,7 +216,7 @@ async def test_config_flow_companion_pairing(hass: HomeAssistant) -> None:
     await hass.auth.async_create_user("Admin", group_ids=["system-admin"])
     with (
         patch(
-            "custom_components.smarthome_launcher.config_flow.CompanionClient.async_get_info",
+            "custom_components.cevlon.config_flow.CompanionClient.async_get_info",
             new_callable=AsyncMock,
             return_value={
                 "device_id": "tv-flow-1",
@@ -225,17 +225,17 @@ async def test_config_flow_companion_pairing(hass: HomeAssistant) -> None:
             },
         ),
         patch(
-            "custom_components.smarthome_launcher.config_flow.CompanionClient.async_pair",
+            "custom_components.cevlon.config_flow.CompanionClient.async_pair",
             new_callable=AsyncMock,
             return_value="pair-tok-1",
         ),
         patch(
-            "custom_components.smarthome_launcher.config_flow.CompanionClient.async_provision_ha",
+            "custom_components.cevlon.config_flow.CompanionClient.async_provision_ha",
             new_callable=AsyncMock,
             return_value={"ok": True},
         ),
         patch(
-            "custom_components.smarthome_launcher.async_setup_entry", return_value=True
+            "custom_components.cevlon.async_setup_entry", return_value=True
         ),
     ):
         res = await hass.config_entries.flow.async_init(

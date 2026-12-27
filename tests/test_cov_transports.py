@@ -8,20 +8,20 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_COORDINATOR_MAP,
     TRANSPORT_COMPANION,
     TRANSPORT_REMOTE_V2,
 )
-from custom_components.smarthome_launcher.exceptions import (
+from custom_components.cevlon.exceptions import (
     CannotConnect,
     CommandTimeout,
     InvalidAuth,
     PairingFailed,
 )
-from custom_components.smarthome_launcher.mcp_tools import build_launcher_mcp_core
-from custom_components.smarthome_launcher.transport_companion import CompanionClient
-from custom_components.smarthome_launcher.transport_hub import TransportHub
+from custom_components.cevlon.mcp_tools import build_launcher_mcp_core
+from custom_components.cevlon.transport_companion import CompanionClient
+from custom_components.cevlon.transport_hub import TransportHub
 
 
 def _cm(
@@ -275,7 +275,7 @@ async def test_mcp_tools_all_handlers() -> None:
         )
     )["ok"]
     with patch(
-        "custom_components.smarthome_launcher.briefing.build_briefing_context",
+        "custom_components.cevlon.briefing.build_briefing_context",
         return_value={"summary": "ok"},
     ):
         assert (await _invoke("launcher_trigger_briefing", {}))["ok"]

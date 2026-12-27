@@ -1,4 +1,4 @@
-"""SSoT Ambient Snapshot API (WebSocket + REST) for Smart Home Launcher."""
+"""SSoT Ambient Snapshot API (WebSocket + REST) for Cevlon."""
 
 from __future__ import annotations
 

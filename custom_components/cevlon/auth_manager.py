@@ -37,7 +37,7 @@ async def async_mint_device_refresh_token(
 
     Returns ``(refresh_token_id, access_token_jwt)``.
     """
-    client_name = f"Smart Home Launcher: {device_name} ({device_id[:12]})"
+    client_name = f"Cevlon: {device_name} ({device_id[:12]})"
     refresh_token = await hass.auth.async_create_refresh_token(
         user,
         client_name=client_name,

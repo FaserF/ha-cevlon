@@ -44,7 +44,7 @@ class MediaHubCrossfadeNumber(CoordinatorEntity[MediaHubCoordinator], NumberEnti
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Revera / FaserF",
-            model="Smart Home Launcher Media Hub",
+            model="Cevlon Media Hub",
         )
         self._value = 6.0
 

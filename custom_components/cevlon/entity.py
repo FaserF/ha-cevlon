@@ -1,4 +1,4 @@
-"""Base entity for Smart Home Launcher platforms."""
+"""Base entity for Cevlon platforms."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class SmartHomeLauncherEntity(CoordinatorEntity[SmartHomeLauncherCoordinator]):
             identifiers={(DOMAIN, state.device_id)},
             name=state.device_name,
             manufacturer="FaserF",
-            model=f"Smart Home Launcher ({state.device_class})",
+            model=f"Cevlon ({state.device_class})",
             sw_version=state.launcher_version,
         )
 

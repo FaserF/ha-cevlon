@@ -1,4 +1,4 @@
-"""Custom exceptions for the Smart Home Launcher integration."""
+"""Custom exceptions for the Cevlon integration."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from .const import DOMAIN
 
 
 class SmartHomeLauncherError(HomeAssistantError):
-    """Base error for Smart Home Launcher."""
+    """Base error for Cevlon."""
 
     translation_domain = DOMAIN
 

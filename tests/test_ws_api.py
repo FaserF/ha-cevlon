@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.ambilight_sync import AmbilightSyncCoordinator
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.ambilight_sync import AmbilightSyncCoordinator
+from custom_components.cevlon.const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_SECRET,
     CONF_HOST,
@@ -17,12 +17,12 @@ from custom_components.smarthome_launcher.const import (
     EVENT_NOTIFICATION_ACTION,
     LEGACY_EVENT_NOTIFICATION_ACTION,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.models import LauncherRuntimeData
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.ws_api import async_register_ws_commands
+from custom_components.cevlon.models import LauncherRuntimeData
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.ws_api import async_register_ws_commands
 
 
 async def test_ws_commands_and_legacy_alias(

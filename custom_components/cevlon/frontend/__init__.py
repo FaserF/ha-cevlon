@@ -1,1 +1,1 @@
-"""Frontend package for Smart Home Launcher."""
+"""Frontend package for Cevlon."""

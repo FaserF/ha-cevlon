@@ -1,4 +1,4 @@
-"""Push-first DataUpdateCoordinator for Smart Home Launcher."""
+"""Push-first DataUpdateCoordinator for Cevlon."""
 
 from __future__ import annotations
 

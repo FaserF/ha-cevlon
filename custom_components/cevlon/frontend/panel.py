@@ -33,8 +33,8 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 STATIC_DIR: Final = Path(__file__).resolve().parent.parent / "static"
-PANEL_ENTRY: Final = "smarthome-launcher-panel.js"
-DASHBOARD_ENTRY: Final = "smarthome-launcher-cards.js"
+PANEL_ENTRY: Final = "cevlon-panel.js"
+DASHBOARD_ENTRY: Final = "cevlon-cards.js"
 
 
 def _file_cache_key(path: Path) -> str | None:
@@ -103,7 +103,7 @@ async def async_sync_panel(hass: HomeAssistant) -> None:
         or DEFAULT_PANEL_ICON
     )
     kwargs: dict[str, Any] = {
-        "webcomponent_name": "smarthome-launcher-panel",
+        "webcomponent_name": "cevlon-panel",
         "frontend_url_path": PANEL_URL_PATH,
         "sidebar_title": title,
         "sidebar_icon": icon,

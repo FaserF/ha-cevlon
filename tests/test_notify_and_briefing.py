@@ -5,11 +5,11 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.briefing import (
+from custom_components.cevlon.briefing import (
     CANONICAL_TOPICS,
     build_du_form_briefing_html,
 )
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_SECRET,
     CONF_HOST,
@@ -18,16 +18,16 @@ from custom_components.smarthome_launcher.const import (
     DOMAIN,
     EVENT_NOTIFICATION_ACTION,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.models import LauncherRuntimeData
-from custom_components.smarthome_launcher.notify import (
+from custom_components.cevlon.models import LauncherRuntimeData
+from custom_components.cevlon.notify import (
     SmartHomeLauncherNotifyEntity,
     build_notify_payload,
 )
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.ws_api import async_register_ws_commands
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.ws_api import async_register_ws_commands
 
 
 def test_canonical_topics_exact_ten() -> None:

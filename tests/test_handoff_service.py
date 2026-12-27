@@ -11,24 +11,24 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_MEDIA_HUB_MAP,
     DOMAIN,
     SERVICE_HANDOFF,
     SERVICE_HANDOFF_PROXIMITY,
     SETUP_MODE_MEDIA_HUB,
 )
-from custom_components.smarthome_launcher.exceptions import CannotConnect, InvalidAuth
-from custom_components.smarthome_launcher.handoff import (
+from custom_components.cevlon.exceptions import CannotConnect, InvalidAuth
+from custom_components.cevlon.handoff import (
     async_track_proximity_entities,
     build_handoff_payload,
 )
-from custom_components.smarthome_launcher.media_hub_client import MediaHubApiClient
-from custom_components.smarthome_launcher.media_hub_coordinator import (
+from custom_components.cevlon.media_hub_client import MediaHubApiClient
+from custom_components.cevlon.media_hub_coordinator import (
     MediaHubCoordinator,
 )
-from custom_components.smarthome_launcher.services import async_register_services
-from custom_components.smarthome_launcher.ws_api import async_register_ws_commands
+from custom_components.cevlon.services import async_register_services
+from custom_components.cevlon.ws_api import async_register_ws_commands
 
 
 class _FakeResponse:

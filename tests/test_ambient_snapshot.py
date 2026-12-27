@@ -12,13 +12,13 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.ambient_api import (
+from custom_components.cevlon.ambient_api import (
     LOVELACE_SCREENSAVER_KEY,
     AmbientSnapshotView,
     async_build_ambient_snapshot,
 )
-from custom_components.smarthome_launcher.ambilight_sync import AmbilightSyncCoordinator
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.ambilight_sync import AmbilightSyncCoordinator
+from custom_components.cevlon.const import (
     CONF_AMBIENT_DASHBOARD_PATH,
     CONF_DEVICE_ID,
     CONF_DEVICE_SECRET,
@@ -29,15 +29,15 @@ from custom_components.smarthome_launcher.const import (
     DEFAULT_AMBIENT_DASHBOARD_PATH,
     DOMAIN,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.media_player import (
+from custom_components.cevlon.media_player import (
     SmartHomeLauncherMediaPlayer,
 )
-from custom_components.smarthome_launcher.models import LauncherRuntimeData
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.ws_api import async_register_ws_commands
+from custom_components.cevlon.models import LauncherRuntimeData
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.ws_api import async_register_ws_commands
 
 
 def _setup_device_entry(
@@ -152,7 +152,7 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
                         "path": "ambient",
                         "cards": [
                             {
-                                "type": "custom:smarthome-launcher-ambient-card",
+                                "type": "custom:cevlon-ambient-card",
                                 "mode": "auto",
                                 "weather_entity": "weather.demo",
                                 "power_entity": "sensor.demo_power",
@@ -226,7 +226,7 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
         {"media_title": "Stale", "paused_at": stale_time},
     )
     with patch(
-        "custom_components.smarthome_launcher.ambient_api.dt_util.now",
+        "custom_components.cevlon.ambient_api.dt_util.now",
         return_value=dt_util.now().replace(hour=14),
     ):
         expired_snap = await async_build_ambient_snapshot(hass, device_id="tv-living")
@@ -236,7 +236,7 @@ async def test_ambient_snapshot_ws_and_rest_and_paused_grace(
 
 def test_ambient_news_parse_rss_and_atom() -> None:
     """Verify RSS 2.0 and Atom 1.0 parsing strips Google News source suffixes."""
-    from custom_components.smarthome_launcher.ambient_news import parse_rss_xml
+    from custom_components.cevlon.ambient_news import parse_rss_xml
 
     rss = """<?xml version="1.0"?>
     <rss version="2.0"><channel><item>
@@ -263,12 +263,12 @@ def test_ambient_news_parse_rss_and_atom() -> None:
 
 async def test_ambient_news_disabled_makes_no_requests(hass: HomeAssistant) -> None:
     """Opt-in zero-leak: disabled news returns empty without hitting network."""
-    from custom_components.smarthome_launcher.ambient_news import (
+    from custom_components.cevlon.ambient_news import (
         async_fetch_ambient_news,
     )
 
     with patch(
-        "custom_components.smarthome_launcher.ambient_news.async_get_clientsession"
+        "custom_components.cevlon.ambient_news.async_get_clientsession"
     ) as mock_session:
         result = await async_fetch_ambient_news(hass, enabled=False)
     assert result == []
@@ -279,7 +279,7 @@ def test_collect_smarthome_alerts_detects_security_and_appliances(
     hass: HomeAssistant,
 ) -> None:
     """Verify prioritized alert detection for locks, windows, and finished appliances."""
-    from custom_components.smarthome_launcher.ambient_news import (
+    from custom_components.cevlon.ambient_news import (
         collect_smarthome_alerts,
     )
 
@@ -308,7 +308,7 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
     hass: HomeAssistant,
 ) -> None:
     """Commute appears only in bottom KPI pills with (+Y) strictly for delay > 2m."""
-    from custom_components.smarthome_launcher.ambient_snapshot_helpers import (
+    from custom_components.cevlon.ambient_snapshot_helpers import (
         resolve_commute,
     )
 
@@ -366,7 +366,7 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
                         "path": "ambient",
                         "cards": [
                             {
-                                "type": "custom:smarthome-launcher-ambient-card",
+                                "type": "custom:cevlon-ambient-card",
                                 "commute_entity": "sensor.leave_now",
                                 "commute_departures_entity": "sensor.departures",
                                 "commute_target_label": "City",
@@ -380,11 +380,11 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
     )
     with (
         patch(
-            "custom_components.smarthome_launcher.ambient_api.async_fetch_ambient_news",
+            "custom_components.cevlon.ambient_api.async_fetch_ambient_news",
             return_value=[],
         ),
         patch(
-            "custom_components.smarthome_launcher.ambient_api.async_get_wallpapers",
+            "custom_components.cevlon.ambient_api.async_get_wallpapers",
             return_value=([], {}),
         ),
     ):

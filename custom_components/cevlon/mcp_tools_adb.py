@@ -60,7 +60,7 @@ def register_adb_mcp_tools(
     """Register ADB-replacement tools exclusively backed by the Launcher APK Companion."""
 
     @core.tool(
-        "launcher_adb_command",
+        "cevlon_adb_command",
         "Run an ADB shell command on an Android TV, Phone, or Virtual Android exclusively via the Launcher APK on-device self-ADB/Shizuku (gated on Pixel unless telegram_approved=true).",
         obj_schema(
             {
@@ -78,14 +78,14 @@ def register_adb_mcp_tools(
         if err:
             return err
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_adb_command", approved)
+        blocked = check_privileged_gate(coord, "cevlon_adb_command", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         res = await comp.async_shell(str(args["command"]), telegram_approved=approved)
-        return {"ok": bool(res.get("ok", True)), "entry_id": eid, "transport": "launcher_companion", "response": res}
+        return {"ok": bool(res.get("ok", True)), "entry_id": eid, "transport": "cevlon_companion", "response": res}
 
     @core.tool(
-        "launcher_screenshot",
+        "cevlon_screenshot",
         "Capture a PNG screenshot (base64) from Virtual Android, Wohnzimmer TV, or Pixel via Launcher Companion (replaces adb screencap).",
         obj_schema({"device": {"type": "string"}, "telegram_approved": {"type": "boolean"}}),
         read_only=True,
@@ -96,7 +96,7 @@ def register_adb_mcp_tools(
         if err:
             return err
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_screenshot", approved)
+        blocked = check_privileged_gate(coord, "cevlon_screenshot", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         blob = await comp.async_get_screenshot(telegram_approved=approved)
@@ -105,14 +105,14 @@ def register_adb_mcp_tools(
         return {
             "ok": True,
             "entry_id": eid,
-            "transport": "launcher_companion",
+            "transport": "cevlon_companion",
             "bytes": len(blob),
             "mime_type": "image/png",
             "data_base64": base64.b64encode(blob).decode("ascii"),
         }
 
     @core.tool(
-        "launcher_ui_tree",
+        "cevlon_ui_tree",
         "Dump Android UI Accessibility hierarchy / uiautomator XML tree with secret redaction via Launcher Companion (read-only).",
         obj_schema({"device": {"type": "string"}, "max_nodes": {"type": "integer"}}),
         read_only=True,
@@ -127,7 +127,7 @@ def register_adb_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_ui_action",
+        "cevlon_ui_action",
         "Perform Android UI actions (tap, swipe, scroll, click, long_click, set_text, type, back, home) via Launcher Accessibility / self-ADB (replaces adb input).",
         obj_schema(
             {
@@ -146,7 +146,7 @@ def register_adb_mcp_tools(
         if err:
             return err
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_ui_action", approved)
+        blocked = check_privileged_gate(coord, "cevlon_ui_action", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         action = str(args["action"]).lower().strip()
@@ -173,7 +173,7 @@ def register_adb_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_logcat",
+        "cevlon_logcat",
         "Read bounded Android ADB logcat lines (with secret redaction) via Launcher Companion.",
         obj_schema(
             {
@@ -192,7 +192,7 @@ def register_adb_mcp_tools(
         if err:
             return err
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_logcat", approved)
+        blocked = check_privileged_gate(coord, "cevlon_logcat", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         res = await comp.async_logcat(
@@ -204,8 +204,8 @@ def register_adb_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_list_apps",
-        "List installed Android apps/packages on a Smart Home Launcher device (replaces adb pm list packages).",
+        "cevlon_list_apps",
+        "List installed Android apps/packages on a Cevlon device (replaces adb pm list packages).",
         obj_schema({"device": {"type": "string"}}),
         read_only=True,
         category="apps",
@@ -218,7 +218,7 @@ def register_adb_mcp_tools(
         return {"ok": True, "entry_id": eid, "count": len(apps), "apps": apps}
 
     @core.tool(
-        "launcher_uninstall_app",
+        "cevlon_uninstall_app",
         "Uninstall or disable an Android app package via Launcher Companion (replaces adb uninstall).",
         obj_schema(
             {
@@ -236,14 +236,14 @@ def register_adb_mcp_tools(
         if err:
             return err
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_uninstall_app", approved)
+        blocked = check_privileged_gate(coord, "cevlon_uninstall_app", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         await comp.async_uninstall_app(str(args["package"]))
         return {"ok": True, "entry_id": eid, "package": str(args["package"])}
 
     @core.tool(
-        "launcher_files_transfer",
+        "cevlon_files_transfer",
         "List, download, upload, or delete files on an Android device via Launcher Companion (replaces adb push/pull/ls).",
         obj_schema(
             {
@@ -266,7 +266,7 @@ def register_adb_mcp_tools(
         path = str(args.get("path") or "")
         approved = bool(args.get("telegram_approved", False))
         if op != "list":
-            blocked = check_privileged_gate(coord, f"launcher_files_transfer:{op}", approved)
+            blocked = check_privileged_gate(coord, f"cevlon_files_transfer:{op}", approved)
             if blocked:
                 return {**blocked, "entry_id": eid}
         if op == "list":
@@ -283,7 +283,7 @@ def register_adb_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_debloat",
+        "cevlon_debloat",
         "List, apply, or undo Android TV debloat packages via Launcher Companion.",
         obj_schema(
             {
@@ -305,7 +305,7 @@ def register_adb_mcp_tools(
             res = await comp.async_list_debloat()
             return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, "launcher_debloat", approved)
+        blocked = check_privileged_gate(coord, "cevlon_debloat", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         pkgs = [str(p) for p in (args.get("packages") or [])]

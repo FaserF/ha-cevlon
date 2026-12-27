@@ -24,14 +24,14 @@ from .media_hub_coordinator import MediaHubCoordinator
 
 
 async def async_get_media_source(hass: HomeAssistant) -> MediaSource:
-    """Set up Smart Home Launcher Media Source."""
+    """Set up Cevlon Media Source."""
     return SmartHomeLauncherMediaSource(hass)
 
 
 class SmartHomeLauncherMediaSource(MediaSource):
     """Provides Media Hub playlists, liked tracks, and live audio in HA Media Browser."""
 
-    name = "Smart Home Launcher Media Hub"
+    name = "Cevlon Media Hub"
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(DOMAIN)
@@ -75,7 +75,7 @@ class SmartHomeLauncherMediaSource(MediaSource):
                 identifier="",
                 media_class=MediaClass.DIRECTORY,
                 media_content_type=MediaType.MUSIC,
-                title="Smart Home Launcher Media Hub",
+                title="Cevlon Media Hub",
                 can_play=False,
                 can_expand=True,
                 children=[

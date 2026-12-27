@@ -17,7 +17,7 @@ _LOGGER = logging.getLogger(__name__)
 
 LOVELACE_SCREENSAVER_KEY = "lovelace.dashboard_tv_screensaver"
 _AMBIENT_CARD_TYPES = frozenset(
-    {"custom:smarthome-launcher-ambient-card", "custom:hermes-tv-ambient-card"}
+    {"custom:cevlon-ambient-card", "custom:hermes-tv-ambient-card"}
 )
 
 

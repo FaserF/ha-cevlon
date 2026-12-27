@@ -9,7 +9,7 @@ from types import SimpleNamespace
 _MODULE_PATH = (
     Path(__file__).resolve().parent.parent
     / "custom_components"
-    / "smarthome_launcher"
+    / "cevlon"
     / "integrations_discovery.py"
 )
 _SPEC = importlib.util.spec_from_file_location("integrations_discovery", _MODULE_PATH)

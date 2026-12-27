@@ -1,4 +1,4 @@
-"""Typed data models for Smart Home Launcher."""
+"""Typed data models for Cevlon."""
 
 from __future__ import annotations
 

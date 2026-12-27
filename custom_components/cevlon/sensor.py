@@ -1,4 +1,4 @@
-"""Telemetry and state Sensor entities for Smart Home Launcher."""
+"""Telemetry and state Sensor entities for Cevlon."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def _read_attr(state: Any, key: str, default: Any = None) -> Any:
 
 @dataclass(frozen=True, kw_only=True)
 class LauncherSensorDescription(SensorEntityDescription):
-    """Describes a Smart Home Launcher sensor."""
+    """Describes a Cevlon sensor."""
 
     value_fn: Callable[[LauncherState], Any]
 

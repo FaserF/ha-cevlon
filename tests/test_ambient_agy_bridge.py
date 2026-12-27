@@ -5,15 +5,15 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from custom_components.smarthome_launcher.ambient_agy_bridge import (
+from custom_components.cevlon.ambient_agy_bridge import (
     async_setup_agy_bridge,
     handle_agy_event,
 )
-from custom_components.smarthome_launcher.ambient_inbox import (
+from custom_components.cevlon.ambient_inbox import (
     get_active_notices,
     record_ambient_notice,
 )
-from custom_components.smarthome_launcher.ambient_spotlight import build_spotlight_stage
+from custom_components.cevlon.ambient_spotlight import build_spotlight_stage
 
 
 class _FakeBus:

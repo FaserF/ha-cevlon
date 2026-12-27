@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_API_KEY,
     CONF_AUDIO_FORMAT,
     CONF_DEVICE_NAME,
@@ -34,11 +34,11 @@ from custom_components.smarthome_launcher.const import (
     SETUP_MODE_MEDIA_HUB,
     SETUP_MODE_MEDIA_HUB_COMPANION,
 )
-from custom_components.smarthome_launcher.exceptions import InvalidAuth
-from custom_components.smarthome_launcher.media_hub_coordinator import (
+from custom_components.cevlon.exceptions import InvalidAuth
+from custom_components.cevlon.media_hub_coordinator import (
     MediaHubCoordinator,
 )
-from custom_components.smarthome_launcher.media_hub_entities import (
+from custom_components.cevlon.media_hub_entities import (
     MEDIA_HUB_SENSORS,
     MediaHubAdMuteBinarySensor,
     MediaHubCrossfadeNumber,
@@ -47,7 +47,7 @@ from custom_components.smarthome_launcher.media_hub_entities import (
     MediaHubSensorEntity,
     build_media_hub_selects,
 )
-from custom_components.smarthome_launcher.media_source import (
+from custom_components.cevlon.media_source import (
     SmartHomeLauncherMediaSource,
 )
 
@@ -62,7 +62,7 @@ async def test_config_flow_media_hub_success(hass: HomeAssistant) -> None:
     assert "media_hub_companion" in result["menu_options"]
 
     with patch(
-        "custom_components.smarthome_launcher.config_flow.async_probe_media_hub_host",
+        "custom_components.cevlon.config_flow.async_probe_media_hub_host",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -74,12 +74,12 @@ async def test_config_flow_media_hub_success(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "custom_components.smarthome_launcher.config_flow.async_probe_media_hub_host",
+            "custom_components.cevlon.config_flow.async_probe_media_hub_host",
             new_callable=AsyncMock,
             return_value=None,
         ),
         patch(
-            "custom_components.smarthome_launcher.config_flow.MediaHubApiClient.get_status",
+            "custom_components.cevlon.config_flow.MediaHubApiClient.get_status",
             new_callable=AsyncMock,
             return_value={
                 "service": "media-hub",
@@ -87,7 +87,7 @@ async def test_config_flow_media_hub_success(hass: HomeAssistant) -> None:
             },
         ),
         patch(
-            "custom_components.smarthome_launcher.async_setup_entry",
+            "custom_components.cevlon.async_setup_entry",
             new_callable=AsyncMock,
             return_value=True,
         ),
@@ -108,7 +108,7 @@ async def test_config_flow_media_hub_invalid_auth(hass: HomeAssistant) -> None:
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     with patch(
-        "custom_components.smarthome_launcher.config_flow.async_probe_media_hub_host",
+        "custom_components.cevlon.config_flow.async_probe_media_hub_host",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -117,12 +117,12 @@ async def test_config_flow_media_hub_invalid_auth(hass: HomeAssistant) -> None:
         )
     with (
         patch(
-            "custom_components.smarthome_launcher.config_flow.async_probe_media_hub_host",
+            "custom_components.cevlon.config_flow.async_probe_media_hub_host",
             new_callable=AsyncMock,
             return_value=None,
         ),
         patch(
-            "custom_components.smarthome_launcher.config_flow.MediaHubApiClient.get_status",
+            "custom_components.cevlon.config_flow.MediaHubApiClient.get_status",
             new_callable=AsyncMock,
             side_effect=InvalidAuth("unauthorized"),
         ),
@@ -253,7 +253,7 @@ async def test_media_hub_entities_and_services(hass: HomeAssistant) -> None:
     assert crossfade.native_value == 12.5
 
     hass.data.setdefault(DATA_MEDIA_HUB_MAP, {})[entry.entry_id] = coord
-    from custom_components.smarthome_launcher.services import async_register_services
+    from custom_components.cevlon.services import async_register_services
 
     async_register_services(hass)
 
@@ -361,7 +361,7 @@ def test_package_extensions_script(tmp_path: Path) -> None:
 
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     for ext in idx["extensions"]:
-        assert "ha-smarthome-launcher" in ext["url"]
+        assert "ha-cevlon" in ext["url"]
         assert len(ext["sha256"]) == 64
 
     with zipfile.ZipFile(tmp_path / "smarthome_launcher.zip") as zf:

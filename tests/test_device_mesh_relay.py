@@ -1,4 +1,4 @@
-"""Tests for the Unified Device Mesh relay in ha-smarthome-launcher."""
+"""Tests for the Unified Device Mesh relay in ha-cevlon."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_ACTIVE_WS_SESSIONS,
     DATA_COORDINATOR_MAP,
 )
-from custom_components.smarthome_launcher.device_mesh_relay import (
+from custom_components.cevlon.device_mesh_relay import (
     async_dispatch_handoff,
     async_pull_handoff,
     async_push_clipboard,

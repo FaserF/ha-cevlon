@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.smarthome_launcher.models import UpdateStoreItem
+from custom_components.cevlon.models import UpdateStoreItem
 
 
 def test_accepts_all_non_ha_update_sources() -> None:
@@ -13,7 +13,7 @@ def test_accepts_all_non_ha_update_sources() -> None:
         ("aurora_store", "update-source-android-system", "system_play", "Aurora Store"),
         ("antigravity", "update-source-apps", "apps", "Antigravity APK"),
         ("morphe_youtube", "update-source-morphe", "morphe", "YouTube Morphe"),
-        ("launcher", "update-source-launcher-ota", "system_play", "Smart Home Launcher"),
+        ("launcher", "update-source-launcher-ota", "system_play", "Cevlon"),
         ("launcher_plugins", "update-source-launcher-plugins", "plugins", "Plugins"),
     ]
     for item_id, pid, cat, name in sources:

@@ -9,26 +9,26 @@ import pytest
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     DATA_COORDINATOR_MAP,
     DOMAIN,
 )
-from custom_components.smarthome_launcher.mcp_tools import build_launcher_mcp_core
-from custom_components.smarthome_launcher.media_hub_coordinator import (
+from custom_components.cevlon.mcp_tools import build_launcher_mcp_core
+from custom_components.cevlon.media_hub_coordinator import (
     MediaHubCoordinator,
 )
-from custom_components.smarthome_launcher.models import LauncherState
-from custom_components.smarthome_launcher.repairs import async_create_fix_flow
-from custom_components.smarthome_launcher.switch import PrivateDnsSwitchEntity
-from custom_components.smarthome_launcher.transport_companion import CompanionClient
-from custom_components.smarthome_launcher.update import MediaHubExtensionUpdateEntity
+from custom_components.cevlon.models import LauncherState
+from custom_components.cevlon.repairs import async_create_fix_flow
+from custom_components.cevlon.switch import PrivateDnsSwitchEntity
+from custom_components.cevlon.transport_companion import CompanionClient
+from custom_components.cevlon.update import MediaHubExtensionUpdateEntity
 
 
 @pytest.mark.asyncio
 async def test_mcp_list_devices_handles_real_launcher_state() -> None:
-    from custom_components.smarthome_launcher.models import DeviceVitals, MediaState
+    from custom_components.cevlon.models import DeviceVitals, MediaState
 
     state = LauncherState(
         online=True,

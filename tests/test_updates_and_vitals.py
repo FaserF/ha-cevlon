@@ -10,18 +10,18 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     DOMAIN,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.models import UpdateStoreItem
-from custom_components.smarthome_launcher.transport_companion import CompanionClient
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.update import (
+from custom_components.cevlon.models import UpdateStoreItem
+from custom_components.cevlon.transport_companion import CompanionClient
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.update import (
     SmartHomeLauncherAppUpdateEntity,
 )
 
@@ -227,7 +227,7 @@ async def test_update_entity_attributes_and_install_error(hass: HomeAssistant) -
     entity = SmartHomeLauncherAppUpdateEntity(coord, "smarttube")
     attrs = entity.extra_state_attributes
     assert attrs == {
-        "managed_by": "smarthome_launcher",
+        "managed_by": "cevlon",
         "store_id": "smarttube",
         "source": "github",
         "provider_id": "",

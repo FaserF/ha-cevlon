@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import patch
 
-from custom_components.smarthome_launcher.ambient_wallpaper_provider import (
+from custom_components.cevlon.ambient_wallpaper_provider import (
     CURATED_STATIC_WALLPAPERS,
     async_get_wallpapers,
     build_wallpaper_query,
@@ -44,11 +44,11 @@ def test_async_get_wallpapers_fallback_when_no_api_keys() -> None:
     async def _run() -> None:
         with (
             patch(
-                "custom_components.smarthome_launcher.ambient_wallpaper_provider._fetch_bing_wallpapers",
+                "custom_components.cevlon.ambient_wallpaper_provider._fetch_bing_wallpapers",
                 return_value=[],
             ),
             patch(
-                "custom_components.smarthome_launcher.ambient_wallpaper_provider._fetch_picsum_wallpapers",
+                "custom_components.cevlon.ambient_wallpaper_provider._fetch_picsum_wallpapers",
                 return_value=[],
             ),
         ):

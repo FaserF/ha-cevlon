@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.smarthome_launcher.notify import build_notify_payload
+from custom_components.cevlon.notify import build_notify_payload
 
 
 def test_build_notify_payload_companion_parity() -> None:

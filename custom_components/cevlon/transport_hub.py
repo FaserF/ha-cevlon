@@ -2,7 +2,7 @@
 
 Home Assistant NEVER opens an external ADB socket. Privileged commands (shell,
 file transfer, learn_sendevent, APK install, debloat) execute natively inside the
-installed SmartHome Launcher APK via Companion :8765 (which uses Android APIs first
+installed Cevlon APK via Companion :8765 (which uses Android APIs first
 and ephemeral 15s on-device self-ADB strictly when unavoidable).
 """
 
@@ -144,7 +144,7 @@ class TransportHub:
             res = await self.companion.async_shell(command)
             return str(res.get("output") or res.get("stdout") or "")
         raise CannotConnect(
-            "SmartHome Launcher APK Companion transport required for shell commands (HA does not open external ADB)"
+            "Cevlon APK Companion transport required for shell commands (HA does not open external ADB)"
         )
 
     async def async_download_file(self, device_path: str) -> bytes:

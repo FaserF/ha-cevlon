@@ -1,4 +1,4 @@
-"""Native TCL TV MCP tool registrations for Smart Home Launcher."""
+"""Native TCL TV MCP tool registrations for Cevlon."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def register_tcl_mcp_tools(
     """Register native TCL TV MCP tools onto McpServerCore."""
 
     @core.tool(
-        "launcher_tcl_audio_only",
+        "cevlon_tcl_audio_only",
         "Enable, disable, or toggle native TCL Audio Only mode (screen off, audio continues).",
         obj_schema({"device": {"type": "string"}, "enabled": {"type": "boolean"}}),
         read_only=False,
@@ -39,7 +39,7 @@ def register_tcl_mcp_tools(
         return {"ok": True, "entry_id": eid, "response": resp}
 
     @core.tool(
-        "launcher_tcl_audio_output",
+        "cevlon_tcl_audio_output",
         "Switch native TCL TV audio output (auto, speaker, bluetooth, speaker_and_bluetooth, headphone, speaker_and_headphone, hdmi_arc, spdif).",
         obj_schema({"device": {"type": "string"}, "output": {"type": "string"}}, ("output",)),
         read_only=False,
@@ -56,7 +56,7 @@ def register_tcl_mcp_tools(
         return {"ok": True, "entry_id": eid, "response": resp}
 
     @core.tool(
-        "launcher_open_tcl_settings",
+        "cevlon_open_tcl_settings",
         "Open native TCL TV settings (main, quick, picture, sound, audio_output, live_tv, bt_pair).",
         obj_schema({"device": {"type": "string"}, "section": {"type": "string"}}),
         read_only=False,
@@ -73,7 +73,7 @@ def register_tcl_mcp_tools(
         return {"ok": True, "entry_id": eid, "response": resp}
 
     @core.tool(
-        "launcher_tcl_audit",
+        "cevlon_tcl_audit",
         "Run universal TCL TV settings optimization audit and return current vs recommended values.",
         obj_schema({"device": {"type": "string"}}),
         read_only=True,
@@ -90,7 +90,7 @@ def register_tcl_mcp_tools(
         return {"ok": True, "entry_id": eid, "response": resp}
 
     @core.tool(
-        "launcher_tcl_optimize",
+        "cevlon_tcl_optimize",
         "Apply one recommended TCL TV optimization by id or 'all' safe optimizations.",
         obj_schema({"device": {"type": "string"}, "id": {"type": "string"}}),
         read_only=False,

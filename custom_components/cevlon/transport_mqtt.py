@@ -1,4 +1,4 @@
-"""Native, event-driven MQTT transport for Smart Home Launcher (primary, power-saving)."""
+"""Native, event-driven MQTT transport for Cevlon (primary, power-saving)."""
 
 from __future__ import annotations
 

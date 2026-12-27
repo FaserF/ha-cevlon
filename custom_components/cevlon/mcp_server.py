@@ -1,4 +1,4 @@
-"""Opt-in Streamable HTTP MCP endpoint for Smart Home Launcher (/api/smarthome_launcher/mcp)."""
+"""Opt-in Streamable HTTP MCP endpoint for Cevlon (/api/cevlon/mcp)."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def _resolve_mcp_config(hass: HomeAssistant) -> HaMcpConfig:
 
 
 def async_setup_mcp_server(hass: HomeAssistant) -> None:
-    """Idempotently register the opt-in /api/smarthome_launcher/mcp HTTP view."""
+    """Idempotently register the opt-in /api/cevlon/mcp HTTP view."""
     if not hasattr(hass, "http"):
         return
     core = build_launcher_mcp_core(hass)

@@ -1,4 +1,4 @@
-"""v2 sync and remote-settings WebSocket commands for Smart Home Launcher."""
+"""v2 sync and remote-settings WebSocket commands for Cevlon."""
 
 from __future__ import annotations
 

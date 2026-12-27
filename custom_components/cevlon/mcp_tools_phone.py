@@ -1,4 +1,4 @@
-"""Phone MCP tools migrated from legacy mobile-link into Smart Home Launcher."""
+"""Phone MCP tools migrated from legacy mobile-link into Cevlon."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def register_phone_mcp_tools(
     """Register migrated Android phone vitals, SMS, notifications, calls, and control tools."""
 
     @core.tool(
-        "launcher_device_vitals",
+        "cevlon_device_vitals",
         "Get live Android device vitals: battery %, charging, WiFi/Tailscale, CPU/RAM, foreground app, and local ADB readiness (replaces mobile_get_status).",
         obj_schema({"device": {"type": "string"}}),
         read_only=True,
@@ -50,7 +50,7 @@ def register_phone_mcp_tools(
         return {"ok": True, "entry_id": eid, "vitals": vitals, "telemetry": phone}
 
     @core.tool(
-        "launcher_phone_notifications",
+        "cevlon_phone_notifications",
         "List, dismiss, or reply to Android notifications on Pixel or Virtual Android (dismiss/reply gated).",
         obj_schema(
             {
@@ -74,7 +74,7 @@ def register_phone_mcp_tools(
         if action == "list":
             res = await comp.async_phone_rpc("notification_list", {"limit": int(args.get("limit", 40))})
             return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
-        blocked = check_privileged_gate(coord, f"launcher_phone_notifications:{action}", approved)
+        blocked = check_privileged_gate(coord, f"cevlon_phone_notifications:{action}", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         method = "notification_reply" if action == "reply" else "notification_dismiss"
@@ -83,7 +83,7 @@ def register_phone_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_phone_sms",
+        "cevlon_phone_sms",
         "List SMS messages or send an SMS on an Android phone (sending is strictly gated by telegram_approved or allow_privileged_actions).",
         obj_schema(
             {
@@ -105,7 +105,7 @@ def register_phone_mcp_tools(
         action = str(args.get("action") or "list").lower()
         approved = bool(args.get("telegram_approved", False))
         if action == "send":
-            blocked = check_privileged_gate(coord, "launcher_phone_sms:send", approved)
+            blocked = check_privileged_gate(coord, "cevlon_phone_sms:send", approved)
             if blocked:
                 return {**blocked, "entry_id": eid}
             res = await comp.async_phone_rpc(
@@ -119,7 +119,7 @@ def register_phone_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_phone_calls",
+        "cevlon_phone_calls",
         "Read recent Android call logs or place a phone call (placing calls is strictly gated).",
         obj_schema(
             {
@@ -140,7 +140,7 @@ def register_phone_mcp_tools(
         action = str(args.get("action") or "list").lower()
         approved = bool(args.get("telegram_approved", False))
         if action == "call":
-            blocked = check_privileged_gate(coord, "launcher_phone_calls:call", approved)
+            blocked = check_privileged_gate(coord, "cevlon_phone_calls:call", approved)
             if blocked:
                 return {**blocked, "entry_id": eid}
             res = await comp.async_phone_rpc(
@@ -151,7 +151,7 @@ def register_phone_mcp_tools(
         return {"ok": bool(res.get("ok", True)), "entry_id": eid, "result": res}
 
     @core.tool(
-        "launcher_phone_control",
+        "cevlon_phone_control",
         "Control Android phone hardware/state: ring_device, set_dnd, set_ringer, set_volume, set_torch, get_clipboard, set_clipboard.",
         obj_schema(
             {
@@ -182,7 +182,7 @@ def register_phone_mcp_tools(
             return err
         action = str(args["action"]).lower()
         approved = bool(args.get("telegram_approved", False))
-        blocked = check_privileged_gate(coord, f"launcher_phone_control:{action}", approved)
+        blocked = check_privileged_gate(coord, f"cevlon_phone_control:{action}", approved)
         if blocked:
             return {**blocked, "entry_id": eid}
         res = await comp.async_phone_rpc(action, dict(args.get("params") or {}), telegram_approved=approved)

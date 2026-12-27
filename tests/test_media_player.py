@@ -19,7 +19,7 @@ from homeassistant.components.media_player import (
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     CONF_HOST,
@@ -29,16 +29,16 @@ from custom_components.smarthome_launcher.const import (
     TRANSPORT_MQTT,
     TRANSPORT_REMOTE_V2,
 )
-from custom_components.smarthome_launcher.coordinator import (
+from custom_components.cevlon.coordinator import (
     SmartHomeLauncherCoordinator,
 )
-from custom_components.smarthome_launcher.exceptions import CannotConnect
-from custom_components.smarthome_launcher.media_player import (
+from custom_components.cevlon.exceptions import CannotConnect
+from custom_components.cevlon.media_player import (
     SmartHomeLauncherMediaPlayer,
 )
-from custom_components.smarthome_launcher.transport_companion import CompanionClient
-from custom_components.smarthome_launcher.transport_hub import TransportHub
-from custom_components.smarthome_launcher.transport_mqtt import MqttTransport
+from custom_components.cevlon.transport_companion import CompanionClient
+from custom_components.cevlon.transport_hub import TransportHub
+from custom_components.cevlon.transport_mqtt import MqttTransport
 
 
 def _make_player(
@@ -236,11 +236,11 @@ async def test_seek_volume_and_structured_play_media(hass: HomeAssistant) -> Non
     )
     with (
         patch(
-            "custom_components.smarthome_launcher.media_player.media_source.is_media_source_id",
+            "custom_components.cevlon.media_player.media_source.is_media_source_id",
             return_value=True,
         ),
         patch(
-            "custom_components.smarthome_launcher.media_player.media_source.async_resolve_media",
+            "custom_components.cevlon.media_player.media_source.async_resolve_media",
             new=AsyncMock(return_value=resolved),
         ) as mock_resolve,
     ):
@@ -344,7 +344,7 @@ async def test_browse_media_tree_sections_and_hub_bridge(hass: HomeAssistant) ->
         can_expand=True,
     )
     with patch(
-        "custom_components.smarthome_launcher.media_player.media_source.async_browse_media",
+        "custom_components.cevlon.media_player.media_source.async_browse_media",
         new=AsyncMock(return_value=fake_ms),
     ) as mock_browse:
         res = await player.async_browse_media(

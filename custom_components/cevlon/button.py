@@ -1,4 +1,4 @@
-"""Action Button entities for Smart Home Launcher."""
+"""Action Button entities for Cevlon."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def _has_windows_remote(coordinator: Any) -> bool:
 
 @dataclass(frozen=True, kw_only=True)
 class LauncherButtonDescription(ButtonEntityDescription):
-    """Describes a Smart Home Launcher button."""
+    """Describes a Cevlon button."""
 
     press_fn: Callable[[SmartHomeLauncherCoordinator], Awaitable[Any]]
 

@@ -1,4 +1,4 @@
-"""BrowseMedia tree builder for Smart Home Launcher MediaPlayer."""
+"""BrowseMedia tree builder for Cevlon MediaPlayer."""
 
 from __future__ import annotations
 
@@ -295,7 +295,7 @@ def build_browse_media_tree(
             media_class=MediaClass.DIRECTORY,
             media_content_id="root",
             media_content_type=MediaType.APPS,
-            title=device_name or "Smart Home Launcher",
+            title=device_name or "Cevlon",
             can_play=False,
             can_expand=True,
             children_media_class=MediaClass.DIRECTORY,

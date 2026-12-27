@@ -16,7 +16,7 @@ TO_REDACT = set(ISSUE_KEYS_TO_REDACT)
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
-    """Return diagnostics for a Smart Home Launcher or Media Hub config entry."""
+    """Return diagnostics for a Cevlon or Media Hub config entry."""
     runtime = entry.runtime_data
     base: dict[str, Any] = {
         "entry": {

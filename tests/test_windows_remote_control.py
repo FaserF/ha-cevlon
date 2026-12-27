@@ -11,44 +11,44 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.smarthome_launcher.binary_sensor import (
+from custom_components.cevlon.binary_sensor import (
     async_setup_entry as setup_binary_sensors,
 )
-from custom_components.smarthome_launcher.button import (
+from custom_components.cevlon.button import (
     async_setup_entry as setup_buttons,
 )
-from custom_components.smarthome_launcher.camera import (
+from custom_components.cevlon.camera import (
     WindowsDesktopScreenCamera,
 )
-from custom_components.smarthome_launcher.camera import (
+from custom_components.cevlon.camera import (
     async_setup_entry as setup_cameras,
 )
-from custom_components.smarthome_launcher.const import (
+from custom_components.cevlon.const import (
     DATA_COORDINATOR_MAP,
     DOMAIN,
 )
-from custom_components.smarthome_launcher.exceptions import (
+from custom_components.cevlon.exceptions import (
     CannotConnect,
     InvalidAuth,
     PrivilegedActionDisabled,
 )
-from custom_components.smarthome_launcher.mcp_tools import build_launcher_mcp_core
-from custom_components.smarthome_launcher.models import DeviceVitals, LauncherState
-from custom_components.smarthome_launcher.notify import SmartHomeLauncherNotifyEntity
-from custom_components.smarthome_launcher.remote import SmartHomeLauncherRemote
-from custom_components.smarthome_launcher.sensor import (
+from custom_components.cevlon.mcp_tools import build_launcher_mcp_core
+from custom_components.cevlon.models import DeviceVitals, LauncherState
+from custom_components.cevlon.notify import SmartHomeLauncherNotifyEntity
+from custom_components.cevlon.remote import SmartHomeLauncherRemote
+from custom_components.cevlon.sensor import (
     async_setup_entry as setup_sensors,
 )
-from custom_components.smarthome_launcher.services import async_register_services
-from custom_components.smarthome_launcher.switch import (
+from custom_components.cevlon.services import async_register_services
+from custom_components.cevlon.switch import (
     RemoteAgentSwitchEntity,
     RemoteKillSwitchEntity,
     WindowsMasterMuteSwitchEntity,
 )
-from custom_components.smarthome_launcher.switch import (
+from custom_components.cevlon.switch import (
     async_setup_entry as setup_switches,
 )
-from custom_components.smarthome_launcher.transport_companion import CompanionClient
+from custom_components.cevlon.transport_companion import CompanionClient
 
 
 def _cm(status: int, body: str = "", content_type: str = "application/json", data: bytes = b"") -> MagicMock:
