@@ -63,6 +63,13 @@ class UpdateStoreItem:
     origin: str = "local"
     icon_url: str | None = None
     skipped_version: str | None = None
+    os_name: str | None = None
+    fingerprint: str | None = None
+    updates: list[dict[str, Any]] = field(default_factory=list)
+    advisory_updates: list[dict[str, Any]] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    reboot_required: bool = False
+    confirm_required: bool = False
 
     def is_ha_origin(self) -> bool:
         """Return True for any item originating from Home Assistant (loop guard)."""
@@ -133,6 +140,34 @@ class UpdateStoreItem:
                 avail = bool(_semver_is_newer(lat_ver, inst_ver))
             except ImportError:
                 avail = inst_ver.lstrip("vV") != lat_ver.lstrip("vV")
+        raw_updates = list(raw.get("updates") or []) if isinstance(raw.get("updates"), list) else []
+        raw_advisory = (
+            list(raw.get("advisory_updates") or [])
+            if isinstance(raw.get("advisory_updates"), list)
+            else []
+        )
+        raw_warnings = (
+            [str(w) for w in raw.get("warnings") or [] if str(w).strip()]
+            if isinstance(raw.get("warnings"), list)
+            else []
+        )
+        actionable_items: list[dict[str, Any]] = []
+        advisory_items: list[dict[str, Any]] = []
+        reboot_req = bool(raw.get("reboot_required", False))
+        confirm_req = bool(raw.get("confirm_required", False))
+        if raw_updates or raw_advisory:
+            from .faserf_update.system_updates import (
+                compute_system_metadata,
+                split_actionable_and_advisory,
+            )
+
+            actionable_items, advisory_items = split_actionable_and_advisory(
+                (*raw_updates, *raw_advisory)
+            )
+            meta = compute_system_metadata(actionable_items, advisory_items)
+            reboot_req = reboot_req or bool(meta["reboot_required"])
+            confirm_req = confirm_req or bool(meta["confirm_required"])
+            avail = bool(actionable_items)
         return cls(
             item_id=item_id,
             name=str(raw.get("name") or raw.get("title") or item_id),
@@ -158,6 +193,13 @@ class UpdateStoreItem:
             origin=origin,
             icon_url=_opt_str(raw.get("icon_url")),
             skipped_version=_opt_str(raw.get("skipped_version")),
+            os_name=_opt_str(raw.get("os_name")),
+            fingerprint=_opt_str(raw.get("fingerprint")),
+            updates=actionable_items,
+            advisory_updates=advisory_items,
+            warnings=raw_warnings,
+            reboot_required=reboot_req,
+            confirm_required=confirm_req,
         )
 
 

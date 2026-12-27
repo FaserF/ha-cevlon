@@ -16,6 +16,13 @@ from .const import DOMAIN
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .exceptions import CannotConnect
+from .faserf_update.system_updates import (
+    compute_system_fingerprint,
+    compute_system_metadata,
+    count_by_source,
+    format_system_version_labels,
+    render_system_changelog_markdown,
+)
 from .models import UpdateStoreItem
 from .self_update_base import async_setup_self_update
 
@@ -134,8 +141,18 @@ class SmartHomeLauncherAppUpdateEntity(
         return f"{item.name} Update" if item else f"{self._item_id} Update"
 
     @property
+    def _has_structured_updates(self) -> bool:
+        item = self._item
+        return bool(item and (item.updates or item.advisory_updates))
+
+    @property
     def installed_version(self) -> str | None:
         item = self._item
+        if item and (item.updates or item.advisory_updates):
+            fp = item.fingerprint or compute_system_fingerprint(item.updates)
+            return format_system_version_labels(
+                item.os_name or "", item.updates, fingerprint=fp
+            )[0]
         val = item.installed_version if item else self._restored_installed
         if val and str(val).strip():
             return str(val).strip()
@@ -146,6 +163,11 @@ class SmartHomeLauncherAppUpdateEntity(
         item = self._item
         if item is None:
             return self._restored_latest or self._restored_installed
+        if item.updates or item.advisory_updates:
+            fp = item.fingerprint or compute_system_fingerprint(item.updates)
+            return format_system_version_labels(
+                item.os_name or "", item.updates, fingerprint=fp
+            )[1]
         inst = self.installed_version
         if not item.update_available:
             return inst or item.latest_version
@@ -198,7 +220,7 @@ class SmartHomeLauncherAppUpdateEntity(
                 "last_checked": self._restored_attrs.get("last_checked"),
                 "cached": True,
             }
-        return {
+        attrs: dict[str, Any] = {
             "managed_by": "cevlon",
             "store_id": item.item_id,
             "source": item.source,
@@ -213,10 +235,38 @@ class SmartHomeLauncherAppUpdateEntity(
             "last_checked": item.last_checked,
             "cached": not super().available,
         }
+        if item.updates or item.advisory_updates or item.warnings:
+            meta = compute_system_metadata(item.updates, item.advisory_updates)
+            attrs.update(
+                {
+                    "os_name": item.os_name or "",
+                    "fingerprint": item.fingerprint or compute_system_fingerprint(item.updates),
+                    "pending_count": len(item.updates),
+                    "actionable_count": len(item.updates),
+                    "advisory_count": len(item.advisory_updates),
+                    "major_count": meta["major_count"],
+                    "reboot_required": item.reboot_required or meta["reboot_required"],
+                    "confirm_required": item.confirm_required or meta["confirm_required"],
+                    "sources": count_by_source(item.updates),
+                    "advisory_sources": count_by_source(item.advisory_updates),
+                    "warnings": list(item.warnings),
+                    "updates": item.updates,
+                    "advisory_updates": item.advisory_updates,
+                }
+            )
+        return attrs
 
     async def async_release_notes(self) -> str | None:
         item = self._item
-        return item.release_summary if item else None
+        if item is None:
+            return None
+        if item.updates or item.advisory_updates or item.warnings:
+            return render_system_changelog_markdown(
+                (*item.updates, *item.advisory_updates),
+                warnings=item.warnings,
+                os_name=item.os_name or "",
+            )
+        return item.release_summary
 
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any
