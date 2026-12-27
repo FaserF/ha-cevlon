@@ -1,4 +1,4 @@
-"""UI & panel WebSocket command handlers for Smart Home Launcher."""
+"""UI & panel WebSocket command handlers for Cevlon."""
 
 from __future__ import annotations
 
@@ -17,6 +17,12 @@ from .handoff import (
     build_handoff_payload,
     resolve_media_hub_clients,
 )
+from .remote_settings_relay import (
+    async_fetch_remote_settings_schema,
+    async_mutate_remote_setting,
+    list_fleet_devices,
+    register_ui_subscriber,
+)
 from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
 
 
@@ -31,7 +37,7 @@ def ws_devices_snapshot(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return UI snapshot of all configured Smart Home Launcher devices."""
+    """Return UI snapshot of all configured Cevlon devices."""
     devices = []
     for coord in hass.data.get(DATA_COORDINATOR_MAP, {}).values():
         d = coord.data
@@ -359,14 +365,6 @@ def ws_ambient_action(
         connection.send_result(msg["id"], {"ok": True, "notice": rec})
     else:
         connection.send_error(msg["id"], "unknown_action", f"Unknown action: {action}")
-
-
-from .remote_settings_relay import (
-    async_fetch_remote_settings_schema,
-    async_mutate_remote_setting,
-    list_fleet_devices,
-    register_ui_subscriber,
-)
 
 
 @_ws({vol.Required("type"): f"{DOMAIN}/ui_remote_settings_get", vol.Required("target_device_id"): str})

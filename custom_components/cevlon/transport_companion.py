@@ -1,4 +1,4 @@
-"""Local push REST + WebSocket client for Smart Home Launcher Companion (:8765)."""
+"""Local push REST + WebSocket client for Cevlon Companion (:8765)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from .exceptions import (
     PairingFailed,
     PrivilegedActionDisabled,
 )
+from .transport_companion_qa import CompanionQaMixin
 
 _LOGGER = logging.getLogger(__name__)
 _POLICY_403_MARKERS = (
@@ -69,7 +70,7 @@ def _approved_body(base: dict[str, Any], telegram_approved: bool) -> dict[str, A
     return base
 
 
-class CompanionClient:
+class CompanionClient(CompanionQaMixin):
     """Async client for TvCompanionServer / DesktopCompanionServer (:8765)."""
 
     def __init__(
