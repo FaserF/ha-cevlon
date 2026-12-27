@@ -1,22 +1,46 @@
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 .venv/
+venv/
+dist/
+build/
+*.egg-info/
 node_modules/
 frontend/node_modules/
 
 # Security: credentials and environment files
 .env
-.env.local
+.env.*
+!.env.example
 *.pem
 *.key
+secrets/
+
+# Local agent, editor, OS, logs & backups
+.faserf-swarm/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.log
+*.tmp
+*.raw
+*.bak
+*.bak-*
+*.bak.*
 
 # Crash dumps & core artifacts
-core
+/core
 core.[0-9]*
 *.core
 hs_err_pid*
