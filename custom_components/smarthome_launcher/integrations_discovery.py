@@ -21,6 +21,13 @@ INTEGRATION_CATALOG: dict[str, tuple[str | None, str, str, str, str]] = {
         "Antigravity",
         "ai_agent",
     ),
+    "agy_headless": (
+        "agy_headless",
+        "agy_headless",
+        "ha_bridge",
+        "Antigravity Agents",
+        "ai_agent",
+    ),
     "drillisch": (None, "drillisch", "ha_native", "Drillisch", "network"),
     "openwrt": ("openwrt", "openwrt", "ha_bridge", "OpenWrt", "network"),
     "shielddns": ("shielddns", "shielddns", "hybrid", "ShieldDNS", "network"),
