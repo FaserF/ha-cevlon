@@ -256,7 +256,7 @@ export function renderKiosk(
         </select>
       </div>
       <div class="field">
-        <label for="ambient-spatial-depth">3D Spatial Depth</label>
+        <label for="ambient-spatial-depth">Layer Elevation Depth</label>
         <select
           id="ambient-spatial-depth"
           .value=${ambient.spatial_depth_mode ?? "subtle"}

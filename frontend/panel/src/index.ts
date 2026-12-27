@@ -108,9 +108,7 @@ export class SmartHomeLauncherPanel extends LitElement {
       { id: "overview", label: "Overview" },
       { id: "remote", label: "Remote" },
       { id: "updates", label: "Updates" },
-      { id: "kiosk", label: "Kiosk" },
-      { id: "diagnostics", label: "Diagnostics" },
-      { id: "about", label: "About" },
+      { id: "kiosk", label: "Settings" },
     ];
 
     return html`
@@ -133,19 +131,21 @@ export class SmartHomeLauncherPanel extends LitElement {
             <button @click=${() => this._refresh()}>Refresh</button>
           </nav>
         </header>
-        ${this._tab === "kiosk"
-          ? renderKiosk(
-              this._ambient,
-              (next) => {
-                this._ambient = next;
-              },
-              this._saveAmbient
-            )
-          : this._tab === "diagnostics"
-            ? renderDiagnostics(this.hass)
-            : this._tab === "about"
-              ? renderAbout()
-              : renderAsyncView(
+        ${this._tab === "kiosk" || this._tab === "diagnostics" || this._tab === "about"
+          ? html`
+              <section class="settings-stack">
+                ${renderKiosk(
+                  this._ambient,
+                  (next) => {
+                    this._ambient = next;
+                  },
+                  this._saveAmbient
+                )}
+                ${renderDiagnostics(this.hass)}
+                ${renderAbout()}
+              </section>
+            `
+          : renderAsyncView(
                   {
                     loading: this._loading,
                     error: this._errorMessage || undefined,
