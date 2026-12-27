@@ -169,10 +169,13 @@ DSP_PRESETS: Final = (
     "late_night",
 )
 MEDIA_HUB_LOCAL_HOSTS: Final = (
+    "local-cevlon",
+    "605cee21-cevlon",
+    "cevlon",
+    "127.0.0.1",
+    "localhost",
     "local-media-hub",
     "media-hub",
-    "localhost",
-    "127.0.0.1",
 )
 DEFAULT_REMOTE_V2_PORT: Final = 6466
 DEFAULT_ADB_PORT: Final = 5555

@@ -230,7 +230,7 @@ def read_local_media_hub_token(filename: str = ".api_token") -> str:
     """Read local add-on API token if running alongside the add-on."""
     from pathlib import Path
 
-    for base in (Path("/config"), Path("/data"), Path("/share/media-hub")):
+    for base in (Path("/config"), Path("/data"), Path("/share/cevlon"), Path("/share/media-hub")):
         candidate = base / filename
         if candidate.is_file():
             try:
