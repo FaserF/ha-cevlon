@@ -130,38 +130,40 @@ class CompanionClient(CompanionQaMixin):
     ) -> Any:
         url = f"{self._base_url}{path}"
         headers = self._headers(telegram_approved=telegram_approved) if auth_required else {"Accept": "application/json"}
-        try:
-            async with self._session.request(
-                method,
-                url,
-                headers=headers,
-                params=params,
-                json=json_body,
-                data=raw_bytes,
-                timeout=aiohttp.ClientTimeout(total=timeout),
-            ) as resp:
-                if resp.status == 401:
-                    raise InvalidAuth("Companion token rejected")
-                if resp.status == 403:
-                    _raise_for_403(await resp.text())
-                if raw_bytes is None and resp.content_type.startswith("image/"):
+        max_attempts = 2 if method.upper() == "GET" else 1
+        for attempt in range(max_attempts):
+            try:
+                async with self._session.request(
+                    method, url, headers=headers, params=params,
+                    json=json_body, data=raw_bytes,
+                    timeout=aiohttp.ClientTimeout(total=timeout),
+                ) as resp:
+                    if resp.status == 401:
+                        raise InvalidAuth("Companion token rejected")
+                    if resp.status == 403:
+                        _raise_for_403(await resp.text())
+                    if raw_bytes is None and resp.content_type.startswith("image/"):
+                        if resp.status >= 400:
+                            raise CannotConnect(f"Screenshot HTTP {resp.status}")
+                        return await resp.read()
+                    if resp.status == 404:
+                        return None
+                    text = await resp.text()
                     if resp.status >= 400:
-                        raise CannotConnect(f"Screenshot HTTP {resp.status}")
-                    return await resp.read()
-                if resp.status == 404:
-                    return None
-                text = await resp.text()
-                if resp.status >= 400:
-                    raise CannotConnect(f"HTTP {resp.status}: {text[:160]}")
-                return json.loads(text) if text else {}
-        except (InvalidAuth, PrivilegedActionDisabled, CannotConnect):
-            raise
-        except TimeoutError as err:
-            raise CommandTimeout(f"Companion timeout on {path}") from err
-        except aiohttp.ClientError as err:
-            raise CannotConnect(f"Companion unreachable at {url}: {err}") from err
-        except json.JSONDecodeError as err:
-            raise CannotConnect(f"Invalid JSON from Companion {path}") from err
+                        raise CannotConnect(f"HTTP {resp.status}: {text[:160]}")
+                    return json.loads(text) if text else {}
+            except (InvalidAuth, PrivilegedActionDisabled, CannotConnect):
+                raise
+            except aiohttp.ServerDisconnectedError as err:
+                if attempt + 1 < max_attempts:
+                    continue
+                raise CannotConnect(f"Server disconnected on {path}") from err
+            except TimeoutError as err:
+                raise CommandTimeout(f"Companion timeout on {path}") from err
+            except aiohttp.ClientError as err:
+                raise CannotConnect(f"Companion unreachable at {url}: {err}") from err
+            except json.JSONDecodeError as err:
+                raise CannotConnect(f"Invalid JSON from Companion {path}") from err
 
     async def _req_dict(self, method: str, path: str, default: dict[str, Any] | None = None, **kw: Any) -> dict[str, Any]:
         data = await self._request(method, path, **kw)
@@ -428,8 +430,7 @@ class CompanionClient(CompanionQaMixin):
         return await self._req_dict("POST", "/api/v1/mesh/file", json_body=payload, timeout=30)
 
     async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
-        body: dict[str, Any] = {"id": item_id, **({"version": version} if version else {})}
-        return await self._req_dict("POST", "/api/v1/updates/install", json_body=body, timeout=60)
+        return await self._req_dict("POST", "/api/v1/updates/install", json_body={"id": item_id, **({"version": version} if version else {})}, timeout=60)
 
     async def async_list_debloat(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/debloat")
     async def async_debloat_package(self, package_name: str, *, undo: bool = False, telegram_approved: bool = False) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply", json_body={"packages": [package_name]}, telegram_approved=telegram_approved)
@@ -454,8 +455,7 @@ class CompanionClient(CompanionQaMixin):
             self._ws_task = asyncio.create_task(self._ws_loop(), name=f"sml_companion_ws_{self.host}")
 
     async def async_stop_ws(self) -> None:
-        self._closing = True
-        self._connected = False
+        self._closing, self._connected = True, False
         if self._ws is not None and not self._ws.closed:
             await self._ws.close()
         self._ws = None
@@ -471,12 +471,8 @@ class CompanionClient(CompanionQaMixin):
         backoff = 2.0
         while not self._closing:
             try:
-                async with self._session.ws_connect(
-                    self._ws_url, headers=self._headers(), heartbeat=30.0, max_msg_size=MAX_WS_FRAME_BYTES
-                ) as ws:
-                    self._ws = ws
-                    self._connected = True
-                    backoff = 2.0
+                async with self._session.ws_connect(self._ws_url, headers=self._headers(), heartbeat=30.0, max_msg_size=MAX_WS_FRAME_BYTES) as ws:
+                    self._ws, self._connected, backoff = ws, True, 2.0
                     async for msg in ws:
                         if msg.type == aiohttp.WSMsgType.TEXT:
                             try:

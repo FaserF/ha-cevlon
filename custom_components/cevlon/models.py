@@ -14,6 +14,20 @@ from .const import (
     EXCLUDED_UPDATE_SOURCES,
 )
 
+# Top-level imports prevent _frozen_importlib._DeadlockError during concurrent refreshes.
+try:
+    from .faserf_update import is_newer as _semver_is_newer
+    from .faserf_update.system_updates import (
+        compute_system_metadata as _compute_system_metadata,
+    )
+    from .faserf_update.system_updates import (
+        split_actionable_and_advisory as _split_actionable_and_advisory,
+    )
+except ImportError:  # pragma: no cover - fallback if vendored module absent
+    _semver_is_newer = None  # type: ignore[assignment]
+    _compute_system_metadata = None  # type: ignore[assignment]
+    _split_actionable_and_advisory = None  # type: ignore[assignment]
+
 _COMMIT_HASH_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 
 
@@ -134,11 +148,9 @@ class UpdateStoreItem:
             ):
                 status_message = f"Nightly build ({inst_ver}) · latest stable {lat_ver}"
         elif not avail and inst_ver and lat_ver:
-            try:
-                from .faserf_update import is_newer as _semver_is_newer
-
+            if _semver_is_newer is not None:
                 avail = bool(_semver_is_newer(lat_ver, inst_ver))
-            except ImportError:
+            else:
                 avail = inst_ver.lstrip("vV") != lat_ver.lstrip("vV")
         raw_updates = list(raw.get("updates") or []) if isinstance(raw.get("updates"), list) else []
         raw_advisory = (
@@ -156,18 +168,17 @@ class UpdateStoreItem:
         reboot_req = bool(raw.get("reboot_required", False))
         confirm_req = bool(raw.get("confirm_required", False))
         if raw_updates or raw_advisory:
-            from .faserf_update.system_updates import (
-                compute_system_metadata,
-                split_actionable_and_advisory,
-            )
-
-            actionable_items, advisory_items = split_actionable_and_advisory(
-                (*raw_updates, *raw_advisory)
-            )
-            meta = compute_system_metadata(actionable_items, advisory_items)
-            reboot_req = reboot_req or bool(meta["reboot_required"])
-            confirm_req = confirm_req or bool(meta["confirm_required"])
-            avail = bool(actionable_items)
+            if (
+                _split_actionable_and_advisory is not None
+                and _compute_system_metadata is not None
+            ):
+                actionable_items, advisory_items = _split_actionable_and_advisory(
+                    (*raw_updates, *raw_advisory)
+                )
+                meta = _compute_system_metadata(actionable_items, advisory_items)
+                reboot_req = reboot_req or bool(meta["reboot_required"])
+                confirm_req = confirm_req or bool(meta["confirm_required"])
+                avail = bool(actionable_items)
         return cls(
             item_id=item_id,
             name=str(raw.get("name") or raw.get("title") or item_id),

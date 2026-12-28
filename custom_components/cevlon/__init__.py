@@ -55,18 +55,44 @@ from .ws_api import async_register_ws_commands
 _LOGGER = logging.getLogger(__name__)
 
 
-def _init_logging(entry: ConfigEntry) -> None:
-    """Configure centralized redacted ring-buffer logging via faserf-ha-templates."""
+def _init_logging(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Configure centralized redacted ring-buffer logging & issue reporter via faserf-ha-templates."""
     try:
-        from faserf_ha_templates.logging_base import setup_integration_logging
+        from faserf_ha_templates.logging_base import (
+            register_frontend_log_endpoint,
+            setup_integration_logging,
+        )
 
-        setup_integration_logging(
+        _log, log_buffer, redactor = setup_integration_logging(
             DOMAIN, entry, logger=logging.getLogger(f"custom_components.{DOMAIN}")
         )
+        domain_data = hass.data.setdefault(DOMAIN, {})
+        domain_data["log_buffer"] = log_buffer
+        if not domain_data.get("log_views_registered"):
+            register_frontend_log_endpoint(
+                hass, DOMAIN, buffer=log_buffer, redactor=redactor
+            )
+            domain_data["log_views_registered"] = True
     except ImportError:
         _LOGGER.debug(
             "faserf_ha_templates.logging_base unavailable; using standard logger"
         )
+    try:
+        from faserf_ha_templates.issue_reporter_base import (
+            register_issue_reporter_endpoints,
+        )
+
+        domain_data = hass.data.setdefault(DOMAIN, {})
+        if not domain_data.get("issue_reporter_views_registered"):
+            register_issue_reporter_endpoints(
+                hass,
+                DOMAIN,
+                default_repo="FaserF/ha-cevlon",
+                app_version="0.1.3",
+            )
+            domain_data["issue_reporter_views_registered"] = True
+    except ImportError:
+        _LOGGER.debug("faserf_ha_templates.issue_reporter_base unavailable")
 
 
 async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -133,7 +159,7 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Cevlon (device or Media Hub) from a config entry."""
-    _init_logging(entry)
+    _init_logging(hass, entry)
     await async_sanitize_entry_and_registry(hass, entry, "SmartHome Media Hub")
     mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_COMPANION))
     if mode in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):

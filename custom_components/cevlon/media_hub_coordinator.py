@@ -123,10 +123,15 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             + "/api/ws/ha-bridge"
         )
         backoff = 2
+        auth_warned = False
         while True:
             try:
-                async with self.client._session.ws_connect(ws_url, heartbeat=25) as ws:  # noqa: SLF001
+                ws_headers = self.client._headers()  # noqa: SLF001
+                async with self.client._session.ws_connect(  # noqa: SLF001
+                    ws_url, headers=ws_headers, heartbeat=25
+                ) as ws:
                     backoff = 2
+                    auth_warned = False
                     async for msg in ws:
                         if msg.type != aiohttp.WSMsgType.TEXT:
                             continue
@@ -155,6 +160,21 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             self.async_set_updated_data(next_data)
             except asyncio.CancelledError:
                 return
+            except aiohttp.WSServerHandshakeError as exc:
+                if exc.status in (401, 403):
+                    if not auth_warned:
+                        auth_warned = True
+                        _LOGGER.warning(
+                            "Media Hub WS auth rejected (%s); backing off",
+                            exc.status,
+                        )
+                    delay = max(backoff, 30)
+                    await asyncio.sleep(delay)
+                    backoff = min(delay * 2, 300)
+                else:
+                    _LOGGER.debug("Media Hub WS handshake error %s: %s", exc.status, exc)
+                    await asyncio.sleep(backoff)
+                    backoff = min(backoff * 2, 60)
             except Exception as exc:  # noqa: BLE001
                 _LOGGER.debug("Media Hub WS reconnecting in %ss: %s", backoff, exc)
                 await asyncio.sleep(backoff)
@@ -218,7 +238,7 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._last_cast_poll = now_mono
             try:
                 cast_devices = await asyncio.wait_for(
-                    self.client.get_cast_devices(), timeout=4.0
+                    self.client.get_cast_devices(), timeout=10.0
                 )
             except (CannotConnect, TimeoutError):
                 _LOGGER.debug(

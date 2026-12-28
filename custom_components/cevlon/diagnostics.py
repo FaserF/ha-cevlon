@@ -30,6 +30,9 @@ async def async_get_config_entry_diagnostics(
         base["media_hub"] = async_redact_data(
             dict(runtime.media_hub_coordinator.data or {}), TO_REDACT
         )
+        log_buf = hass.data.get("cevlon", {}).get("log_buffer")
+        if log_buf is not None and hasattr(log_buf, "query"):
+            base["recent_logs"] = async_redact_data(log_buf.query(limit=50), TO_REDACT)
         return base
     if runtime.coordinator is not None:
         state = runtime.coordinator.data
@@ -45,4 +48,7 @@ async def async_get_config_entry_diagnostics(
                 1 for item in state.updates.values() if item.update_available
             ),
         }
+    log_buf = hass.data.get("cevlon", {}).get("log_buffer")
+    if log_buf is not None and hasattr(log_buf, "query"):
+        base["recent_logs"] = async_redact_data(log_buf.query(limit=50), TO_REDACT)
     return base
