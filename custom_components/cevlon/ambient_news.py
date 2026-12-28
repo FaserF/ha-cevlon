@@ -216,7 +216,7 @@ def collect_smarthome_alerts(
         state = str(st.state or "").lower()
         if state in {"unavailable", "unknown", ""}:
             continue
-        attrs = st.attributes or {}
+        attrs: dict[str, Any] = dict(st.attributes or {})
         name = str(attrs.get("friendly_name") or eid).strip()
         low_text = f"{eid} {name}".lower()
         if any(hint in low_text for hint in _NOISY_ALERT_HINTS):

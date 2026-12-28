@@ -292,7 +292,8 @@ def register_ambient_notify_listener(hass: HomeAssistant) -> None:
         if not isinstance(sdata, dict):
             return
         if domain == "notify" and (service.startswith(DOMAIN) or service == "notify"):
-            extra = sdata.get("data") if isinstance(sdata.get("data"), dict) else {}
+            raw_extra = sdata.get("data")
+            extra: dict[str, Any] = raw_extra if isinstance(raw_extra, dict) else {}
             record_ambient_notice(
                 hass,
                 {

@@ -96,7 +96,7 @@ def async_register_tcl_services(
         await coord.async_request_refresh()
         return {"ok": True, "rebuilt": True, "output": str(output)[:4000]}
 
-    async def _handle_remove_hdmi_inputs(call: ServiceCall) -> ServiceResponse:
+    async def _handle_remove_hdmi_inputs(call: ServiceCall) -> dict[str, Any]:
         coord = resolve_coordinator(hass, call.data.get("entry_id"))
         inputs = [str(i).strip() for i in call.data.get("inputs", []) if str(i).strip()]
         removed: list[str] = []
@@ -112,7 +112,7 @@ def async_register_tcl_services(
                     kept.append(item)
             coord.data.hdmi_inputs = kept
         await coord.async_request_refresh()
-        return {"ok": True, "requested": inputs, "removed": removed}
+        return {"ok": True, "requested": list(inputs), "removed": list(removed)}
 
     reg(
         "refresh_hdmi",

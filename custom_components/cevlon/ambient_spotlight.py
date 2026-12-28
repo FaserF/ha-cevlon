@@ -60,7 +60,7 @@ def collect_running_appliances(hass: HomeAssistant, german: bool = False) -> lis
         low_eid = eid.lower()
         state = str(st.state or "").strip()
         state_low = state.lower()
-        attrs = st.attributes or {}
+        attrs: dict[str, Any] = dict(st.attributes or {})
         dc = str(attrs.get("device_class") or "").lower()
         if eid.startswith("timer.") and state_low == "active":
             name = str(attrs.get("friendly_name") or eid.replace("timer.", "").replace("_", " ").title()).strip()
