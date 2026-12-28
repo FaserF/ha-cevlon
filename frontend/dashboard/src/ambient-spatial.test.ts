@@ -11,36 +11,36 @@ describe("ambient-spatial", () => {
     expect(normalizeSpatialMode("unknown")).toBe("subtle");
   });
 
-  it("flattens on off, night-clock, reducedMotion, bridge nightFlat, and deep dim", () => {
+  it("flattens on off and reducedMotion, and attenuates smoothly for night/dim", () => {
     expect(resolveEffectiveSpatialState({ configuredMode: "off", scenario: "ambient", dimOpacity: 0.1 })).toEqual({
-      mode: "off",
-      intensity: 0,
-    });
-    expect(resolveEffectiveSpatialState({ configuredMode: "cinema", scenario: "night-clock", dimOpacity: 0.1 })).toEqual({
       mode: "off",
       intensity: 0,
     });
     expect(
       resolveEffectiveSpatialState({ configuredMode: "subtle", scenario: "ambient", dimOpacity: 0.1, reducedMotion: true }),
     ).toEqual({ mode: "off", intensity: 0 });
+    expect(resolveEffectiveSpatialState({ configuredMode: "cinema", scenario: "night-clock", dimOpacity: 0.95 })).toEqual({
+      mode: "cinema",
+      intensity: 0.18,
+    });
     expect(
       resolveEffectiveSpatialState({
         configuredMode: "cinema",
         bridge: { mode: "cinema", nightFlat: true },
         scenario: "ambient",
-        dimOpacity: 0.1,
+        dimOpacity: 0.95,
       }),
-    ).toEqual({ mode: "off", intensity: 0 });
-    expect(resolveEffectiveSpatialState({ configuredMode: "cinema", scenario: "ambient", dimOpacity: 0.45 })).toEqual({
-      mode: "off",
-      intensity: 0,
+    ).toEqual({ mode: "cinema", intensity: 0.18 });
+    expect(resolveEffectiveSpatialState({ configuredMode: "cinema", scenario: "ambient", dimOpacity: 0.9 })).toEqual({
+      mode: "cinema",
+      intensity: 0.25,
     });
   });
 
-  it("ramps intensity smoothly between dimFactor 0.85 and 0.55 and honors bridge overrides", () => {
+  it("attenuates intensity continuously with dimFactor and honors bridge overrides", () => {
     expect(resolveEffectiveSpatialState({ configuredMode: "subtle", scenario: "ambient", dimOpacity: 0.1 })).toEqual({
       mode: "subtle",
-      intensity: 1,
+      intensity: 0.9,
     });
     const mid = resolveEffectiveSpatialState({
       configuredMode: "subtle",
@@ -49,6 +49,6 @@ describe("ambient-spatial", () => {
       dimOpacity: 0.1,
     });
     expect(mid.mode).toBe("cinema");
-    expect(mid.intensity).toBeCloseTo(0.5, 2);
+    expect(mid.intensity).toBeCloseTo(0.7, 2);
   });
 });

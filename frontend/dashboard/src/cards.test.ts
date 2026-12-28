@@ -34,20 +34,20 @@ function makeHass(overrides: Partial<HassLike> = {}): HassLike {
 
 describe("ambient-scenarios", () => {
   it("resolves auto scenarios by warning, media, energy, and hour", () => {
-    expect(resolveActiveScenario({ hasMedia: true, hasWarning: true, hour: 12 })).toEqual({
+    expect(resolveActiveScenario({ hasMedia: true, hasWarning: true, hour: 12, layoutMode: "auto_scenarios" })).toEqual({
       scenario: "ambient",
       isAuto: true,
     });
-    expect(resolveActiveScenario({ hasMedia: true, hasWarning: false, hour: 20 })).toEqual({
+    expect(resolveActiveScenario({ hasMedia: true, hasWarning: false, hour: 20, layoutMode: "auto_scenarios" })).toEqual({
       scenario: "media",
       isAuto: true,
     });
-    expect(resolveActiveScenario({ hasMedia: false, hasWarning: false, hour: 2 })).toEqual({
+    expect(resolveActiveScenario({ hasMedia: false, hasWarning: false, hour: 2, layoutMode: "auto_scenarios" })).toEqual({
       scenario: "night-clock",
       isAuto: true,
     });
     expect(
-      resolveActiveScenario({ hasMedia: false, hasWarning: false, hour: 14, powerWatts: 2200 })
+      resolveActiveScenario({ hasMedia: false, hasWarning: false, hour: 14, powerWatts: 2200, layoutMode: "auto_scenarios" })
     ).toEqual({
       scenario: "energy",
       isAuto: true,
@@ -425,6 +425,7 @@ describe("ambient-card element", () => {
     const el = new mod.SmartHomeLauncherAmbientCard();
     el.setConfig({
       mode: "auto",
+      layout_mode: "auto_scenarios",
       locale: "de-DE",
       wallpapers: ["/local/wp1.jpg"],
     });
