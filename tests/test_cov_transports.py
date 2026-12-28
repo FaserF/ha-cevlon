@@ -245,6 +245,7 @@ async def test_mcp_tools_all_handlers() -> None:
     }
     coord.config_entry.options = {"allow_privileged_actions": True}
     coord.config_entry.runtime_data.hub.async_send_key = AsyncMock()
+    coord.config_entry.runtime_data.hub.companion.async_shell = AsyncMock(return_value={"ok": True, "stdout": "ok"})
     coord.config_entry.runtime_data.ambilight.async_restore_lights = AsyncMock()
     hass.data = {DATA_COORDINATOR_MAP: {"e1": coord}}
 

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 EXT_DIR = ROOT / "revera_extensions"
-COMP_DIR = ROOT / "custom_components" / "smarthome_launcher"
+COMP_DIR = ROOT / "custom_components" / "cevlon"
 
 
 def build_packages(out_dir: Path = DIST) -> list[Path]:
