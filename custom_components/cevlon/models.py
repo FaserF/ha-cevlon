@@ -29,6 +29,23 @@ except ImportError:  # pragma: no cover - fallback if vendored module absent
     _split_actionable_and_advisory = None  # type: ignore[assignment]
 
 _COMMIT_HASH_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+_GH_RAW_MANIFEST_RE = re.compile(
+    r"^https?://raw\.githubusercontent\.com/([^/]+/[^/]+)/", re.IGNORECASE
+)
+
+
+def _normalize_release_url(url: str | None) -> str | None:
+    """Rewrite raw manifest.json URLs into human-readable release/homepage links."""
+    if not url:
+        return None
+    cleaned = url.strip()
+    if not cleaned:
+        return None
+    if cleaned.lower().endswith("/manifest.json"):
+        if m := _GH_RAW_MANIFEST_RE.match(cleaned):
+            return f"https://github.com/{m.group(1)}/releases"
+        return cleaned.rsplit("/", 1)[0]
+    return cleaned
 
 
 def _is_commit_hash(version: str | None) -> bool:
@@ -188,8 +205,15 @@ class UpdateStoreItem:
             update_available=avail,
             in_progress=bool(raw.get("in_progress", False)),
             progress=progress,
-            release_summary=_opt_str(raw.get("release_notes") or raw.get("summary")),
-            release_url=_opt_str(raw.get("release_url")),
+            release_summary=(
+                _opt_str(
+                    raw.get("release_summary")
+                    or raw.get("release_notes")
+                    or raw.get("summary")
+                )
+                or (status_message if avail else None)
+            ),
+            release_url=_normalize_release_url(_opt_str(raw.get("release_url"))),
             package_name=_opt_str(raw.get("package_name") or raw.get("package")),
             installed=installed,
             enabled=enabled,

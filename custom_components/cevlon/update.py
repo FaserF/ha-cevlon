@@ -63,9 +63,22 @@ async def async_setup_entry(
 
     @callback
     def _sync_dynamic_updates(items: dict[str, UpdateStoreItem]) -> None:
+        # Track active non-legacy Jellyfin plugin GUIDs so superseded legacy entries are dropped.
+        active_jf_guids = {
+            item_id.split(":plugin:", 1)[1].lower()
+            for item_id in items
+            if item_id.startswith("jellyfin:")
+            and not item_id.startswith("jellyfin:legacy-jellyfin:")
+            and ":plugin:" in item_id
+        }
         new_entities: list[SmartHomeLauncherAppUpdateEntity] = []
         for item_id, item in items.items():
             if item.is_ha_origin():
+                continue
+            if (
+                item_id.startswith("jellyfin:legacy-jellyfin:plugin:")
+                and item_id.split(":plugin:", 1)[1].lower() in active_jf_guids
+            ):
                 continue
             if item_id not in created:
                 entity = SmartHomeLauncherAppUpdateEntity(coordinator, item_id)
@@ -129,9 +142,19 @@ class SmartHomeLauncherAppUpdateEntity(
 
     @property
     def available(self) -> bool:
+        item = self._item
+        if item is not None:
+            if (
+                item.last_error
+                and not item.installed_version
+                and not item.latest_version
+                and not self._restored_installed
+                and not self._restored_latest
+            ):
+                return False
+            return True
         return (
-            self._item is not None
-            or self._restored_installed is not None
+            self._restored_installed is not None
             or self._restored_latest is not None
         )
 

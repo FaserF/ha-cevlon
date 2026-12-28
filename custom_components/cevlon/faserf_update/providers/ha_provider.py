@@ -141,7 +141,7 @@ class HomeAssistantUpdateProvider:
             return None
         attrs = obj.get("attributes") if isinstance(obj.get("attributes"), dict) else {}
         # Strict loop prevention: never ingest entities managed by smarthome_launcher
-        if str(attrs.get("managed_by") or "").lower() == "cevlon":
+        if str(attrs.get("managed_by") or "").lower() == "smarthome_launcher":
             return None
 
         has_update = state == "on"

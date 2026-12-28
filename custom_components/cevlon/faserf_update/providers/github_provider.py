@@ -31,7 +31,7 @@ class GitHubReleaseUpdateProvider:
         provider_id: str = "update-source-launcher-ota",
         display_name: str = "Launcher OTA",
         item_id: str = "launcher",
-        title: str = "Cevlon",
+        title: str = "Smart Home Launcher",
         owner_repo_provider: Callable[[], str],
         installed_version_provider: Callable[[], str],
         category_id: str = CATEGORY_SYSTEM_PLAY,
