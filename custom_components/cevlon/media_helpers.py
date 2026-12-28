@@ -192,7 +192,9 @@ def _infer_provider_and_mode(
             mode = "live_tv"
         elif seg in ("music", "library", "liked", "playlists"):
             mode = "music"
-    elif "youtube.com" in host or "youtu.be" in host:
+    elif (parsed.hostname or "").lower().rstrip(".") in ("youtube.com", "youtu.be") or (
+        (parsed.hostname or "").lower().rstrip(".").endswith((".youtube.com", ".youtu.be"))
+    ):
         provider = provider or "youtube"
         mode = "video"
 
