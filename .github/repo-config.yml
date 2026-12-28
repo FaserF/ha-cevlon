@@ -2,7 +2,7 @@ type: ha-integration
 profile: full
 deprecated: false
 ha_integration:
-  domain: smarthome_launcher
+  domain: cevlon
 pages:
   enabled: true
 frontend:
@@ -22,11 +22,11 @@ sponsors:
 readme:
   managed: true
   owner: FaserF
-  repo_name: ha-smarthome-launcher
-  title: Smart Home Launcher
-  tagline: Native Home Assistant integration for Smart Home Launcher & Revera Media
+  repo_name: ha-cevlon
+  title: Cevlon
+  tagline: Native Home Assistant integration for Cevlon & Revera Media
     Hub — replacing Android TV ADB, Remote & ha-revera.
-  docs_url: https://faserf.github.io/ha-smarthome-launcher/
+  docs_url: https://faserf.github.io/ha-cevlon/
   banner:
     mode: github
   quick_links: true
