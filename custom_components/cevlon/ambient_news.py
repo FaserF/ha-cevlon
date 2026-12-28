@@ -36,10 +36,18 @@ _HAZARD_LABELS_EN = {
     "tamper": "Tamper detected",
     "carbon_monoxide": "CO warning active",
 }
+_ALLOWED_ALERT_DOMAINS = frozenset({"lock", "binary_sensor", "sensor"})
+_IDLE_ALERT_STATES = frozenset(
+    {
+        "unavailable", "unknown", "off", "aus", "idle", "standby",
+        "ready", "bereit", "inaktiv", "inactive", "none", "null", "",
+    }
+)
 _NOISY_ALERT_HINTS = (
     "router", "wifi", "wi-fi", "2.4 ghz", "5 ghz", "rssi", "uptime", "update",
     "diagnostic", "status_led", "led indicator", "child lock", "programm",
     "program", "last_done", "letzter", "remind", "assistent", "mydealz",
+    "_finished", "_alert", "_reminder", "auto_keep_warm", "_cancel",
 )
 _APPLIANCE_HINTS = (
     "washer",
@@ -51,7 +59,7 @@ _APPLIANCE_HINTS = (
     "spülmaschine",
     "geschirrspüler",
 )
-_DONE_STATES = frozenset({"done", "finished", "complete", "completed", "fertig"})
+_DONE_STATES = frozenset({"done", "finished", "complete", "completed", "fertig", "fertig (ausleeren)", "beendet"})
 
 
 def _format_active_since(last_changed: Any, german: bool) -> str:
@@ -211,10 +219,13 @@ def collect_smarthome_alerts(
     alerts: list[dict[str, str]] = []
     for st in hass.states.async_all():
         eid = st.entity_id
+        domain = eid.split(".", 1)[0].lower()
+        if domain not in _ALLOWED_ALERT_DOMAINS:
+            continue
         if eid.lower() in excluded:
             continue
-        state = str(st.state or "").lower()
-        if state in {"unavailable", "unknown", ""}:
+        state = str(st.state or "").strip().lower()
+        if state in _IDLE_ALERT_STATES:
             continue
         attrs: dict[str, Any] = dict(st.attributes or {})
         name = str(attrs.get("friendly_name") or eid).strip()
@@ -222,7 +233,6 @@ def collect_smarthome_alerts(
         if any(hint in low_text for hint in _NOISY_ALERT_HINTS):
             continue
         dc = str(attrs.get("device_class") or "").lower()
-        domain = eid.split(".", 1)[0]
         since = _format_active_since(getattr(st, "last_changed", None), german)
         room = str(attrs.get("area_name") or attrs.get("room") or "").strip()
 
@@ -278,12 +288,17 @@ def collect_smarthome_alerts(
                         "detail": _detail("Kontakt offen" if german else "Contact open"),
                     }
                 )
-        elif domain == "sensor" and state in _DONE_STATES and any(k in low_text for k in _APPLIANCE_HINTS):
+        elif domain == "sensor" and (state in _DONE_STATES or state.startswith("fertig")) and any(k in low_text for k in _APPLIANCE_HINTS):
+            kwh = attrs.get("energy_today_kwh")
+            kwh_note = ""
+            if isinstance(kwh, (int, float)) and not isinstance(kwh, bool) and kwh > 0:
+                val = f"{kwh:.2f}".replace(".", ",") if german else f"{kwh:.2f}"
+                kwh_note = f"{val} kWh heute" if german else f"{val} kWh today"
             alerts.append(
                 {
                     "severity": "info",
                     "title": f"{'Fertig' if german else 'Finished'}: {name}",
-                    "detail": _detail("Bereit zum Ausräumen" if german else "Ready to unload"),
+                    "detail": _detail(kwh_note or ("Bereit zum Ausräumen" if german else "Ready to unload")),
                 }
             )
     prio = {"critical": 0, "warning": 1, "info": 2}

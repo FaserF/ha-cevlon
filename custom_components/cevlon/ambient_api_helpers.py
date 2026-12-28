@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime
 from typing import Any
 
@@ -90,6 +91,16 @@ def parse_csv_set(raw: Any) -> set[str]:
     return {str(x).strip() for x in raw if str(x).strip()}
 
 
+_RAW_SLUG_RE = re.compile(r"\b(?:sensor|binary_sensor|automation|script|input_\w+|switch|light)\.[a-z0-9_]+\b")
+_ISO_TS_INLINE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:?\d{2}|Z)?\b")
+
+
+def _clean_insight_text(raw: str) -> str:
+    cleaned = _RAW_SLUG_RE.sub("", raw or "")
+    cleaned = _ISO_TS_INLINE_RE.sub("", cleaned)
+    return re.sub(r"\s{2,}", " ", cleaned).strip(" ·-:")
+
+
 def collect_insights(
     hass: HomeAssistant,
     warning: str | None,
@@ -106,18 +117,21 @@ def collect_insights(
     del commute  # preserved signature for callers
     insights: list[dict[str, Any]] = []
     if warning:
-        sub = f"{'Wetterwarnung aktiv' if is_de else 'Active weather advisory'}" + (
-            f" · {location}" if location else ""
-        )
-        insights.append(
-            {
-                "category": "WEATHER WARNING",
-                "icon": "⚠️",
-                "title": warning,
-                "subtitle": sub,
-                "accent_hex": "#F2B8B5",
-            }
-        )
+        clean_warn = _clean_insight_text(warning)
+        if clean_warn:
+            loc_part = location.strip() if location and location.strip().lower() not in clean_warn.lower() else ""
+            sub = " · ".join(
+                p for p in ("Wetterwarnung aktiv" if is_de else "Active weather advisory", loc_part) if p
+            )
+            insights.append(
+                {
+                    "category": "WEATHER WARNING",
+                    "icon": "⚠️",
+                    "title": clean_warn,
+                    "subtitle": sub,
+                    "accent_hex": "#F2B8B5",
+                }
+            )
     skip_cals = {
         c.strip().lower() for c in (excluded_calendars or set()) if c and c.strip()
     }
@@ -137,12 +151,19 @@ def collect_insights(
         if not formatted:
             continue
         cat, subtitle = formatted
+        title = _clean_insight_text(str(cal_st.attributes.get("message") or ""))
+        if not title:
+            continue
+        loc = str(cal_st.attributes.get("location") or "").strip()
+        sub_clean = _clean_insight_text(subtitle)
+        if loc and loc.lower() not in sub_clean.lower():
+            sub_clean = f"{sub_clean} · {loc}" if sub_clean else loc
         insights.append(
             {
                 "category": cat,
                 "icon": "📅",
-                "title": str(cal_st.attributes.get("message") or "").strip(),
-                "subtitle": subtitle,
+                "title": title,
+                "subtitle": sub_clean,
                 "accent_hex": "#C5B3F2",
             }
         )

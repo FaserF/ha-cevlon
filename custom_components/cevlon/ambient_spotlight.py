@@ -16,12 +16,58 @@ _PINNABLE_KINDS = frozenset(
     {"camera_alert", "live_appliance", "weather_warning", "fleet_critical"}
 )
 _ISO_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
+_ALLOWED_APPLIANCE_DOMAINS = frozenset({"sensor", "binary_sensor", "timer"})
+_IDLE_APPLIANCE_STATES = frozenset(
+    {
+        "unknown", "unavailable", "off", "aus", "idle", "stop", "stopped", "gestoppt",
+        "0", "0.0", "none", "null", "", "ready", "bereit", "inaktiv", "inactive",
+        "standby",
+    }
+)
+_DONE_APPLIANCE_STATES = frozenset(
+    {"done", "finished", "fertig", "fertig (ausleeren)", "complete", "completed", "beendet"}
+)
 _NOISY_APPLIANCE_SUFFIXES = (
     "finish_time", "end_time", "start_time", "remaining_time", "program", "programm",
     "last_done", "letzter", "power", "energy", "voltage", "current", "kwh",
     "door", "tuer", "child_lock", "remote_control", "remote_start", "beep", "sound",
     "brightness", "water_hardness", "salt", "rinse_aid", "temperature", "spin_speed",
+    "_finished", "_alert", "_reminder", "remind", "assistent", "_cancel", "auto_keep_warm",
 )
+
+
+def _format_power_energy(attrs: dict[str, Any], german: bool) -> list[str]:
+    parts: list[str] = []
+    pwr = attrs.get("power_w")
+    if pwr is None:
+        pwr = attrs.get("power")
+    if isinstance(pwr, (int, float)) and not isinstance(pwr, bool) and pwr > 0:
+        parts.append(f"{round(pwr)} W" if abs(pwr - round(pwr)) < 0.05 else (f"{pwr:.1f}".replace(".", ",") + " W" if german else f"{pwr:.1f} W"))
+    kwh = attrs.get("energy_today_kwh")
+    if isinstance(kwh, (int, float)) and not isinstance(kwh, bool) and kwh > 0:
+        val = f"{kwh:.2f}".replace(".", ",") if german else f"{kwh:.2f}"
+        parts.append(f"{val} kWh heute" if german else f"{val} kWh today")
+    return parts
+
+
+def _format_elapsed(last_changed: Any, german: bool) -> str:
+    if not last_changed:
+        return ""
+    try:
+        dt_obj = dt_util.parse_datetime(str(last_changed)) if isinstance(last_changed, str) else last_changed
+        if dt_obj is None:
+            return ""
+        mins = max(0, int((dt_util.utcnow() - dt_util.as_utc(dt_obj)).total_seconds() // 60))
+    except (TypeError, ValueError):
+        return ""
+    if mins < 1:
+        return "gerade eben" if german else "just now"
+    if mins < 60:
+        return f"seit {mins} Min" if german else f"{mins}m ago"
+    hrs, rmin = divmod(mins, 60)
+    if hrs < 24:
+        return (f"seit {hrs} Std {rmin} Min" if rmin else f"seit {hrs} Std") if german else (f"{hrs}h {rmin}m ago" if rmin else f"{hrs}h ago")
+    return ""
 
 
 def _format_countdown(rem_sec: int, end_local: Any | None, german: bool) -> str:
@@ -57,12 +103,17 @@ def collect_running_appliances(hass: HomeAssistant, german: bool = False) -> lis
     seen_keys: set[str] = set()
     for st in hass.states.async_all():
         eid = st.entity_id
+        domain = eid.split(".", 1)[0].lower()
+        if domain not in _ALLOWED_APPLIANCE_DOMAINS:
+            continue
         low_eid = eid.lower()
         state = str(st.state or "").strip()
         state_low = state.lower()
+        if state_low in _IDLE_APPLIANCE_STATES:
+            continue
         attrs: dict[str, Any] = dict(st.attributes or {})
         dc = str(attrs.get("device_class") or "").lower()
-        if eid.startswith("timer.") and state_low == "active":
+        if domain == "timer" and state_low == "active":
             name = str(attrs.get("friendly_name") or eid.replace("timer.", "").replace("_", " ").title()).strip()
             finishes_raw = attrs.get("finishes_at")
             rem_min: int | None = None
@@ -111,32 +162,38 @@ def collect_running_appliances(hass: HomeAssistant, german: bool = False) -> lis
                 continue
             if any(sfx in low_eid for sfx in _NOISY_APPLIANCE_SUFFIXES):
                 continue
-            if state_low in (
-                "unknown", "unavailable", "off", "idle", "stop", "stopped",
-                "0", "0.0", "none", "", "ready", "standby",
-            ):
+            if state_low in _IDLE_APPLIANCE_STATES:
+                continue
+            if domain == "binary_sensor" and state_low != "on":
                 continue
             dedupe_key = _clean_appliance_key(low_eid)
             if dedupe_key in seen_keys:
                 continue
             seen_keys.add(dedupe_key)
             name = str(attrs.get("friendly_name") or eid.split(".", 1)[-1].replace("_", " ").title()).strip()
-            pct_raw = attrs.get("progress") or attrs.get("progress_percent")
-            pct = int(float(pct_raw)) if isinstance(pct_raw, (int, float)) else None
+            pct_raw = attrs.get("progress") if attrs.get("progress") is not None else attrs.get("progress_percent")
+            pct = int(float(pct_raw)) if isinstance(pct_raw, (int, float)) and not isinstance(pct_raw, bool) else None
             raw_eta = str(attrs.get("eta") or attrs.get("finish_time") or "").strip()
-            eta_label = ""
+            eta_parts: list[str] = []
             if raw_eta:
                 dt_end = dt_util.parse_datetime(raw_eta)
                 if dt_end is not None:
                     dt_end_utc = dt_util.as_utc(dt_end)
                     rem_s = max(0, int((dt_end_utc - now).total_seconds()))
-                    eta_label = _format_countdown(rem_s, dt_util.as_local(dt_end_utc), german)
+                    eta_parts.append(_format_countdown(rem_s, dt_util.as_local(dt_end_utc), german))
                 elif not _ISO_TS_RE.match(raw_eta):
-                    eta_label = raw_eta
-            urgent = state_low in ("done", "finished", "fertig", "error", "alert")
+                    eta_parts.append(raw_eta)
+            is_done = state_low in _DONE_APPLIANCE_STATES or state_low.startswith("fertig")
+            urgent = is_done or state_low in ("error", "alert", "fehler")
+            if is_done:
+                elapsed = _format_elapsed(getattr(st, "last_changed", None), german)
+                if elapsed:
+                    eta_parts.append(elapsed)
+            eta_parts.extend(_format_power_energy(attrs, german))
+            eta_label = " · ".join(p for p in eta_parts if p)
             clean_state = (
-                ("Fertig" if german else "Finished") if state_low in ("done", "finished", "fertig")
-                else ("Läuft" if german else "Running") if state_low in ("run", "running", "active", "on")
+                (state if "(" in state else ("Fertig" if german else "Finished")) if is_done
+                else ("Läuft" if german else "Running") if state_low in ("run", "running", "active", "on", "läuft", "aktiv")
                 else state.replace("_", " ").title()
             )
             cards.append(
@@ -208,18 +265,24 @@ def build_spotlight_stage(
             )
     if settings.get("show_appliances", True):
         for a in appliances:
+            state_lbl = str(a.get("state_label") or "").strip()
+            if state_lbl.lower() in _IDLE_APPLIANCE_STATES:
+                continue
             urgent = bool(a.get("urgent", False))
             pct = a.get("progress_percent")
-            eta = str(a.get("eta_label") or "")
+            eta = str(a.get("eta_label") or "").strip()
             sub = " · ".join(
                 p
                 for p in (
-                    str(a.get("state_label") or ""),
+                    state_lbl,
                     f"{pct}%" if pct is not None else "",
                     eta,
                 )
                 if p
             )
+            title = str(a.get("name") or "").strip()
+            if not title or not sub:
+                continue
             items.append(
                 {
                     "id": f"app_{a['id']}",
@@ -227,13 +290,13 @@ def build_spotlight_stage(
                     "triage_tier": "urgent" if urgent else "normal",
                     "badge": "TIMER DONE" if urgent else "LIVE TIMER",
                     "icon": str(a.get("icon") or "⏱️"),
-                    "title": str(a.get("name") or "Appliance"),
+                    "title": title,
                     "subtitle": sub,
                     "accent_hex": str(a.get("accent_hex") or "#F59E0B"),
                     "live_card": {
                         "progress": pct,
                         "eta_text": eta,
-                        "status_text": str(a.get("state_label") or ""),
+                        "status_text": state_lbl,
                     },
                     "created_at_ms": now_ms,
                     "dwell_multiplier": 2.0,
@@ -304,8 +367,16 @@ def build_spotlight_stage(
             s += 14.0
         return s
 
-    items = [it for it in items if it.get("title")]
-    items.sort(key=_score, reverse=True)
+    items = [it for it in items if str(it.get("title") or "").strip()]
+    seen_titles: set[str] = set()
+    deduped_items: list[dict[str, Any]] = []
+    for it in sorted(items, key=_score, reverse=True):
+        key = f"{it['kind']}:{str(it['title']).strip().lower()}"
+        if key in seen_titles:
+            continue
+        seen_titles.add(key)
+        deduped_items.append(it)
+    items = deduped_items
     pinned = next(
         (
             it

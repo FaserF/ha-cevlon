@@ -70,3 +70,42 @@ def test_empty_spotlight_has_no_filler_card() -> None:
     )
     assert stage["primary_card"] is None
     assert stage["items"] == []
+
+
+def test_rice_cooker_automation_and_german_idle_states_excluded() -> None:
+    hass = MagicMock()
+    hass.states.async_all.return_value = [
+        _make_state("automation.rice_cooker_finished_alert", "on", {"friendly_name": "Reiskocher fertig"}),
+        _make_state("switch.rice_cooker_keep_warm", "on", {"friendly_name": "Reiskocher Warmhalten"}),
+        _make_state("sensor.keller_waschmaschine_status", "Aus", {"friendly_name": "Keller Waschmaschine Status", "power_w": 0.0, "energy_today_kwh": 0.0}),
+        _make_state("sensor.dryer_status", "Bereit", {"friendly_name": "Trockner"}),
+    ]
+    assert collect_running_appliances(hass, german=True) == []
+    assert collect_smarthome_alerts(hass, german=True) == []
+
+
+def test_running_and_finished_appliances_include_rich_attributes() -> None:
+    hass = MagicMock()
+    hass.states.async_all.return_value = [
+        _make_state(
+            "sensor.keller_waschmaschine_status",
+            "Läuft",
+            {"friendly_name": "Waschmaschine", "power_w": 640.0, "energy_today_kwh": 0.35},
+        ),
+        _make_state(
+            "sensor.spuelmaschine_status",
+            "Fertig (Ausleeren)",
+            {"friendly_name": "Spülmaschine", "energy_today_kwh": 0.92},
+        ),
+    ]
+    items = {i["name"]: i for i in collect_running_appliances(hass, german=True)}
+    assert "640 W" in items["Waschmaschine"]["eta_label"]
+    assert "0,35 kWh heute" in items["Waschmaschine"]["eta_label"]
+    assert items["Spülmaschine"]["urgent"] is True
+    assert "seit 14 Min" in items["Spülmaschine"]["eta_label"]
+    assert "0,92 kWh heute" in items["Spülmaschine"]["eta_label"]
+    stage = build_spotlight_stage(
+        notices=[], appliances=list(items.values()), insights=[], kpis=[], settings={}, local_hour=18,
+    )
+    assert stage["primary_card"]["title"] == "Spülmaschine"
+    assert "0,92 kWh heute" in stage["primary_card"]["subtitle"]
