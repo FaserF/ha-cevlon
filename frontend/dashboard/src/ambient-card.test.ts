@@ -88,7 +88,7 @@ describe("ambient-card element", () => {
     });
     el.hass = makeHass({
       callWS: async <T = unknown>(msg: Record<string, unknown>) => {
-        if (msg.type === "smarthome_launcher/ambient_snapshot") {
+        if (msg.type === "cevlon/ambient_snapshot") {
           return {
             ok: true,
             scenario: "media",
@@ -171,7 +171,7 @@ describe("ambient-card element", () => {
     el.setConfig({ mode: "ambient", refresh_sec: 45, wallpaper_interval_sec: 60 });
     el.hass = makeHass({
       callWS: async <T = unknown>(msg: Record<string, unknown>) =>
-        (msg.type === "smarthome_launcher/ambient_snapshot"
+        (msg.type === "cevlon/ambient_snapshot"
           ? {
               ok: true, scenario: "ambient", is_auto: true, media: null, insights: [], kpis: [],
               wallpapers: [{ url: "https://example.com/only-one.jpg", title: "One", source: "Test" }],

@@ -93,7 +93,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       const active = stage?.primary_card;
       if (active?.id && (active.kind === "notification" || active.kind === "camera_alert")) {
         ev.preventDefault();
-        void this.hass?.callWS({ type: "smarthome_launcher/ambient_action", action: "dismiss", id: active.id });
+        void this.hass?.callWS({ type: "cevlon/ambient_action", action: "dismiss", id: active.id });
       }
     }
   };
@@ -343,7 +343,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     let gotSnapshot = false;
     try {
       const snapRes = await this.hass.callWS<AmbientServerSnapshot>({
-        type: "smarthome_launcher/ambient_snapshot",
+        type: "cevlon/ambient_snapshot",
       });
       if (snapRes?.ok) {
         gotSnapshot = true;
@@ -371,7 +371,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     if (!gotSnapshot) {
       try {
         const res = await this.hass.callWS<{ ok?: boolean; settings?: AmbientSettings }>({
-          type: "smarthome_launcher/ambient_config",
+          type: "cevlon/ambient_config",
         });
         if (res?.settings) {
           this._settings = res.settings;

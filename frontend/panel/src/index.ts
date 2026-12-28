@@ -18,7 +18,7 @@ import {
 
 type TabId = "overview" | "remote" | "updates" | "kiosk" | "diagnostics" | "about";
 
-@customElement("smarthome-launcher-panel")
+@customElement("cevlon-panel")
 export class SmartHomeLauncherPanel extends LitElement {
   static styles = [haUiTokens, haChartStyles, launcherPanelStyles];
 
@@ -68,11 +68,11 @@ export class SmartHomeLauncherPanel extends LitElement {
     this._errorMessage = "";
     try {
       const snap = await this.hass.callWS<{ ok: boolean; devices: LauncherDevice[] }>({
-        type: "smarthome_launcher/devices_snapshot",
+        type: "cevlon/devices_snapshot",
       });
       this._devices = snap?.devices ?? [];
       const amb = await this.hass.callWS<{ ok: boolean; settings: AmbientSettings }>({
-        type: "smarthome_launcher/ambient_config",
+        type: "cevlon/ambient_config",
       });
       if (amb?.settings) this._ambient = amb.settings;
     } catch (err) {
@@ -88,7 +88,7 @@ export class SmartHomeLauncherPanel extends LitElement {
     data: Record<string, unknown> = {}
   ): Promise<void> => {
     if (!this.hass) return;
-    await this.hass.callWS({ type: "smarthome_launcher/device_action", entry_id: entryId, action, data });
+    await this.hass.callWS({ type: "cevlon/device_action", entry_id: entryId, action, data });
     this._status = `Executed ${action}`;
     await this._refresh();
   };
@@ -96,7 +96,7 @@ export class SmartHomeLauncherPanel extends LitElement {
   private readonly _saveAmbient = async (): Promise<void> => {
     if (!this.hass) return;
     const res = await this.hass.callWS<{ ok: boolean; settings: AmbientSettings }>({
-      type: "smarthome_launcher/ambient_config",
+      type: "cevlon/ambient_config",
       settings: this._ambient,
     });
     if (res?.settings) this._ambient = res.settings;

@@ -30,13 +30,13 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: "../custom_components/smarthome_launcher/static/dashboard",
+    outDir: "../custom_components/cevlon/static/dashboard",
     emptyOutDir: true,
     target: "es2021",
     lib: {
       entry: "dashboard/src/index.ts",
       formats: ["es"],
-      fileName: () => "smarthome-launcher-cards.js",
+      fileName: () => "cevlon-cards.js",
     },
     rollupOptions: { output: { chunkFileNames: "chunks/[name]-[hash].js" } },
   },

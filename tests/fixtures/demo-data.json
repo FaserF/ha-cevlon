@@ -3,8 +3,8 @@
   "domain": "smarthome_launcher",
   "integration_name": "Smart Home Launcher",
   "panel": {
-    "element": "smarthome-launcher-panel",
-    "entry": "custom_components/smarthome_launcher/static/panel/smarthome-launcher-panel.js",
+    "element": "cevlon-panel",
+    "entry": "custom_components/cevlon/static/panel/cevlon-panel.js",
     "title": "Smart Home Launcher"
   },
   "config_entries": [
