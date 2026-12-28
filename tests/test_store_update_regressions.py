@@ -61,7 +61,7 @@ async def test_mcp_list_devices_handles_real_launcher_state() -> None:
             "jsonrpc": "2.0",
             "id": 1,
             "method": "tools/call",
-            "params": {"name": "launcher_list_devices", "arguments": {}},
+            "params": {"name": "cevlon_list_devices", "arguments": {}},
         }
     )
     assert resp["result"]["isError"] is False  # type: ignore[index]
@@ -79,6 +79,7 @@ async def test_companion_debloat_and_update_all() -> None:
         "POST",
         "/api/v1/debloat/apply",
         json_body={"packages": ["com.example.bloat"]},
+        telegram_approved=False,
     )
 
     await client.async_update_all()

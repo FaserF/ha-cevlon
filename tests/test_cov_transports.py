@@ -256,21 +256,21 @@ async def test_mcp_tools_all_handlers() -> None:
         )
         return json.loads(rpc["result"]["content"][0]["text"])
 
-    res_list = await _invoke("launcher_list_devices", {"device": "living"})
+    res_list = await _invoke("cevlon_list_devices", {"device": "living"})
     assert res_list["count"] == 1
-    assert (await _invoke("launcher_launch_app", {"package": "p"}))["ok"]
-    assert (await _invoke("launcher_stop_app", {"package": "p"}))["ok"]
-    assert (await _invoke("launcher_send_remote_key", {"key": "HOME"}))["ok"]
-    assert (await _invoke("launcher_media_control", {"action": "play"}))["ok"]
+    assert (await _invoke("cevlon_launch_app", {"package": "p"}))["ok"]
+    assert (await _invoke("cevlon_stop_app", {"package": "p"}))["ok"]
+    assert (await _invoke("cevlon_send_remote_key", {"key": "HOME"}))["ok"]
+    assert (await _invoke("cevlon_media_control", {"action": "play"}))["ok"]
     assert (
         await _invoke(
-            "launcher_send_notification",
+            "cevlon_send_notification",
             {"title": "Hi", "message": "Body", "timeout": 5},
         )
     )["ok"]
     assert (
         await _invoke(
-            "launcher_open_camera",
+            "cevlon_open_camera",
             {"camera_entity_id": "camera.door", "title": "Door"},
         )
     )["ok"]
@@ -278,24 +278,24 @@ async def test_mcp_tools_all_handlers() -> None:
         "custom_components.cevlon.briefing.build_briefing_context",
         return_value={"summary": "ok"},
     ):
-        assert (await _invoke("launcher_trigger_briefing", {}))["ok"]
-    assert (await _invoke("launcher_ambilight_control", {"enabled": False}))["ok"]
+        assert (await _invoke("cevlon_trigger_briefing", {}))["ok"]
+    assert (await _invoke("cevlon_ambilight_control", {"enabled": False}))["ok"]
     coord.config_entry.runtime_data.ambilight.async_restore_lights.assert_awaited_once()
-    assert (await _invoke("launcher_set_tweak", {"key": "k", "value": "v"}))["ok"]
-    assert (await _invoke("launcher_adb_command", {"command": "id"}))["ok"]
+    assert (await _invoke("cevlon_set_tweak", {"key": "k", "value": "v"}))["ok"]
+    assert (await _invoke("cevlon_adb_command", {"command": "id"}))["ok"]
 
     # device_not_found branches
     assert (
-        await _invoke("launcher_send_remote_key", {"device": "missing", "key": "HOME"})
+        await _invoke("cevlon_send_remote_key", {"device": "missing", "key": "HOME"})
     )["ok"] is False
     assert (
-        await _invoke("launcher_media_control", {"device": "missing", "action": "play"})
+        await _invoke("cevlon_media_control", {"device": "missing", "action": "play"})
     )["ok"] is False
-    assert (await _invoke("launcher_trigger_briefing", {"device": "missing"}))[
+    assert (await _invoke("cevlon_trigger_briefing", {"device": "missing"}))[
         "ok"
     ] is False
     assert (
         await _invoke(
-            "launcher_ambilight_control", {"device": "missing", "enabled": True}
+            "cevlon_ambilight_control", {"device": "missing", "enabled": True}
         )
     )["ok"] is False

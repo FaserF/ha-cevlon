@@ -11,7 +11,7 @@
       "author": "FaserF",
       "category": "playback",
       "description": "Syncs Revera playback state to Home Assistant and executes remote commands via HTTPS webhook.",
-      "url": "https://github.com/FaserF/ha-smarthome-launcher/releases/latest/download/io.github.faserf.ha_revera_companion.zip"
+      "url": "https://github.com/FaserF/ha-cevlon/releases/latest/download/io.github.faserf.ha_revera_companion.zip"
     },
     {
       "id": "io.github.faserf.group_sessions_sync",
@@ -21,7 +21,7 @@
       "author": "FaserF",
       "category": "library",
       "description": "Synchronizes collaborative playlists and queued tracks for Group Sessions.",
-      "url": "https://github.com/FaserF/ha-smarthome-launcher/releases/latest/download/io.github.faserf.group_sessions_sync.zip"
+      "url": "https://github.com/FaserF/ha-cevlon/releases/latest/download/io.github.faserf.group_sessions_sync.zip"
     },
     {
       "id": "io.github.faserf.ytmusic_cli_bridge",
@@ -31,7 +31,7 @@
       "author": "FaserF",
       "category": "playback",
       "description": "Optional fallback audio-source bridge wrapping involvex/youtube-music-cli inside Media Hub.",
-      "url": "https://github.com/FaserF/ha-smarthome-launcher/releases/latest/download/io.github.faserf.ytmusic_cli_bridge.zip"
+      "url": "https://github.com/FaserF/ha-cevlon/releases/latest/download/io.github.faserf.ytmusic_cli_bridge.zip"
     },
     {
       "id": "io.github.faserf.soundcloud_cli_bridge",
@@ -41,7 +41,7 @@
       "author": "FaserF",
       "category": "playback",
       "description": "Optional fallback audio-source bridge wrapping timoknapp/soundcloud-cli inside Media Hub.",
-      "url": "https://github.com/FaserF/ha-smarthome-launcher/releases/latest/download/io.github.faserf.soundcloud_cli_bridge.zip"
+      "url": "https://github.com/FaserF/ha-cevlon/releases/latest/download/io.github.faserf.soundcloud_cli_bridge.zip"
     }
   ]
 }
