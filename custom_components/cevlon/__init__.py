@@ -21,6 +21,7 @@ from .const import (
     CONF_COMPANION_TOKEN,
     CONF_DEVICE_ID,
     CONF_HOST,
+    CONF_MQTT_TOPIC_PREFIX,
     CONF_PORT,
     CONF_REFRESH_TOKEN_ID,
     CONF_SETUP_MODE,
@@ -29,12 +30,14 @@ from .const import (
     DATA_MEDIA_HUB_MAP,
     DEFAULT_COMPANION_PORT,
     DEFAULT_MEDIA_HUB_PORT,
+    DEFAULT_MQTT_TOPIC_PREFIX,
     DOMAIN,
     PLATFORMS,
     SETUP_MODE_ADB,
     SETUP_MODE_COMPANION,
     SETUP_MODE_MEDIA_HUB,
     SETUP_MODE_MEDIA_HUB_COMPANION,
+    SETUP_MODE_MQTT,
     SETUP_MODE_REMOTE_V2,
 )
 from .coordinator import SmartHomeLauncherCoordinator
@@ -165,15 +168,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if mode in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):
         return await _async_setup_media_hub_entry(hass, entry)
 
-    host = str(entry.data[CONF_HOST])
+    host = str(entry.data.get(CONF_HOST, ""))
     device_id = str(entry.data.get(CONF_DEVICE_ID, entry.entry_id))
     port = int(entry.data.get(CONF_PORT, DEFAULT_COMPANION_PORT))
+    topic_prefix = str(entry.data.get(CONF_MQTT_TOPIC_PREFIX, DEFAULT_MQTT_TOPIC_PREFIX))
 
     companion: CompanionClient | None = None
     remote_v2: AndroidTvRemoteTransport | None = None
 
-    if mode == SETUP_MODE_COMPANION or (
-        mode == SETUP_MODE_ADB and entry.data.get(CONF_COMPANION_TOKEN)
+    if mode != SETUP_MODE_MQTT and (
+        mode == SETUP_MODE_COMPANION
+        or (mode == SETUP_MODE_ADB and entry.data.get(CONF_COMPANION_TOKEN))
     ):
         session = async_get_clientsession(hass)
         companion = CompanionClient(
@@ -186,7 +191,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     elif mode in (SETUP_MODE_REMOTE_V2, SETUP_MODE_ADB):
         remote_v2 = AndroidTvRemoteTransport(hass, host, device_id=device_id)
 
-    mqtt_transport = MqttTransport(hass, device_id)
+    mqtt_transport = MqttTransport(hass, device_id, topic_prefix=topic_prefix)
     hub = TransportHub(
         mqtt=mqtt_transport,
         companion=companion,

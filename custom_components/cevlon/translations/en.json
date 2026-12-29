@@ -9,7 +9,8 @@
           "androidtv_remote": "Stock Android TV Remote v2 (PIN pairing)",
           "adb": "ADB TCP or Wireless Debugging",
           "media_hub": "Media Hub Add-on / Server (replaces ha-revera)",
-          "media_hub_companion": "Media Hub / Revera App Companion Webhook"
+          "media_hub_companion": "Media Hub / Revera App Companion Webhook",
+          "mqtt_device": "Nintendo Switch / MQTT-only Device (cevlon/device)"
         }
       },
       "companion": {
@@ -122,6 +123,16 @@
           "sentinel_issues_opt_in": "When enabled, redacted error traces and diagnostics are shared to help fix bugs faster.",
           "sentinel_analytics_opt_in": "When enabled, anonymous aggregate usage counters are shared with HA Sentinel."
         }
+      },
+      "mqtt_device": {
+        "title": "Add MQTT-only Device (Nintendo Switch CFW)",
+        "description": "Register a Nintendo Switch CFW (or other MQTT-only Cevlon client) using the unified MQTT topic prefix.",
+        "data": {
+          "device_id": "Device ID",
+          "device_name": "Device Name",
+          "device_class": "Device Class",
+          "mqtt_topic_prefix": "MQTT Topic Prefix"
+        }
       }
     },
     "error": {
@@ -139,7 +150,8 @@
       "reauth_successful": "Re-authentication succeeded.",
       "reconfigure_successful": "Configuration updated successfully.",
       "single_instance_allowed": "Only a single instance is supported.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "invalid_discovery_payload": "Invalid MQTT discovery payload received."
     },
     "progress": {
       "connecting": "Connecting and validating configuration...",
@@ -281,6 +293,21 @@
       },
       "update_available": {
         "name": "Update available"
+      },
+      "docked": {
+        "name": "Docked"
+      },
+      "battery_charging": {
+        "name": "Battery Charging"
+      },
+      "game_running": {
+        "name": "Game Running"
+      },
+      "ulaunch_active": {
+        "name": "uLaunch Home Menu Active"
+      },
+      "bg_music_active": {
+        "name": "Background Music Active"
       }
     },
     "button": {
@@ -328,6 +355,15 @@
       },
       "refresh_screenshot": {
         "name": "Refresh screenshot"
+      },
+      "shutdown": {
+        "name": "Shutdown"
+      },
+      "close_game": {
+        "name": "Close Game"
+      },
+      "toggle_ulaunch": {
+        "name": "Toggle uLaunch Home Menu"
       }
     },
     "camera": {
@@ -410,6 +446,21 @@
       },
       "mcp_url": {
         "name": "MCP URL"
+      },
+      "current_game": {
+        "name": "Current Game"
+      },
+      "current_game_id": {
+        "name": "Current Game Title ID"
+      },
+      "player_count": {
+        "name": "Connected Controllers"
+      },
+      "temperature_c": {
+        "name": "Temperature"
+      },
+      "bg_music_title": {
+        "name": "Background Music Track"
       }
     },
     "switch": {
@@ -433,11 +484,19 @@
       },
       "windows_master_mute": {
         "name": "Master mute"
+      },
+      "switch_screen": {
+        "name": "Screen Backlight"
       }
     },
     "text": {
       "home_banner": {
         "name": "Home screen banner"
+      }
+    },
+    "number": {
+      "screen_brightness": {
+        "name": "Screen Brightness"
       }
     }
   },

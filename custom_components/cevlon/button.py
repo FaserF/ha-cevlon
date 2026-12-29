@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_CLASS_WINDOWS_DESKTOP
+from .const import DEVICE_CLASS_NINTENDO_SWITCH, DEVICE_CLASS_WINDOWS_DESKTOP
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .ws_api import async_send_device_command
@@ -172,6 +172,38 @@ WINDOWS_BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
     ),
 )
 
+SWITCH_BUTTON_DESCRIPTIONS: tuple[LauncherButtonDescription, ...] = (
+    LauncherButtonDescription(
+        key="sleep",
+        translation_key="sleep",
+        press_fn=lambda c: c.hub.async_power_action("sleep"),
+    ),
+    LauncherButtonDescription(
+        key="reboot",
+        translation_key="reboot",
+        device_class=ButtonDeviceClass.RESTART,
+        entity_category=EntityCategory.CONFIG,
+        press_fn=lambda c: c.hub.async_power_action("reboot"),
+    ),
+    LauncherButtonDescription(
+        key="shutdown",
+        translation_key="shutdown",
+        entity_category=EntityCategory.CONFIG,
+        press_fn=lambda c: c.hub.async_power_action("shutdown"),
+    ),
+    LauncherButtonDescription(
+        key="close_game",
+        translation_key="close_game",
+        press_fn=lambda c: c.hub.async_power_action("close_game"),
+    ),
+    LauncherButtonDescription(
+        key="toggle_ulaunch",
+        translation_key="toggle_ulaunch",
+        entity_category=EntityCategory.CONFIG,
+        press_fn=lambda c: c.hub.async_power_action("toggle_ulaunch"),
+    ),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -182,11 +214,16 @@ async def async_setup_entry(
     coord = entry.runtime_data.coordinator
     if coord is None:
         return
-    descs = list(BUTTON_DESCRIPTIONS)
     dclass = str(
         getattr(coord.data, "device_class", None)
         or (getattr(entry, "data", {}) or {}).get("device_class", "")
     ).lower()
+    if dclass == DEVICE_CLASS_NINTENDO_SWITCH:
+        async_add_entities(
+            [LauncherButtonEntity(coord, desc) for desc in SWITCH_BUTTON_DESCRIPTIONS]
+        )
+        return
+    descs = list(BUTTON_DESCRIPTIONS)
     if (
         bool(getattr(coord.data, "tcl_tv_supported", False))
         or "tcl_tv" in (getattr(coord.data, "capabilities", None) or ())

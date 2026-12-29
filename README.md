@@ -8,7 +8,7 @@
 # Smart Home Launcher
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-smarthome-launcher/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-cevlon/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-cevlon/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/FaserF/ha-smarthome-launcher/latest/smarthome_launcher.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-smarthome-launcher?style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-smarthome-launcher?style=flat-square)](LICENSE)
@@ -42,6 +42,7 @@ Native Home Assistant integration for Smart Home Launcher & Revera Media Hub —
 - **Built-in Media Hub & Companion (replaces `FaserF/ha-revera`)**: Full HTTP/WS API client, webhook companion relay, `media_source` browser, 9 entities (`media_player`, 3 `sensor`, `binary_sensor`, `switch`, 2 `select`, `number`), and 6 services. Plugin management has moved to **SmartHome Launcher Store** (`faserf-app://store` · [Official Plugins Repository](https://github.com/FaserF/smarthome-launcher/tree/main/plugins)); legacy `revera_extensions/index.json` stays hosted here for compatibility.
 - **Generic Ambient Kiosk & Remote Cards + Lit 3 Panel**: Ships `smarthome-launcher-ambient-card`, `smarthome-launcher-remote-card`, and a full sidebar control panel.
 - **Opt-In MCP Server**: Exposes `/api/smarthome_launcher/mcp` (`mcp_enabled`, `mcp_api_token`, `mcp_read_only`) powered by centralized `faserf-ha-templates`.
+- **Nintendo Switch (CFW) via MQTT**: Auto-discovers consoles on `cevlon/device/+/discovery` (`device_class: nintendo_switch`, replacing `ErSeraph/switch-assistant`) with battery, dock, current game, player count, temperature, screen/brightness, background music, sleep/reboot/shutdown/close-game/uLaunch-toggle controls, and HUD popup notifications (`notify.*`).
 - **Security by Default**: Raw `adb_command`, screenshot `camera`, APK sideload, uninstall, and package debloat require explicit per-device opt-in (`allow_privileged_actions`).
 <!-- readme:custom-end -->
 
@@ -92,6 +93,11 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-smarthome-launcher/issues).
+
+## 🙏 Credits & Attribution
+
+- **[ErSeraph/switch-assistant](https://github.com/ErSeraph/switch-assistant)** (MIT License, Copyright (c) 2026 ErSeraph) — Inspiration for Nintendo Switch Atmosphere MQTT telemetry & in-game notification overlay.
+- **[XorTroll/uLaunch](https://github.com/XorTroll/uLaunch)** (GPL-2.0) — Optional Nintendo Switch HOME Menu replacement & theme integration.
 
 ## 📄 License
 

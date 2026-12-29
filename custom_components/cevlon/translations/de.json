@@ -9,7 +9,8 @@
           "androidtv_remote": "Standard Android TV Remote v2 (PIN-Kopplung)",
           "adb": "ADB TCP oder Wireless Debugging",
           "media_hub": "Media Hub Add-on / Server (ersetzt ha-revera)",
-          "media_hub_companion": "Media Hub / Revera App Companion-Webhook"
+          "media_hub_companion": "Media Hub / Revera App Companion-Webhook",
+          "mqtt_device": "Nintendo Switch / MQTT-Gerät (cevlon/device)"
         }
       },
       "companion": {
@@ -122,6 +123,16 @@
           "sentinel_issues_opt_in": "Teilt bei Aktivierung geschwärzte Fehlerberichte und Diagnosen zur schnelleren Fehlerbehebung.",
           "sentinel_analytics_opt_in": "Teilt bei Aktivierung anonyme Nutzungszähler mit HA Sentinel."
         }
+      },
+      "mqtt_device": {
+        "title": "MQTT-Gerät hinzufügen (Nintendo Switch CFW)",
+        "description": "Registriere eine Nintendo Switch CFW (oder ein anderes MQTT-Cevlon-Gerät) über das einheitliche MQTT-Präfix.",
+        "data": {
+          "device_id": "Geräte-ID",
+          "device_name": "Gerätename",
+          "device_class": "Geräteklasse",
+          "mqtt_topic_prefix": "MQTT-Topic-Präfix"
+        }
       }
     },
     "error": {
@@ -139,7 +150,8 @@
       "reauth_successful": "Erneute Authentifizierung erfolgreich.",
       "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
       "single_instance_allowed": "Es wird nur eine Instanz unterstützt.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "invalid_discovery_payload": "Ungültige MQTT-Discovery-Nachricht empfangen."
     },
     "progress": {
       "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
@@ -281,6 +293,21 @@
       },
       "update_available": {
         "name": "Update verfügbar"
+      },
+      "docked": {
+        "name": "Gedockt"
+      },
+      "battery_charging": {
+        "name": "Akku lädt"
+      },
+      "game_running": {
+        "name": "Spiel läuft"
+      },
+      "ulaunch_active": {
+        "name": "uLaunch-Startmenü aktiv"
+      },
+      "bg_music_active": {
+        "name": "Hintergrundmusik aktiv"
       }
     },
     "button": {
@@ -328,6 +355,15 @@
       },
       "refresh_screenshot": {
         "name": "Screenshot aktualisieren"
+      },
+      "shutdown": {
+        "name": "Herunterfahren"
+      },
+      "close_game": {
+        "name": "Spiel schließen"
+      },
+      "toggle_ulaunch": {
+        "name": "uLaunch-Startmenü umschalten"
       }
     },
     "camera": {
@@ -410,6 +446,21 @@
       },
       "mcp_url": {
         "name": "MCP-URL"
+      },
+      "current_game": {
+        "name": "Aktuelles Spiel"
+      },
+      "current_game_id": {
+        "name": "Aktuelle Spiel-Title-ID"
+      },
+      "player_count": {
+        "name": "Verbundene Controller"
+      },
+      "temperature_c": {
+        "name": "Temperatur"
+      },
+      "bg_music_title": {
+        "name": "Hintergrundmusik-Titel"
       }
     },
     "switch": {
@@ -433,11 +484,19 @@
       },
       "windows_master_mute": {
         "name": "Gesamt-Stummschaltung"
+      },
+      "switch_screen": {
+        "name": "Bildschirm-Beleuchtung"
       }
     },
     "text": {
       "home_banner": {
         "name": "Startbildschirm-Banner"
+      }
+    },
+    "number": {
+      "screen_brightness": {
+        "name": "Bildschirmhelligkeit"
       }
     }
   },

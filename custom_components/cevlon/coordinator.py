@@ -23,9 +23,11 @@ from .const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     CONF_SCAN_INTERVAL,
+    CONF_SETUP_MODE,
     DEFAULT_SCAN_INTERVAL,
     DEVICE_CLASS_ANDROID_TV,
     DOMAIN,
+    SETUP_MODE_MQTT,
 )
 from .exceptions import CannotConnect, CommandTimeout, InvalidAuth
 from .media_helpers import extract_flat_media, merge_media_dict
@@ -277,9 +279,28 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             data.get("error_count"), bool
         ):
             v.error_count = data["error_count"]
-        for bkey in ("screen_on", "local_adb_ready", "accessibility_ready"):
+        for bkey in (
+            "screen_on",
+            "local_adb_ready",
+            "accessibility_ready",
+            "battery_charging",
+            "docked",
+            "game_running",
+            "ulaunch_active",
+            "bg_music_active",
+        ):
             if isinstance(data.get(bkey), bool):
                 setattr(v, bkey, data[bkey])
+        for ikey in ("battery_percent", "player_count", "screen_brightness"):
+            if isinstance(data.get(ikey), int) and not isinstance(data.get(ikey), bool):
+                setattr(v, ikey, data[ikey])
+        if isinstance(data.get("temperature_c"), (int, float)) and not isinstance(
+            data.get("temperature_c"), bool
+        ):
+            v.temperature_c = round(float(data["temperature_c"]), 1)
+        for skey in ("current_game_id", "current_game_title", "bg_music_title"):
+            if skey in data:
+                setattr(v, skey, str(data[skey]) if data[skey] else None)
         if "local_adb_ready" not in data and isinstance(data.get("adb_ready"), bool):
             v.local_adb_ready = data["adb_ready"]
 
@@ -304,8 +325,9 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
             self._state.device_class = str(data["device_class"])
         if isinstance(data.get("capabilities"), list):
             self._state.capabilities = [str(c) for c in data["capabilities"]]
-        if isinstance(data.get("screen_on"), bool):
+        if "screen_on" in data and isinstance(data.get("screen_on"), bool):
             self._state.vitals.screen_on = data["screen_on"]
+        self._merge_vitals(data)
         if isinstance(data.get("local_adb_ready"), bool):
             self._state.vitals.local_adb_ready = data["local_adb_ready"]
         elif isinstance(data.get("adb_ready"), bool):
@@ -374,6 +396,14 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
         except (CannotConnect, CommandTimeout) as err:
+            if self.config_entry.data.get(CONF_SETUP_MODE) == SETUP_MODE_MQTT:
+                self._state.online = bool(
+                    self.hub.mqtt is not None and self.hub.mqtt.connected
+                )
+                self._state.active_transport = (
+                    "mqtt" if self._state.online else None
+                )
+                return self._state
             self._state.online = False
             self._state.active_transport = None
             raise UpdateFailedUnreachable(f"Device unreachable: {err}") from err

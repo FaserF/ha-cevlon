@@ -283,6 +283,18 @@ class DeviceVitals:
     local_adb_ready: bool = False
     accessibility_ready: bool = False
     ambilight_active: bool = False
+    battery_percent: int | None = None
+    battery_charging: bool | None = None
+    docked: bool | None = None
+    temperature_c: float | None = None
+    player_count: int | None = None
+    game_running: bool | None = None
+    current_game_id: str | None = None
+    current_game_title: str | None = None
+    screen_brightness: int | None = None
+    ulaunch_active: bool | None = None
+    bg_music_active: bool | None = None
+    bg_music_title: str | None = None
 
 
 @dataclass(slots=True)

@@ -13,12 +13,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfDataRate
+from homeassistant.const import PERCENTAGE, UnitOfDataRate, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_CLASS_WINDOWS_DESKTOP
+from .const import DEVICE_CLASS_NINTENDO_SWITCH, DEVICE_CLASS_WINDOWS_DESKTOP
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .models import LauncherState
@@ -172,6 +172,48 @@ WINDOWS_SENSOR_DESCRIPTIONS: tuple[LauncherSensorDescription, ...] = (
     ),
 )
 
+SWITCH_SENSOR_DESCRIPTIONS: tuple[LauncherSensorDescription, ...] = (
+    LauncherSensorDescription(
+        key="battery_percent",
+        translation_key="battery_percent",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.vitals.battery_percent,
+    ),
+    LauncherSensorDescription(
+        key="current_game",
+        translation_key="current_game",
+        value_fn=lambda d: d.vitals.current_game_title or d.foreground_app,
+    ),
+    LauncherSensorDescription(
+        key="current_game_id",
+        translation_key="current_game_id",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.vitals.current_game_id,
+    ),
+    LauncherSensorDescription(
+        key="player_count",
+        translation_key="player_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.vitals.player_count,
+    ),
+    LauncherSensorDescription(
+        key="temperature_c",
+        translation_key="temperature_c",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.vitals.temperature_c,
+    ),
+    LauncherSensorDescription(
+        key="bg_music_title",
+        translation_key="bg_music_title",
+        value_fn=lambda d: d.vitals.bg_music_title,
+    ),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -192,9 +234,16 @@ async def async_setup_entry(
         return
     if runtime.coordinator is None:
         return
-    descs = list(SENSOR_DESCRIPTIONS)
-    if _has_windows_remote(runtime.coordinator):
-        descs.extend(WINDOWS_SENSOR_DESCRIPTIONS)
+    dclass = str(
+        getattr(runtime.coordinator.data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    if dclass == DEVICE_CLASS_NINTENDO_SWITCH:
+        descs = list(SENSOR_DESCRIPTIONS) + list(SWITCH_SENSOR_DESCRIPTIONS)
+    else:
+        descs = list(SENSOR_DESCRIPTIONS)
+        if _has_windows_remote(runtime.coordinator):
+            descs.extend(WINDOWS_SENSOR_DESCRIPTIONS)
     async_add_entities(
         [LauncherSensorEntity(runtime.coordinator, desc) for desc in descs]
     )

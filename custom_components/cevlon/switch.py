@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_CLASS_WINDOWS_DESKTOP
+from .const import DEVICE_CLASS_NINTENDO_SWITCH, DEVICE_CLASS_WINDOWS_DESKTOP
 from .entity import SmartHomeLauncherEntity
 
 _WINDOWS_CAPS = frozenset({"remote_agent", "mcp", "windows_remote", "remote_v2"})
@@ -42,15 +42,18 @@ async def async_setup_entry(
     if runtime.coordinator is None:
         return
     coord = runtime.coordinator
+    dclass = str(
+        getattr(coord.data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
+    if dclass == DEVICE_CLASS_NINTENDO_SWITCH:
+        async_add_entities([NintendoSwitchScreenSwitchEntity(coord)])
+        return
     entities: list[SwitchEntity] = [
         AmbilightSwitchEntity(coord),
         ScreensaverSwitchEntity(coord),
         PrivateDnsSwitchEntity(coord),
     ]
-    dclass = str(
-        getattr(coord.data, "device_class", None)
-        or (getattr(entry, "data", {}) or {}).get("device_class", "")
-    ).lower()
     if (
         bool(getattr(coord.data, "tcl_tv_supported", False))
         or "tcl_tv" in (getattr(coord.data, "capabilities", None) or ())
@@ -262,4 +265,28 @@ class WindowsMasterMuteSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
         if self.coordinator.hub.companion is not None:
             await self.coordinator.hub.companion.system_action("mute", {"value": False})
         self.coordinator.data.media.is_volume_muted = False
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+
+class NintendoSwitchScreenSwitchEntity(SmartHomeLauncherEntity, SwitchEntity):
+    """Toggle Nintendo Switch backlight screen ON/OFF via MQTT."""
+
+    _attr_translation_key = "switch_screen"
+    _attr_icon = "mdi:monitor"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "switch_screen")
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.data.vitals.screen_on is not False
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.hub.async_set_screen(True)
+        self.coordinator.data.vitals.screen_on = True
+        self.coordinator.async_set_updated_data(self.coordinator.data)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.hub.async_set_screen(False)
+        self.coordinator.data.vitals.screen_on = False
         self.coordinator.async_set_updated_data(self.coordinator.data)

@@ -37,6 +37,7 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_DEVICE_SECRET,
     CONF_HOST,
+    CONF_MQTT_TOPIC_PREFIX,
     CONF_PANEL_ENABLED,
     CONF_PORT,
     CONF_REFRESH_TOKEN_ID,
@@ -46,12 +47,15 @@ from .const import (
     DEFAULT_ALLOW_PRIVILEGED_ACTIONS,
     DEFAULT_COMPANION_PORT,
     DEFAULT_MEDIA_HUB_PORT,
+    DEFAULT_MQTT_TOPIC_PREFIX,
     DEFAULT_PANEL_ENABLED,
     DEFAULT_SCAN_INTERVAL,
     DEVICE_CLASS_ANDROID_TV,
+    DEVICE_CLASS_NINTENDO_SWITCH,
     DOMAIN,
     SETUP_MODE_COMPANION,
     SETUP_MODE_MEDIA_HUB,
+    SETUP_MODE_MQTT,
     SETUP_MODE_REMOTE_V2,
 )
 from .exceptions import CannotConnect, PairingFailed
@@ -101,9 +105,96 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             menu_options=[
                 "companion",
                 "androidtv_remote",
+                "mqtt_device",
                 "media_hub",
                 "media_hub_companion",
             ],
+        )
+
+    async def async_step_mqtt(self, discovery_info: Any) -> ConfigFlowResult:
+        """Handle HA MQTT auto-discovery on cevlon/device/+/discovery."""
+        import json as _json
+
+        raw_payload = getattr(discovery_info, "payload", "{}")
+        if isinstance(raw_payload, (bytes, bytearray)):
+            raw_payload = raw_payload.decode("utf-8", errors="replace")
+        try:
+            data = _json.loads(str(raw_payload))
+        except (ValueError, TypeError):
+            return self.async_abort(reason="invalid_discovery_payload")
+        if not isinstance(data, dict):
+            return self.async_abort(reason="invalid_discovery_payload")
+
+        device_id = str(data.get("device_id") or "").strip()
+        if not device_id:
+            topic = str(getattr(discovery_info, "topic", "") or "")
+            parts = topic.split("/")
+            device_id = parts[-2] if len(parts) >= 3 else ""
+        if not device_id:
+            return self.async_abort(reason="invalid_discovery_payload")
+
+        device_name = str(data.get("device_name") or device_id).strip()
+        device_class = str(data.get("device_class") or DEVICE_CLASS_NINTENDO_SWITCH).strip()
+        prefix = str(data.get("mqtt_topic_prefix") or DEFAULT_MQTT_TOPIC_PREFIX).strip()
+
+        await self.async_set_unique_id(device_id)
+        self._abort_if_unique_id_configured()
+        self._discovered_device_id = device_id
+        self._discovered_name = device_name
+        self._discovered_class = device_class
+        self.context["title_placeholders"] = {"name": device_name}
+        return self.async_create_entry(
+            title=device_name,
+            data={
+                CONF_SETUP_MODE: SETUP_MODE_MQTT,
+                CONF_HOST: "",
+                CONF_DEVICE_ID: device_id,
+                CONF_DEVICE_NAME: device_name,
+                CONF_DEVICE_CLASS: device_class,
+                CONF_MQTT_TOPIC_PREFIX: prefix,
+            },
+        )
+
+    async def async_step_mqtt_device(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manually register an MQTT-only device (e.g. Nintendo Switch CFW)."""
+        if user_input is not None:
+            device_id = str(user_input[CONF_DEVICE_ID]).strip()
+            device_name = str(user_input.get(CONF_DEVICE_NAME) or device_id).strip()
+            device_class = str(
+                user_input.get(CONF_DEVICE_CLASS) or DEVICE_CLASS_NINTENDO_SWITCH
+            ).strip()
+            prefix = str(
+                user_input.get(CONF_MQTT_TOPIC_PREFIX) or DEFAULT_MQTT_TOPIC_PREFIX
+            ).strip()
+            await self.async_set_unique_id(device_id)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=device_name,
+                data={
+                    CONF_SETUP_MODE: SETUP_MODE_MQTT,
+                    CONF_HOST: "",
+                    CONF_DEVICE_ID: device_id,
+                    CONF_DEVICE_NAME: device_name,
+                    CONF_DEVICE_CLASS: device_class,
+                    CONF_MQTT_TOPIC_PREFIX: prefix,
+                },
+            )
+        return self.async_show_form(
+            step_id="mqtt_device",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_DEVICE_ID, default="nintendo_switch"): str,
+                    vol.Optional(CONF_DEVICE_NAME, default="Nintendo Switch"): str,
+                    vol.Optional(
+                        CONF_DEVICE_CLASS, default=DEVICE_CLASS_NINTENDO_SWITCH
+                    ): str,
+                    vol.Optional(
+                        CONF_MQTT_TOPIC_PREFIX, default=DEFAULT_MQTT_TOPIC_PREFIX
+                    ): str,
+                }
+            ),
         )
 
     async def async_step_hassio(self, discovery_info: Any) -> ConfigFlowResult:

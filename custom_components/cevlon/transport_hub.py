@@ -143,9 +143,40 @@ class TransportHub:
         if self.companion is not None and self.companion.token:
             res = await self.companion.async_shell(command)
             return str(res.get("output") or res.get("stdout") or "")
+        if self.mqtt is not None and self.mqtt.connected and command.strip().lower() == "reboot":
+            await self.mqtt.async_power_action("reboot")
+            return ""
         raise CannotConnect(
             "Cevlon APK Companion transport required for shell commands (HA does not open external ADB)"
         )
+
+    async def async_send_notification(self, payload: dict[str, Any]) -> str:
+        """Send an in-game / HUD notification payload over MQTT."""
+        if self.mqtt is not None and self.mqtt.connected:
+            await self.mqtt.async_send_notification(payload)
+            return TRANSPORT_MQTT
+        raise CannotConnect("MQTT transport unavailable for notification")
+
+    async def async_power_action(self, action: str) -> str:
+        """Send a power/lifecycle action over MQTT (sleep, reboot, shutdown, close_game, toggle_ulaunch)."""
+        if self.mqtt is not None and self.mqtt.connected:
+            await self.mqtt.async_power_action(action)
+            return TRANSPORT_MQTT
+        raise CannotConnect(f"MQTT transport unavailable for power action {action}")
+
+    async def async_set_screen(self, on: bool) -> str:
+        """Toggle device screen backlight over MQTT."""
+        if self.mqtt is not None and self.mqtt.connected:
+            await self.mqtt.async_set_screen(on)
+            return TRANSPORT_MQTT
+        raise CannotConnect("MQTT transport unavailable for screen toggle")
+
+    async def async_set_brightness(self, brightness: int) -> str:
+        """Set device screen brightness (0..100) over MQTT."""
+        if self.mqtt is not None and self.mqtt.connected:
+            await self.mqtt.async_set_brightness(brightness)
+            return TRANSPORT_MQTT
+        raise CannotConnect("MQTT transport unavailable for brightness control")
 
     async def async_download_file(self, device_path: str) -> bytes:
         """Download a file from the device via Companion API."""

@@ -28,6 +28,9 @@
   "loggers": [
     "androidtvremote2"
   ],
+  "mqtt": [
+    "cevlon/device/+/discovery"
+  ],
   "quality_scale": "platinum",
   "requirements": [
     "androidtvremote2>=0.2.3",

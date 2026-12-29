@@ -132,11 +132,11 @@ def test_rich_telemetry_and_extra_state_attributes(hass: HomeAssistant) -> None:
         on_event=lambda ev, data: coord.handle_push_event({"type": ev, "data": data}),
     )
     mqtt._handle_message(
-        SimpleNamespace(topic="faserf/tv-wave2c/media_player/state", payload=b"paused")
+        SimpleNamespace(topic="cevlon/device/tv-wave2c/media_player/state", payload=b"paused")
     )
     mqtt._handle_message(
         SimpleNamespace(
-            topic="faserf/tv-wave2c/media_player/attributes",
+            topic="cevlon/device/tv-wave2c/media_player/attributes",
             payload=json.dumps(
                 {
                     "album": "MQTT Album",

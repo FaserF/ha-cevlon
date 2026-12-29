@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_CLASS_WINDOWS_DESKTOP
+from .const import DEVICE_CLASS_NINTENDO_SWITCH, DEVICE_CLASS_WINDOWS_DESKTOP
 from .coordinator import SmartHomeLauncherCoordinator
 from .entity import SmartHomeLauncherEntity
 from .models import LauncherState
@@ -127,6 +127,35 @@ WINDOWS_BINARY_SENSOR_DESCRIPTIONS: tuple[LauncherBinarySensorDescription, ...] 
     ),
 )
 
+SWITCH_BINARY_SENSOR_DESCRIPTIONS: tuple[LauncherBinarySensorDescription, ...] = (
+    LauncherBinarySensorDescription(
+        key="docked",
+        translation_key="docked",
+        value_fn=lambda d: bool(d.vitals.docked),
+    ),
+    LauncherBinarySensorDescription(
+        key="battery_charging",
+        translation_key="battery_charging",
+        device_class=BinarySensorDeviceClass.BATTERY_CHARGING,
+        value_fn=lambda d: bool(d.vitals.battery_charging),
+    ),
+    LauncherBinarySensorDescription(
+        key="game_running",
+        translation_key="game_running",
+        value_fn=lambda d: bool(d.vitals.game_running),
+    ),
+    LauncherBinarySensorDescription(
+        key="ulaunch_active",
+        translation_key="ulaunch_active",
+        value_fn=lambda d: bool(d.vitals.ulaunch_active),
+    ),
+    LauncherBinarySensorDescription(
+        key="bg_music_active",
+        translation_key="bg_music_active",
+        value_fn=lambda d: bool(d.vitals.bg_music_active),
+    ),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -144,8 +173,14 @@ async def async_setup_entry(
         return
     if runtime.coordinator is None:
         return
+    dclass = str(
+        getattr(runtime.coordinator.data, "device_class", None)
+        or (getattr(entry, "data", {}) or {}).get("device_class", "")
+    ).lower()
     descs = list(BINARY_SENSOR_DESCRIPTIONS)
-    if _has_windows_remote(runtime.coordinator):
+    if dclass == DEVICE_CLASS_NINTENDO_SWITCH:
+        descs.extend(SWITCH_BINARY_SENSOR_DESCRIPTIONS)
+    elif _has_windows_remote(runtime.coordinator):
         descs.extend(WINDOWS_BINARY_SENSOR_DESCRIPTIONS)
     async_add_entities(
         [LauncherBinarySensorEntity(runtime.coordinator, desc) for desc in descs]

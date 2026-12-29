@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from custom_components.cevlon.const import (
+    DEFAULT_MQTT_TOPIC_PREFIX,
     TRANSPORT_ADB,
     TRANSPORT_MQTT,
     TRANSPORT_PRIORITY,
@@ -20,6 +21,7 @@ from custom_components.cevlon.transport_mqtt import MqttTransport
 def test_transport_priority_is_mqtt_first_adb_last() -> None:
     assert TRANSPORT_PRIORITY[0] == TRANSPORT_MQTT
     assert TRANSPORT_ADB not in TRANSPORT_PRIORITY
+    assert DEFAULT_MQTT_TOPIC_PREFIX == "cevlon/device"
 
 
 def test_update_store_item_uses_semver_comparison() -> None:
@@ -48,14 +50,14 @@ async def test_mqtt_transport_events_and_no_adb_when_connected() -> None:
         hass, "pixel_10_pro", on_event=lambda ev, data: events.append((ev, data))
     )
 
-    # Simulate retained LWT availability + update item push
+    # Simulate retained LWT availability + update item push on canonical cevlon/device prefix
     tr._handle_message(
-        SimpleNamespace(topic="faserf/pixel_10_pro/availability", payload=b"online")
+        SimpleNamespace(topic="cevlon/device/pixel_10_pro/availability", payload=b"online")
     )
     assert tr.connected is True
     tr._handle_message(
         SimpleNamespace(
-            topic="faserf/pixel_10_pro/update/launcher/state",
+            topic="cevlon/device/pixel_10_pro/update/launcher/state",
             payload=b'{"installed_version":"0.5.7","latest_version":"0.5.10","update_available":true}',
         )
     )
@@ -63,6 +65,13 @@ async def test_mqtt_transport_events_and_no_adb_when_connected() -> None:
     assert snap["updates"][0]["id"] == "launcher"
     assert snap["updates"][0]["latest_version"] == "0.5.10"
     assert any(ev == "update_item" for ev, _ in events)
+
+    # Explicit legacy prefix override stays supported when passed directly
+    legacy_tr = MqttTransport(hass, "legacy_tv", topic_prefix="faserf")
+    legacy_tr._handle_message(
+        SimpleNamespace(topic="faserf/legacy_tv/availability", payload=b"online")
+    )
+    assert legacy_tr.connected is True
 
     # TransportHub uses native MQTT only (zero external HA ADB)
     tr.async_connect = AsyncMock(return_value=True)  # type: ignore[method-assign]

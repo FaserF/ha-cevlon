@@ -26,10 +26,12 @@ PLATFORMS: Final = [
 DEVICE_CLASS_ANDROID_TV: Final = "android_tv"
 DEVICE_CLASS_ANDROID_MOBILE: Final = "android_mobile"
 DEVICE_CLASS_WINDOWS_DESKTOP: Final = "windows_desktop"
+DEVICE_CLASS_NINTENDO_SWITCH: Final = "nintendo_switch"
 DEVICE_CLASSES: Final = (
     DEVICE_CLASS_ANDROID_TV,
     DEVICE_CLASS_ANDROID_MOBILE,
     DEVICE_CLASS_WINDOWS_DESKTOP,
+    DEVICE_CLASS_NINTENDO_SWITCH,
 )
 
 # Transports
@@ -43,12 +45,13 @@ TRANSPORT_PRIORITY: Final = (
     TRANSPORT_REMOTE_V2,
 )
 CONF_MQTT_TOPIC_PREFIX: Final = "mqtt_topic_prefix"
-DEFAULT_MQTT_TOPIC_PREFIX: Final = "faserf"
+DEFAULT_MQTT_TOPIC_PREFIX: Final = "cevlon/device"
 
 # Setup modes
 SETUP_MODE_COMPANION: Final = "companion"
 SETUP_MODE_REMOTE_V2: Final = "androidtv_remote"
 SETUP_MODE_ADB: Final = "adb"
+SETUP_MODE_MQTT: Final = "mqtt"
 SETUP_MODE_MEDIA_HUB: Final = "media_hub"
 SETUP_MODE_MEDIA_HUB_COMPANION: Final = "media_hub_companion"
 

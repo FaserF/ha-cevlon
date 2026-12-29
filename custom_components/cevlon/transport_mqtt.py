@@ -101,6 +101,8 @@ class MqttTransport:
             f"{base}/binary_sensor/local_adb/state",
             f"{base}/binary_sensor/accessibility/state",
             f"{base}/text/home_banner/state",
+            f"{base}/telemetry",
+            f"{base}/discovery",
             f"{base}/update/+/state",
         )
         try:
@@ -171,6 +173,18 @@ class MqttTransport:
         elif sub == "text/home_banner/state":
             self._snapshot["home_banner_text"] = payload
             self._emit("state", {"home_banner_text": payload})
+        elif sub == "telemetry":
+            obj = _parse_json_obj(payload)
+            if obj is not None:
+                self._snapshot.update(obj)
+                if obj.get("current_game_title"):
+                    self._snapshot["foreground_app"] = str(obj["current_game_title"])
+                self._emit("state", obj)
+        elif sub == "discovery":
+            obj = _parse_json_obj(payload)
+            if obj is not None:
+                self._snapshot.update(obj)
+                self._emit("discovery", obj)
         elif sub.startswith("update/") and sub.endswith("/state"):
             target = sub.split("/", 2)[1]
             obj = _parse_json_obj(payload)
@@ -220,6 +234,23 @@ class MqttTransport:
     async def async_set_banner(self, text: str) -> None:
         """Update home screen banner text via MQTT."""
         await self._publish("text/home_banner/set", text, retain=True)
+
+    async def async_send_notification(self, payload: dict[str, Any]) -> None:
+        """Publish a popup notification payload to the device HUD overlay."""
+        await self._publish("notify/command", payload)
+
+    async def async_power_action(self, action: str) -> None:
+        """Publish a Switch/device power action (sleep, reboot, shutdown, close_game, toggle_ulaunch)."""
+        await self._publish("power/command", {"action": action.strip().lower()})
+
+    async def async_set_screen(self, on: bool) -> None:
+        """Toggle device screen backlight via MQTT."""
+        await self._publish("screen/command", "ON" if on else "OFF")
+
+    async def async_set_brightness(self, brightness: int) -> None:
+        """Set device screen brightness (0..100) via MQTT."""
+        clamped = max(0, min(100, int(brightness)))
+        await self._publish("brightness/set", str(clamped))
 
     def get_snapshot(self) -> dict[str, Any]:
         """Return latest event-driven MQTT snapshot with cached updates."""

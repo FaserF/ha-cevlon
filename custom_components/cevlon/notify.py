@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .briefing import CANONICAL_TOPICS, TOPIC_BADGES, _normalize_du_form
 from .const import (
     DATA_PENDING_NOTIFICATIONS,
+    DEVICE_CLASS_NINTENDO_SWITCH,
     DEVICE_CLASS_WINDOWS_DESKTOP,
     MAX_NOTIFICATION_MSG_LEN,
     MAX_NOTIFICATION_TITLE_LEN,
@@ -228,6 +229,13 @@ class SmartHomeLauncherNotifyEntity(SmartHomeLauncherEntity, NotifyEntity):
             if isinstance(action, dict) and action.get("id")
         }
         companion = getattr(getattr(self.coordinator, "hub", None), "companion", None)
+        mqtt = getattr(getattr(self.coordinator, "hub", None), "mqtt", None)
+        dclass = str(getattr(getattr(self.coordinator, "data", None), "device_class", "")).lower()
+        if mqtt is not None and mqtt.connected and (
+            dclass == DEVICE_CLASS_NINTENDO_SWITCH or companion is None
+        ):
+            await mqtt.async_send_notification(payload)
+            return
         if companion is not None and _has_windows_remote(self.coordinator):
             try:
                 await companion.send_notification(

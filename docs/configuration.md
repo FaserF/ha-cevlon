@@ -9,6 +9,15 @@ Smart Home Launcher supports five setup modes from a single config flow menu:
 | **ADB / Wireless Debugging** | Legacy TCP `:5555` or Android 11+ Wireless Debugging pairing code fallback. |
 | **Media Hub Add-on / Server** | Connects to Revera Media Hub (`:8198`), replacing `FaserF/ha-revera`. |
 | **Media Hub Companion (Webhook)** | Push-based playback & command relay for the Revera JS companion extension. |
+| **Nintendo Switch / MQTT-only Device** | Native MQTT discovery (`cevlon/device/+/discovery`) or manual setup for Nintendo Switch CFW (`device_class: nintendo_switch`, replacing `ErSeraph/switch-assistant`). |
+
+## Nintendo Switch (CFW via MQTT)
+
+1. Flash/extract the Cevlon Switch release pack (`cevlon-mqtt` sysmodule `00FF000043455601`, `cevlon-audio` `00FF000043455602`, `cevlon-hud.ovl`) and pair via Zero-Touch QR in **Cevlon TV -> Settings**.
+2. Home Assistant automatically discovers the console on `cevlon/device/+/discovery` using the unified `cevlon/device` MQTT prefix (or add it manually via **Nintendo Switch / MQTT-only Device**).
+3. Exposed entities include battery, charging, docked, temperature, current game & Title ID, player count, screen backlight switch, brightness slider (`0–100%`), background music status, power buttons (`sleep`, `reboot`, `shutdown`, `close_game`, `toggle_ulaunch`), and `notify.*` in-game HUD popups.
+
+Credits: [ErSeraph/switch-assistant](https://github.com/ErSeraph/switch-assistant) (MIT) and [XorTroll/uLaunch](https://github.com/XorTroll/uLaunch) (GPL-2.0).
 
 ## Options Flow
 
