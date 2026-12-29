@@ -132,6 +132,12 @@
           "device_name": "Device Name",
           "device_class": "Device Class",
           "mqtt_topic_prefix": "MQTT Topic Prefix"
+        },
+        "data_description": {
+          "device_id": "Unique lowercase identifier for the device (used in MQTT topics).",
+          "device_name": "Friendly display name shown in Home Assistant.",
+          "device_class": "Device class identifier (e.g. nintendo_switch).",
+          "mqtt_topic_prefix": "Unified MQTT topic prefix (default: cevlon/device)."
         }
       }
     },
