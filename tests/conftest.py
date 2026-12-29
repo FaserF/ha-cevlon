@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Pytest configuration for Cevlon tests (HA 2026.12+ shims)."""
 
 from __future__ import annotations

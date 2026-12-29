@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
@@ -80,7 +81,7 @@ from .const import (
 )
 
 
-def _opt_entity_key(opts: dict[str, Any], key: str) -> vol.Optional:
+def _opt_entity_key(opts: Mapping[str, Any], key: str) -> vol.Optional:
     """Return an optional voluptuous key without a None default for EntitySelector."""
     val = opts.get(key)
     if val:
@@ -347,4 +348,4 @@ class SmartHomeLauncherOptionsFlow(OptionsFlow):
                 ): BooleanSelector(),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=cast(Any, schema))

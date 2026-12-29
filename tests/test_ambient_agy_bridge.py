@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for ambient_agy_bridge event mapping, inbox coalescing, and spotlight projection."""
 
 from __future__ import annotations

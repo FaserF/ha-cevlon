@@ -111,11 +111,12 @@ class SmartHomeLauncherMediaSource(MediaSource):
 
         children: list[BrowseMediaSource] = []
         if coord and coord.client:
-            data = await coord.client.get_library(ident)
-            bridge = data.get("bridge") or {}
+            data = await coord.client.get_library(ident) or {}
+            bridge = (data.get("bridge") if isinstance(data, dict) else None) or {}
             items: list[dict[str, Any]] = list(bridge.get("items") or [])
             for raw in items:
-                entry = raw.get("track") if isinstance(raw.get("track"), dict) else raw
+                raw_track = raw.get("track")
+                entry: dict[str, Any] = raw_track if isinstance(raw_track, dict) else raw
                 uri = str(entry.get("uri") or entry.get("id") or "")
                 title = str(entry.get("name") or entry.get("title") or uri)
                 if not uri:

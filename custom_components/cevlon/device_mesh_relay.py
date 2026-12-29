@@ -415,12 +415,14 @@ def async_together_action(
     parts = list(existing.get("participants") or [])
     if device_id not in parts:
         parts.append(device_id)
+    raw_pos = payload.get("positionMs")
+    pos_val: Any = raw_pos if raw_pos is not None else existing["positionMs"]
     room = {
         **existing,
         "kind": str(payload.get("kind") or existing["kind"]),
         "itemId": str(payload.get("itemId") or existing["itemId"]),
         "title": str(payload.get("title") or existing["title"]),
-        "positionMs": max(0, int(payload.get("positionMs") if payload.get("positionMs") is not None else existing["positionMs"])),
+        "positionMs": max(0, int(pos_val or 0)),
         "isPlaying": bool(payload["isPlaying"]) if "isPlaying" in payload else bool(existing["isPlaying"]),
         "participants": parts,
         "serverTimestampMs": now_ms,

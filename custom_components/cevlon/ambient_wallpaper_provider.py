@@ -148,7 +148,7 @@ async def _fetch_pixabay_videos(
     if not api_key:
         return []
     items: list[dict[str, str]] = []
-    params = {
+    params: dict[str, str | int] = {
         "key": api_key,
         "q": query,
         "video_type": "film",
@@ -198,7 +198,7 @@ async def _fetch_pexels_videos(
     if not api_key:
         return []
     items: list[dict[str, str]] = []
-    params = {"query": query, "orientation": "landscape", "per_page": 8}
+    params: dict[str, str | int] = {"query": query, "orientation": "landscape", "per_page": 8}
     try:
         async with session.get(
             "https://api.pexels.com/videos/search",

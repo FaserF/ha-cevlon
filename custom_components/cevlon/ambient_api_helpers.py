@@ -50,14 +50,17 @@ async def async_load_dashboard_card_config(hass: HomeAssistant) -> dict[str, Any
         return {}
     if not isinstance(raw, dict):
         return {}
-    cfg = raw.get("config") if isinstance(raw.get("config"), dict) else raw
-    views = cfg.get("views") if isinstance(cfg.get("views"), list) else []
+    raw_cfg = raw.get("config")
+    cfg: dict[str, Any] = raw_cfg if isinstance(raw_cfg, dict) else raw
+    raw_views = cfg.get("views")
+    views: list[Any] = raw_views if isinstance(raw_views, list) else []
     ordered_views = sorted(
         (v for v in views if isinstance(v, dict)),
         key=lambda v: 0 if v.get("path") == "ambient" else 1,
     )
     for view in ordered_views:
-        cards = view.get("cards") if isinstance(view.get("cards"), list) else []
+        raw_cards = view.get("cards")
+        cards: list[Any] = raw_cards if isinstance(raw_cards, list) else []
         for card in cards:
             if isinstance(card, dict) and card.get("type") in _AMBIENT_CARD_TYPES:
                 return dict(card)

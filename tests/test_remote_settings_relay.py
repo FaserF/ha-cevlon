@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for the live cross-device remote settings relay."""
 
 from __future__ import annotations

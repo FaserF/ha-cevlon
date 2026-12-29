@@ -99,10 +99,10 @@ class SmartHomeLauncherRemote(SmartHomeLauncherEntity, RemoteEntity):
 
     async def async_send_command(self, command: Iterable[str], **kwargs: Any) -> None:
         companion = getattr(self.coordinator.hub, "companion", None)
-        use_remote_input = companion is not None and _has_windows_remote(self.coordinator)
+        has_win = _has_windows_remote(self.coordinator)
         for cmd in command:
             text = str(cmd)
-            if use_remote_input:
+            if companion is not None and has_win:
                 parsed = _parse_input_command(text)
                 if parsed is not None:
                     kind, params = parsed

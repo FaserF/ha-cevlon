@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for absorbed Media Hub (ha-revera) functionality."""
 
 from __future__ import annotations

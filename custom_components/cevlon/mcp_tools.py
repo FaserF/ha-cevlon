@@ -56,7 +56,7 @@ def _resolve_entry_id(hass: HomeAssistant, device_filter: str | None) -> str | N
 
 def _get_companion(
     hass: HomeAssistant, device_filter: str | None
-) -> tuple[str | None, Any | None, str | None]:
+) -> tuple[str | None, Any, str | None]:
     found = _iter_devices(hass, device_filter)
     if not found:
         return None, None, "device_not_found"

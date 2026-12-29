@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Unit tests covering faserf_update.version, services, update_base, and fallback transports."""
 
 from __future__ import annotations

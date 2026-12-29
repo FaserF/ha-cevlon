@@ -273,13 +273,13 @@ def async_register_handoff_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_HANDOFF,
         _handle_handoff,
-        schema=HANDOFF_SERVICE_SCHEMA,
+        schema=cast(Any, HANDOFF_SERVICE_SCHEMA),
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_HANDOFF_PROXIMITY,
         _handle_handoff_proximity,
-        schema=HANDOFF_PROXIMITY_SERVICE_SCHEMA,
+        schema=cast(Any, HANDOFF_PROXIMITY_SERVICE_SCHEMA),
         supports_response=SupportsResponse.OPTIONAL,
     )

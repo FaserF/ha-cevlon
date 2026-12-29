@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.core import (
@@ -109,7 +109,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             DOMAIN,
             name,
             handler,
-            schema=vol.Schema(schema),
+            schema=cast(Any, vol.Schema(schema)),
             supports_response=supports_response,
         )
 
@@ -376,7 +376,7 @@ def async_register_services(hass: HomeAssistant) -> None:
     _reg(SERVICE_RESTORE_CONFIG, _handle_restore_config, {**base, vol.Required("payload"): dict})
     _reg(SERVICE_GET_BRIEFING_CONTEXT, _handle_get_briefing_context, base, supports_response=SupportsResponse.ONLY)
 
-    _shell_schema = {
+    _shell_schema: dict[Any, Any] = {
         **base,
         vol.Required("command"): cv.string,
         vol.Optional("timeout_seconds", default=30): vol.All(int, vol.Range(min=1, max=600)),

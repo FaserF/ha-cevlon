@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for Windows Desktop Companion v2 remote control support."""
 
 from __future__ import annotations

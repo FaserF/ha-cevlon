@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Unit tests for canonical topics, Du-Form HTML briefing, and tag-aware notify payloads."""
 
 from __future__ import annotations

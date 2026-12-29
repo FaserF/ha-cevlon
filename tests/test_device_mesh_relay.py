@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for the Unified Device Mesh relay in ha-cevlon."""
 
 from __future__ import annotations

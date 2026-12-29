@@ -40,7 +40,7 @@ def _resolve_device_comp(
     hass: HomeAssistant,
     iter_devices: Callable[[HomeAssistant, str | None], list[tuple[str, Any]]],
     device_filter: str | None,
-) -> tuple[str | None, Any | None, Any | None, dict[str, Any] | None]:
+) -> tuple[str | None, Any, Any, dict[str, Any] | None]:
     found = iter_devices(hass, device_filter)
     if not found:
         return None, None, None, {"ok": False, "error": "device_not_found"}

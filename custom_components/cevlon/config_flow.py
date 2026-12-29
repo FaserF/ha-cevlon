@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.config_entries import (
@@ -186,7 +186,8 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
                 token = await client.async_pair(pin=pin, device_name="Home Assistant")
                 device_secret = generate_device_secret()
                 refresh_token_id: str | None = None
-                user_id = self.context.get("user_id")
+                raw_uid = self.context.get("user_id")
+                user_id: str | None = str(raw_uid) if raw_uid else None
                 user = await async_resolve_provisioning_user(self.hass, user_id)
                 if user is not None:
                     (
@@ -249,7 +250,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="companion", data_schema=schema, errors=errors
+            step_id="companion", data_schema=cast(Any, schema), errors=errors
         )
 
     async def async_step_androidtv_remote(
@@ -282,7 +283,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="androidtv_remote", data_schema=schema, errors=errors
+            step_id="androidtv_remote", data_schema=cast(Any, schema), errors=errors
         )
 
     async def async_step_androidtv_remote_pair(
@@ -318,7 +319,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="androidtv_remote_pair",
-            data_schema=vol.Schema({vol.Required("pin"): str}),
+            data_schema=cast(Any, vol.Schema({vol.Required("pin"): str})),
             errors=errors,
         )
 
@@ -354,7 +355,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required("pin"): str}),
+            data_schema=cast(Any, vol.Schema({vol.Required("pin"): str})),
             errors=errors,
         )
 
@@ -373,13 +374,20 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_HOST, default=entry.data.get(CONF_HOST, "")): str,
-                    vol.Optional(
-                        CONF_PORT,
-                        default=int(entry.data.get(CONF_PORT, DEFAULT_COMPANION_PORT)),
-                    ): int,
-                }
+            data_schema=cast(
+                Any,
+                vol.Schema(
+                    {
+                        vol.Required(
+                            CONF_HOST, default=entry.data.get(CONF_HOST, "")
+                        ): str,
+                        vol.Optional(
+                            CONF_PORT,
+                            default=int(
+                                entry.data.get(CONF_PORT, DEFAULT_COMPANION_PORT)
+                            ),
+                        ): int,
+                    }
+                ),
             ),
         )

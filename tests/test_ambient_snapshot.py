@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for Media-Player mapping, MediaSession updates, and Ambient Snapshot API."""
 
 from __future__ import annotations

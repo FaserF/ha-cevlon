@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for HA ambient inbox, living-room privacy redaction, and spotlight stage."""
 
 from __future__ import annotations

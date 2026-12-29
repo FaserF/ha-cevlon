@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Unit tests for Update Store status fields, vitals/common field merging, and tweaks."""
 
 from __future__ import annotations

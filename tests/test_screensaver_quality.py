@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Regression tests for unified Screensaver widget quality & formatting."""
 
 from __future__ import annotations

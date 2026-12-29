@@ -64,7 +64,7 @@ else:
     _cf_helpers = _load_sibling("config_flow_helpers")
     _cf_selectors = _load_sibling("config_flow_selectors")
     _prog_mod = _load_sibling("config_flow_progress")
-    ProgressFlowMixin, _finish, _invoke_next_step = (
+    ProgressFlowMixin, _finish, _invoke_next_step = (  # type: ignore[misc]
         _prog_mod.ProgressFlowMixin,
         _prog_mod._finish,
         _prog_mod._invoke_next_step,
