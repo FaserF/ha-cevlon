@@ -108,6 +108,21 @@ class SmartHomeLauncherAppUpdateEntity(
         self._restored_installed: str | None = None
         self._restored_latest: str | None = None
         self._restored_attrs: dict[str, Any] = {}
+        self._sys_cache_key: tuple[Any, ...] | None = None
+        self._sys_cache_val: tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]] | None = None
+
+    def _get_system_meta(self, item: UpdateStoreItem) -> tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]]:
+        key = (item.fingerprint, item.os_name or "", len(item.updates), len(item.advisory_updates))
+        if self._sys_cache_key == key and self._sys_cache_val is not None:
+            return self._sys_cache_val
+        fp = item.fingerprint or compute_system_fingerprint(item.updates)
+        labels = format_system_version_labels(item.os_name or "", item.updates, fingerprint=fp)
+        meta = compute_system_metadata(item.updates, item.advisory_updates)
+        sources = count_by_source(item.updates)
+        advisory_sources = count_by_source(item.advisory_updates)
+        self._sys_cache_key = key
+        self._sys_cache_val = (fp, labels, meta, sources, advisory_sources)
+        return self._sys_cache_val
 
     async def async_added_to_hass(self) -> None:
         """Restore last known versions across HA restarts and device standby."""
@@ -172,10 +187,7 @@ class SmartHomeLauncherAppUpdateEntity(
     def installed_version(self) -> str | None:
         item = self._item
         if item and (item.updates or item.advisory_updates):
-            fp = item.fingerprint or compute_system_fingerprint(item.updates)
-            return format_system_version_labels(
-                item.os_name or "", item.updates, fingerprint=fp
-            )[0]
+            return self._get_system_meta(item)[1][0]
         val = item.installed_version if item else self._restored_installed
         if val and str(val).strip():
             return str(val).strip()
@@ -187,10 +199,7 @@ class SmartHomeLauncherAppUpdateEntity(
         if item is None:
             return self._restored_latest or self._restored_installed
         if item.updates or item.advisory_updates:
-            fp = item.fingerprint or compute_system_fingerprint(item.updates)
-            return format_system_version_labels(
-                item.os_name or "", item.updates, fingerprint=fp
-            )[1]
+            return self._get_system_meta(item)[1][1]
         inst = self.installed_version
         if not item.update_available:
             return inst or item.latest_version
@@ -259,19 +268,19 @@ class SmartHomeLauncherAppUpdateEntity(
             "cached": not super().available,
         }
         if item.updates or item.advisory_updates or item.warnings:
-            meta = compute_system_metadata(item.updates, item.advisory_updates)
+            fp, _labels, meta, sources, advisory_sources = self._get_system_meta(item)
             attrs.update(
                 {
                     "os_name": item.os_name or "",
-                    "fingerprint": item.fingerprint or compute_system_fingerprint(item.updates),
+                    "fingerprint": fp,
                     "pending_count": len(item.updates),
                     "actionable_count": len(item.updates),
                     "advisory_count": len(item.advisory_updates),
                     "major_count": meta["major_count"],
                     "reboot_required": item.reboot_required or meta["reboot_required"],
                     "confirm_required": item.confirm_required or meta["confirm_required"],
-                    "sources": count_by_source(item.updates),
-                    "advisory_sources": count_by_source(item.advisory_updates),
+                    "sources": sources,
+                    "advisory_sources": advisory_sources,
                     "warnings": list(item.warnings),
                     "updates": item.updates,
                     "advisory_updates": item.advisory_updates,

@@ -415,7 +415,8 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
                 return self._state
             self._state.online = False
             self._state.active_transport = None
-            raise UpdateFailedUnreachable(f"Device unreachable: {err}") from err
+            err_detail = f"{type(err).__name__}: {err}" if str(err).strip() else type(err).__name__
+            raise UpdateFailedUnreachable(f"Device unreachable: {err_detail}") from err
 
         self._state.online = True
         self._state.active_transport = (

@@ -140,7 +140,7 @@ class SmartHomeLauncherMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):
         if not data.online:
             return MediaPlayerState.OFF
         if data.vitals.screen_on is False:
-            return MediaPlayerState.STANDBY
+            return MediaPlayerState.OFF
         m_state = (data.media.state or "").lower()
         if m_state == "playing":
             return MediaPlayerState.PLAYING

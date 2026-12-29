@@ -222,7 +222,14 @@ class MediaHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             backoff = min(5 * (2 ** min(self._unreachable_count - 1, 6)), 300)
             self.update_interval = timedelta(seconds=backoff)
             err = status_res if isinstance(status_res, BaseException) else playback_res
-            raise UpdateFailedUnreachable(f"Media Hub unreachable: {err}") from (
+            err_detail = (
+                (f"{type(err).__name__}: {err}" if str(err).strip() else type(err).__name__)
+                if isinstance(err, BaseException)
+                else "UnknownError"
+            )
+            if self._unreachable_count > 1:
+                _LOGGER.debug("Media Hub still unreachable (attempt %d): %s", self._unreachable_count, err_detail)
+            raise UpdateFailedUnreachable(f"Media Hub unreachable: {err_detail}") from (
                 err if isinstance(err, BaseException) else None
             )
 
