@@ -48,3 +48,37 @@ def test_update_entity_caches_system_metadata() -> None:
     m1 = entity._get_system_meta(item)
     m2 = entity._get_system_meta(item)
     assert m1 is m2
+
+
+def test_coordinators_never_emit_blank_error_detail() -> None:
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from custom_components.cevlon.coordinator import SmartHomeLauncherCoordinator
+    from custom_components.cevlon.exceptions import CannotConnect
+    from custom_components.cevlon.media_hub_coordinator import MediaHubCoordinator
+
+    coord = SmartHomeLauncherCoordinator.__new__(SmartHomeLauncherCoordinator)
+    coord.config_entry = SimpleNamespace(data={}, options={})  # type: ignore[assignment]
+    coord.hub = SimpleNamespace(async_get_status_snapshot=AsyncMock(side_effect=CannotConnect("")))  # type: ignore[assignment]
+    coord._state = LauncherState(online=True)
+    try:
+        asyncio.run(coord._async_update_data())
+        raise AssertionError("expected unreachable error")
+    except Exception as exc:
+        assert "CannotConnect" in str(exc)
+
+    mh = MediaHubCoordinator.__new__(MediaHubCoordinator)
+    mh.mode = "media_hub"
+    mh.data = {}
+    mh._unreachable_count = 0
+    mh.client = SimpleNamespace(  # type: ignore[assignment]
+        get_status=AsyncMock(side_effect=TimeoutError()),
+        get_playback_state=AsyncMock(side_effect=TimeoutError()),
+        list_extensions=AsyncMock(return_value={}),
+    )
+    try:
+        asyncio.run(mh._async_update_data())
+        raise AssertionError("expected unreachable error")
+    except Exception as exc:
+        assert "TimeoutError" in str(exc)
