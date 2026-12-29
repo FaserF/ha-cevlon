@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from custom_components.cevlon.binary_sensor import (
     async_setup_entry as setup_binary_sensors,
@@ -126,17 +130,25 @@ async def test_switch_telemetry_entities_and_commands() -> None:
     assert coord.data.vitals.bg_music_title == "Synthwave Radio"
     assert coord.data.vitals.ulaunch_active is False
 
-    sensors: list = []
-    bin_sensors: list = []
-    buttons: list = []
-    switches: list = []
-    numbers: list = []
+    sensors: list[Any] = []
+    bin_sensors: list[Any] = []
+    buttons: list[Any] = []
+    switches: list[Any] = []
+    numbers: list[Any] = []
 
-    await setup_sensors(hass, entry, lambda e: sensors.extend(e))
-    await setup_binary_sensors(hass, entry, lambda e: bin_sensors.extend(e))
-    await setup_buttons(hass, entry, lambda e: buttons.extend(e))
-    await setup_switches(hass, entry, lambda e: switches.extend(e))
-    await setup_numbers(hass, entry, lambda e: numbers.extend(e))
+    def _collect(bucket: list[Any]) -> AddEntitiesCallback:
+        def _add(
+            new_entities: Iterable[Entity], update_before_add: bool = False
+        ) -> None:
+            bucket.extend(new_entities)
+
+        return _add
+
+    await setup_sensors(hass, entry, _collect(sensors))
+    await setup_binary_sensors(hass, entry, _collect(bin_sensors))
+    await setup_buttons(hass, entry, _collect(buttons))
+    await setup_switches(hass, entry, _collect(switches))
+    await setup_numbers(hass, entry, _collect(numbers))
 
     sensor_keys = {s.entity_description.key for s in sensors}
     assert {"battery_percent", "current_game", "player_count", "temperature_c", "bg_music_title"} <= sensor_keys
