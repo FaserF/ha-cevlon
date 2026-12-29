@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 from homeassistant.components.media_player import MediaPlayerState
 
@@ -43,7 +44,7 @@ def test_update_entity_caches_system_metadata() -> None:
     )
     state = LauncherState(online=True, updates={"system_os": item})
     coord = SimpleNamespace(data=state, config_entry=SimpleNamespace(entry_id="e1"))
-    entity = SmartHomeLauncherAppUpdateEntity(coord, "system_os")
+    entity = SmartHomeLauncherAppUpdateEntity(cast(Any, coord), "system_os")
     m1 = entity._get_system_meta(item)
     m2 = entity._get_system_meta(item)
     assert m1 is m2
