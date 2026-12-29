@@ -150,6 +150,7 @@ async def test_switch_telemetry_entities_and_commands() -> None:
     # Verify outbound MQTT commands (notify, power, screen, brightness)
     tr._publish = AsyncMock()  # type: ignore[method-assign]
     notify_ent = SmartHomeLauncherNotifyEntity(coord)
+    notify_ent.hass = hass
     await notify_ent.async_send_message("Dinner is ready", title="Home")
     assert tr._publish.call_args.args[0] == "notify/command"
     assert tr._publish.call_args.args[1]["message"] == "Dinner is ready"

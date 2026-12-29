@@ -183,17 +183,22 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="mqtt_device",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_DEVICE_ID, default="nintendo_switch"): str,
-                    vol.Optional(CONF_DEVICE_NAME, default="Nintendo Switch"): str,
-                    vol.Optional(
-                        CONF_DEVICE_CLASS, default=DEVICE_CLASS_NINTENDO_SWITCH
-                    ): str,
-                    vol.Optional(
-                        CONF_MQTT_TOPIC_PREFIX, default=DEFAULT_MQTT_TOPIC_PREFIX
-                    ): str,
-                }
+            data_schema=cast(
+                Any,
+                vol.Schema(
+                    {
+                        vol.Required(CONF_DEVICE_ID, default="nintendo_switch"): str,
+                        vol.Optional(
+                            CONF_DEVICE_NAME, default="Nintendo Switch"
+                        ): str,
+                        vol.Optional(
+                            CONF_DEVICE_CLASS, default=DEVICE_CLASS_NINTENDO_SWITCH
+                        ): str,
+                        vol.Optional(
+                            CONF_MQTT_TOPIC_PREFIX, default=DEFAULT_MQTT_TOPIC_PREFIX
+                        ): str,
+                    }
+                ),
             ),
         )
 
