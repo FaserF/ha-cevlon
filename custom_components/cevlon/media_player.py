@@ -18,7 +18,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DATA_MEDIA_HUB_MAP
+from .const import DATA_MEDIA_HUB_MAP, DEVICE_CLASS_NINTENDO_SWITCH
 from .entity import SmartHomeLauncherEntity
 from .media_browse import build_browse_media_tree
 from .media_helpers import build_play_media_payload
@@ -41,12 +41,21 @@ _SUPPORTED_FEATURES = (
 )
 
 
+_SWITCH_FEATURES = (
+    MediaPlayerEntityFeature.PAUSE
+    | MediaPlayerEntityFeature.PLAY
+    | MediaPlayerEntityFeature.STOP
+    | MediaPlayerEntityFeature.VOLUME_SET
+    | MediaPlayerEntityFeature.PLAY_MEDIA
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Cevlon or Media Hub media player."""
+    """Set up Cevlon, Nintendo Switch BG music, or Media Hub media player."""
     runtime = entry.runtime_data
     if runtime.media_hub_coordinator is not None:
         from .media_hub_entities import MediaHubPlayerEntity
@@ -54,7 +63,64 @@ async def async_setup_entry(
         async_add_entities([MediaHubPlayerEntity(runtime.media_hub_coordinator, entry)])
         return
     if runtime.coordinator is not None:
+        dclass = str(
+            entry.data.get("device_class") or runtime.coordinator.data.device_class or ""
+        ).lower()
+        if dclass == DEVICE_CLASS_NINTENDO_SWITCH:
+            async_add_entities([SwitchBackgroundMediaPlayer(runtime.coordinator)])
+            return
         async_add_entities([SmartHomeLauncherMediaPlayer(runtime.coordinator)])
+
+
+class SwitchBackgroundMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):
+    """Background music media player for Nintendo Switch CFW (cevlon-audio sysmodule)."""
+
+    _attr_name = "Background Music"
+    _attr_device_class = MediaPlayerDeviceClass.SPEAKER
+    _attr_supported_features = _SWITCH_FEATURES
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "media_player")
+
+    @property
+    def state(self) -> MediaPlayerState:
+        data = self.coordinator.data
+        if not data.online:
+            return MediaPlayerState.OFF
+        return (
+            MediaPlayerState.PLAYING
+            if data.vitals.bg_music_active
+            else MediaPlayerState.IDLE
+        )
+
+    @property
+    def media_title(self) -> str | None:
+        return self.coordinator.data.vitals.bg_music_title or self.coordinator.data.media.title
+
+    @property
+    def volume_level(self) -> float | None:
+        return self.coordinator.data.media.volume_level
+
+    async def async_media_play(self) -> None:
+        await self.coordinator.hub.async_media_command("play")
+
+    async def async_media_pause(self) -> None:
+        await self.coordinator.hub.async_media_command("pause")
+
+    async def async_media_stop(self) -> None:
+        await self.coordinator.hub.async_media_command("stop")
+
+    async def async_set_volume_level(self, volume: float) -> None:
+        vol_pct = round(max(0.0, min(1.0, float(volume))) * 100)
+        await self.coordinator.hub.async_media_command("volume", volume=vol_pct)
+
+    async def async_play_media(
+        self, media_type: MediaType | str, media_id: str, **kwargs: Any
+    ) -> None:
+        del media_type, kwargs
+        await self.coordinator.hub.async_media_command(
+            "play", url=media_id, media_id=media_id
+        )
 
 
 class SmartHomeLauncherMediaPlayer(SmartHomeLauncherEntity, MediaPlayerEntity):

@@ -9,6 +9,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from homeassistant.components.media_player import MediaPlayerState
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -27,6 +28,10 @@ from custom_components.cevlon.const import (
     SETUP_MODE_MQTT,
 )
 from custom_components.cevlon.coordinator import SmartHomeLauncherCoordinator
+from custom_components.cevlon.media_player import SwitchBackgroundMediaPlayer
+from custom_components.cevlon.media_player import (
+    async_setup_entry as setup_media_players,
+)
 from custom_components.cevlon.notify import SmartHomeLauncherNotifyEntity
 from custom_components.cevlon.number import async_setup_entry as setup_numbers
 from custom_components.cevlon.sensor import async_setup_entry as setup_sensors
@@ -107,6 +112,7 @@ async def test_switch_telemetry_entities_and_commands() -> None:
                     "ulaunch_active": False,
                     "bg_music_active": True,
                     "bg_music_title": "Synthwave Radio",
+                    "volume": 65,
                 }
             ).encode("utf-8"),
         )
@@ -135,6 +141,7 @@ async def test_switch_telemetry_entities_and_commands() -> None:
     buttons: list[Any] = []
     switches: list[Any] = []
     numbers: list[Any] = []
+    players: list[Any] = []
 
     def _collect(bucket: list[Any]) -> AddEntitiesCallback:
         def _add(
@@ -149,6 +156,13 @@ async def test_switch_telemetry_entities_and_commands() -> None:
     await setup_buttons(hass, entry, _collect(buttons))
     await setup_switches(hass, entry, _collect(switches))
     await setup_numbers(hass, entry, _collect(numbers))
+    await setup_media_players(hass, entry, _collect(players))
+
+    assert len(players) == 1
+    assert isinstance(players[0], SwitchBackgroundMediaPlayer)
+    assert players[0].state == MediaPlayerState.PLAYING
+    assert players[0].media_title == "Synthwave Radio"
+    assert players[0].volume_level == pytest.approx(0.65)
 
     sensor_keys = {s.entity_description.key for s in sensors}
     assert {"battery_percent", "current_game", "player_count", "temperature_c", "bg_music_title"} <= sensor_keys
@@ -175,3 +189,17 @@ async def test_switch_telemetry_entities_and_commands() -> None:
 
     await hub.async_power_action("toggle_ulaunch")
     tr._publish.assert_awaited_with("power/command", {"action": "toggle_ulaunch"})
+
+    await players[0].async_media_pause()
+    tr._publish.assert_awaited_with("media_player/command", {"action": "pause"})
+    await players[0].async_set_volume_level(0.42)
+    tr._publish.assert_awaited_with("media_player/command", {"action": "volume", "volume": 42})
+    await players[0].async_play_media("music", "http://192.0.2.10:8198/api/v1/switch/audio-stream?url=x")
+    tr._publish.assert_awaited_with(
+        "media_player/command",
+        {
+            "action": "play",
+            "url": "http://192.0.2.10:8198/api/v1/switch/audio-stream?url=x",
+            "media_id": "http://192.0.2.10:8198/api/v1/switch/audio-stream?url=x",
+        },
+    )

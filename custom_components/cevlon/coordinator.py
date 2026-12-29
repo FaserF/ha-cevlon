@@ -301,6 +301,15 @@ class SmartHomeLauncherCoordinator(DataUpdateCoordinator[LauncherState]):
         for skey in ("current_game_id", "current_game_title", "bg_music_title"):
             if skey in data:
                 setattr(v, skey, str(data[skey]) if data[skey] else None)
+        if isinstance(data.get("volume"), (int, float)) and not isinstance(
+            data.get("volume"), bool
+        ):
+            self._state.media.volume_level = max(0.0, min(1.0, float(data["volume"]) / 100.0))
+        if "bg_music_active" in data or "bg_music_title" in data:
+            if isinstance(data.get("bg_music_active"), bool):
+                self._state.media.state = "playing" if data["bg_music_active"] else "idle"
+            if data.get("bg_music_title"):
+                self._state.media.title = str(data["bg_music_title"])
         if "local_adb_ready" not in data and isinstance(data.get("adb_ready"), bool):
             v.local_adb_ready = data["adb_ready"]
 
