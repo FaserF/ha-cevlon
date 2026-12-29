@@ -101,6 +101,8 @@ class SmartHomeLauncherAppUpdateEntity(
         | UpdateEntityFeature.PROGRESS
         | UpdateEntityFeature.RELEASE_NOTES
     )
+    _sys_cache_key: tuple[Any, ...] | None = None
+    _sys_cache_val: tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]] | None = None
 
     def __init__(self, coordinator: SmartHomeLauncherCoordinator, item_id: str) -> None:
         super().__init__(coordinator, f"update_{item_id}")
