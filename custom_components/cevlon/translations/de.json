@@ -227,6 +227,18 @@
           "mcp_api_token": "Bearer-Token zum Schutz des MCP-Endpunkts; wird leer bei Aktivierung automatisch erzeugt.",
           "mcp_read_only": "Beschränkt MCP-Clients auf lesende Werkzeuge ohne Zustandsänderungen.",
           "sync_excluded_entities": "Durch Komma oder Zeilenumbruch getrennte Entitäts-IDs oder Muster (* und ?), die vom Sync und von Warnungen ausgenommen werden."
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionales GitHub-Token zur Erhöhung der API-Limits für Update-Prüfungen (5.000 Anfr./h). Leer lassen, um die geteilte HA-Sentinel-Verbindung oder anonymen Zugriff zu nutzen."
+            }
+          }
         }
       }
     }
@@ -263,6 +275,10 @@
           }
         }
       }
+    },
+    "addon_stopped": {
+      "title": "Zugehöriges Add-on {addon_name} ist {state}",
+      "description": "Das zugehörige Home-Assistant-Add-on **{addon_name}** (`{addon_slug}`) ist aktuell **{state}**. Die Integration bleibt sauber eingerichtet und läuft automatisch weiter, sobald das Add-on unter **Einstellungen → Add-ons** gestartet wird."
     }
   },
   "entity": {

@@ -1,35 +1,35 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://opengraph.githubassets.com/1/FaserF/ha-smarthome-launcher" alt="Smart Home Launcher Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-smarthome-launcher" alt="Cevlon Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
-# Smart Home Launcher
+# Cevlon
 
 <!-- ha-marketplace:exclude-start -->
 [![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-cevlon/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-cevlon/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-smarthome-launcher/latest/smarthome_launcher.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
+[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-cevlon/latest/cevlon.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-cevlon/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-smarthome-launcher?style=flat-square)](https://github.com/FaserF/ha-smarthome-launcher/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-smarthome-launcher?style=flat-square)](LICENSE)
 [![Home Assistant Marketplace](https://img.shields.io/badge/HA-Marketplace-blue?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-smarthome-launcher&category=integration)
-[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=smarthome_launcher)
-[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-smarthome-launcher/)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cevlon)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-cevlon/)
 <!-- ha-marketplace:exclude-end -->
 
-Native Home Assistant integration for Smart Home Launcher & Revera Media Hub — replacing Android TV ADB, Remote & ha-revera.
+Native Home Assistant integration for Cevlon & Revera Media Hub — replacing Android TV ADB, Remote & ha-revera.
 
 ## 🧭 Quick Links
 
-[📖 Docs](https://faserf.github.io/ha-smarthome-launcher/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-smarthome-launcher/issues) · [🏠 All HA Projects](https://faserf.github.io/hassio-addons/store/) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
+[📖 Docs](https://faserf.github.io/ha-cevlon/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-smarthome-launcher/issues) · [🏠 All HA Projects](https://faserf.github.io/hassio-addons/store/) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
 ## 📖 Website, Live Demo & Documentation
 
-> Explore the documentation at **[https://faserf.github.io/ha-smarthome-launcher/](https://faserf.github.io/ha-smarthome-launcher/)** — configuration guides, usage examples, and troubleshooting.
+> Explore the documentation at **[https://faserf.github.io/ha-cevlon/](https://faserf.github.io/ha-cevlon/)** — configuration guides, usage examples, and troubleshooting.
 
-[📦 Installation](https://faserf.github.io/ha-smarthome-launcher/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-smarthome-launcher/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-smarthome-launcher/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-smarthome-launcher/development/) · [🛡️ Security](https://faserf.github.io/ha-smarthome-launcher/security/) · [📄 Mcp](https://faserf.github.io/ha-smarthome-launcher/mcp/) · [📄 Media Hub](https://faserf.github.io/ha-smarthome-launcher/media-hub/)
+[📦 Installation](https://faserf.github.io/ha-cevlon/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-cevlon/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-cevlon/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-cevlon/development/) · [🛡️ Security](https://faserf.github.io/ha-cevlon/security/) · [📄 Mcp](https://faserf.github.io/ha-cevlon/mcp/) · [📄 Media Hub](https://faserf.github.io/ha-cevlon/media-hub/)
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
@@ -55,7 +55,7 @@ Native Home Assistant integration for Smart Home Launcher & Revera Media Hub —
 1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
 2. Search for **ha-smarthome-launcher** (or add `https://github.com/FaserF/ha-smarthome-launcher` as a custom repository).
 3. Download the integration and restart Home Assistant.
-4. Add the integration via **Settings → Devices & Services → Add Integration** (`smarthome_launcher`).
+4. Add the integration via **Settings → Devices & Services → Add Integration** (`cevlon`).
 
 > 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://faserf.github.io/hassio-addons/store/](https://faserf.github.io/hassio-addons/store/)
 
