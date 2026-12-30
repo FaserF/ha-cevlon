@@ -36,7 +36,7 @@
     "androidtvremote2>=0.2.3",
     "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v12.5.3/faserf_ha_templates-12.5.3-py3-none-any.whl"
   ],
-  "version": "0.1.5-dev0",
+  "version": "0.1.5",
   "zeroconf": [
     "_androidtvremote2._tcp.local.",
     "_faserf-launcher._tcp.local.",
