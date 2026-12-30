@@ -92,9 +92,11 @@ def test_sticky_failover_and_no_failover_on_401() -> None:
 
     # Auth rejection must NOT fail over.
     calls.clear()
-    session.request = MagicMock(
-        side_effect=lambda m, u, **kw: (calls.append(u) or _FakeResp(401, "nope"))
-    )
+    def _auth_fail(_m: str, u: str, **_kw: Any) -> _FakeResp:
+        calls.append(u)
+        return _FakeResp(401, "nope")
+
+    session.request = MagicMock(side_effect=_auth_fail)
     with pytest.raises(InvalidAuth):
         asyncio.run(client.async_get_info())
     assert calls == ["http://203.0.113.20:8765/api/v1/info"]
