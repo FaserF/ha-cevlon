@@ -72,6 +72,9 @@ async def async_setup_entry(
         hass.data.setdefault(DOMAIN, {}).setdefault("_shared_update_entities", {})
     )
     ent_reg = er.async_get(hass)
+    for reg_entry in list(er.async_entries_for_config_entry(ent_reg, entry.entry_id)):
+        if reg_entry.domain == "update" and "_update_jellyfin:" in reg_entry.unique_id:
+            ent_reg.async_remove(reg_entry.entity_id)
 
     @callback
     def _sync_dynamic_updates(items: dict[str, UpdateStoreItem]) -> None:
