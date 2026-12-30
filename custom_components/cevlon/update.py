@@ -8,6 +8,7 @@ from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -24,6 +25,13 @@ from .faserf_update.system_updates import (
     render_system_changelog_markdown,
 )
 from .models import UpdateStoreItem
+from .release_notes_helper import (
+    async_fetch_github_release_notes,
+    extract_github_release_ref,
+    is_stub_changelog,
+    parse_jellyfin_target,
+    truncate_release_summary,
+)
 from .self_update_base import async_setup_self_update
 
 
@@ -60,6 +68,10 @@ async def async_setup_entry(
         _sync_mh_extensions()
         return
     created: dict[str, SmartHomeLauncherAppUpdateEntity] = {}
+    shared_registry: dict[str, SmartHomeLauncherAppUpdateEntity] = (
+        hass.data.setdefault(DOMAIN, {}).setdefault("_shared_update_entities", {})
+    )
+    ent_reg = er.async_get(hass)
 
     @callback
     def _sync_dynamic_updates(items: dict[str, UpdateStoreItem]) -> None:
@@ -80,10 +92,31 @@ async def async_setup_entry(
                 and item_id.split(":plugin:", 1)[1].lower() in active_jf_guids
             ):
                 continue
-            if item_id not in created:
+            if item_id in created:
+                continue
+            if item.is_jellyfin():
+                legacy_uid = f"{coordinator.data.device_id}_update_{item_id}"
+                legacy_eid = ent_reg.async_get_entity_id("update", DOMAIN, legacy_uid)
+                if legacy_eid:
+                    ent_reg.async_remove(legacy_eid)
+                server_id, target_suffix, server_name = parse_jellyfin_target(
+                    item_id, item.target_device_name
+                )
+                shared_uid = f"jellyfin_{server_id}_{target_suffix}"
+                existing = shared_registry.get(shared_uid)
+                if existing is not None and existing.coordinator is not coordinator:
+                    continue
+                entity = SmartHomeLauncherAppUpdateEntity(
+                    coordinator,
+                    item_id,
+                    shared_uid=shared_uid,
+                    jellyfin_server=(server_id, server_name),
+                )
+                shared_registry[shared_uid] = entity
+            else:
                 entity = SmartHomeLauncherAppUpdateEntity(coordinator, item_id)
-                created[item_id] = entity
-                new_entities.append(entity)
+            created[item_id] = entity
+            new_entities.append(entity)
         if new_entities:
             async_add_entities(new_entities)
 
@@ -104,14 +137,40 @@ class SmartHomeLauncherAppUpdateEntity(
     _sys_cache_key: tuple[Any, ...] | None = None
     _sys_cache_val: tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]] | None = None
 
-    def __init__(self, coordinator: SmartHomeLauncherCoordinator, item_id: str) -> None:
+    def __init__(
+        self,
+        coordinator: SmartHomeLauncherCoordinator,
+        item_id: str,
+        *,
+        shared_uid: str | None = None,
+        jellyfin_server: tuple[str, str] | None = None,
+    ) -> None:
         super().__init__(coordinator, f"update_{item_id}")
         self._item_id = item_id
+        self._shared_uid = shared_uid
+        if jellyfin_server is not None:
+            server_id, server_name = jellyfin_server
+            if shared_uid:
+                self._attr_unique_id = shared_uid
+            self._attr_device_info = DeviceInfo(
+                identifiers={(DOMAIN, f"jellyfin_{server_id}")},
+                name=server_name,
+                manufacturer="Jellyfin",
+                model="Jellyfin Server",
+            )
         self._restored_installed: str | None = None
         self._restored_latest: str | None = None
         self._restored_attrs: dict[str, Any] = {}
         self._sys_cache_key: tuple[Any, ...] | None = None
         self._sys_cache_val: tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]] | None = None
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Release shared Jellyfin entity slot when removed."""
+        if self._shared_uid and self.hass is not None:
+            shared = self.hass.data.get(DOMAIN, {}).get("_shared_update_entities")
+            if isinstance(shared, dict) and shared.get(self._shared_uid) is self:
+                shared.pop(self._shared_uid, None)
+        await super().async_will_remove_from_hass()
 
     def _get_system_meta(self, item: UpdateStoreItem) -> tuple[str, tuple[str, str], dict[str, Any], dict[str, int], dict[str, int]]:
         key = (item.fingerprint, item.os_name or "", len(item.updates), len(item.advisory_updates))
@@ -178,7 +237,7 @@ class SmartHomeLauncherAppUpdateEntity(
     @property
     def name(self) -> str:
         item = self._item
-        return f"{item.name} Update" if item else f"{self._item_id} Update"
+        return item.name if item else self._item_id
 
     @property
     def _has_structured_updates(self) -> bool:
@@ -223,9 +282,9 @@ class SmartHomeLauncherAppUpdateEntity(
     def release_summary(self) -> str | None:
         item = self._item
         if item is not None:
-            return item.release_summary
+            return truncate_release_summary(item.release_summary or item.release_notes)
         val = self._restored_attrs.get("release_summary")
-        return str(val) if val is not None else None
+        return truncate_release_summary(str(val)) if val is not None else None
 
     @property
     def release_url(self) -> str | None:
@@ -300,7 +359,16 @@ class SmartHomeLauncherAppUpdateEntity(
                 warnings=item.warnings,
                 os_name=item.os_name or "",
             )
-        return item.release_summary
+        notes = item.release_notes or item.release_summary
+        if is_stub_changelog(notes) and self.hass is not None:
+            gh_ref = extract_github_release_ref(item.release_url, notes)
+            if gh_ref is not None:
+                fetched = await async_fetch_github_release_notes(
+                    self.hass, gh_ref[0], gh_ref[1]
+                )
+                if fetched:
+                    return fetched
+        return notes
 
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any

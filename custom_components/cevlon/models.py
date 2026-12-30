@@ -13,6 +13,8 @@ from .const import (
     DEVICE_CLASS_ANDROID_TV,
     EXCLUDED_UPDATE_SOURCES,
 )
+from .release_notes_helper import normalize_release_url as _normalize_release_url
+from .release_notes_helper import truncate_release_summary as _truncate_release_summary
 
 # Top-level imports prevent _frozen_importlib._DeadlockError during concurrent refreshes.
 try:
@@ -29,23 +31,6 @@ except ImportError:  # pragma: no cover - fallback if vendored module absent
     _split_actionable_and_advisory = None  # type: ignore[assignment]
 
 _COMMIT_HASH_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
-_GH_RAW_MANIFEST_RE = re.compile(
-    r"^https?://raw\.githubusercontent\.com/([^/]+/[^/]+)/", re.IGNORECASE
-)
-
-
-def _normalize_release_url(url: str | None) -> str | None:
-    """Rewrite raw manifest.json URLs into human-readable release/homepage links."""
-    if not url:
-        return None
-    cleaned = url.strip()
-    if not cleaned:
-        return None
-    if cleaned.lower().endswith("/manifest.json"):
-        if m := _GH_RAW_MANIFEST_RE.match(cleaned):
-            return f"https://github.com/{m.group(1)}/releases"
-        return cleaned.rsplit("/", 1)[0]
-    return cleaned
 
 
 def _is_commit_hash(version: str | None) -> bool:
@@ -79,7 +64,11 @@ class UpdateStoreItem:
     in_progress: bool = False
     progress: int | None = None
     release_summary: str | None = None
+    release_notes: str | None = None
     release_url: str | None = None
+    target_device_id: str | None = None
+    target_device_name: str | None = None
+    target_device_platform: str | None = None
     package_name: str | None = None
     installed: bool = True
     enabled: bool = True
@@ -111,6 +100,15 @@ class UpdateStoreItem:
             or self.source.lower() in EXCLUDED_UPDATE_SOURCES
             or self.source.lower() in ("ha", "homeassistant", "home_assistant")
             or self.item_id.startswith(("ha_fleet:", "update."))
+        )
+
+    def is_jellyfin(self) -> bool:
+        """Return True for Jellyfin server/plugin updates scoped to a Jellyfin host."""
+        return (
+            self.origin.lower() == "jellyfin"
+            or self.provider_id.lower() == "update-source-jellyfin"
+            or self.category.lower() == "jellyfin"
+            or self.item_id.startswith("jellyfin:")
         )
 
     @classmethod
@@ -196,6 +194,13 @@ class UpdateStoreItem:
                 reboot_req = reboot_req or bool(meta["reboot_required"])
                 confirm_req = confirm_req or bool(meta["confirm_required"])
                 avail = bool(actionable_items)
+        full_notes = _opt_str(raw.get("release_notes") or raw.get("changelog"))
+        explicit_summary = _opt_str(raw.get("release_summary") or raw.get("summary"))
+        summary_preview = (
+            _truncate_release_summary(explicit_summary)
+            or _truncate_release_summary(full_notes)
+            or (_truncate_release_summary(status_message) if avail else None)
+        )
         return cls(
             item_id=item_id,
             name=str(raw.get("name") or raw.get("title") or item_id),
@@ -205,15 +210,14 @@ class UpdateStoreItem:
             update_available=avail,
             in_progress=bool(raw.get("in_progress", False)),
             progress=progress,
-            release_summary=(
-                _opt_str(
-                    raw.get("release_summary")
-                    or raw.get("release_notes")
-                    or raw.get("summary")
-                )
-                or (status_message if avail else None)
+            release_summary=summary_preview,
+            release_notes=full_notes or explicit_summary,
+            release_url=_normalize_release_url(
+                _opt_str(raw.get("release_url")), full_notes or explicit_summary
             ),
-            release_url=_normalize_release_url(_opt_str(raw.get("release_url"))),
+            target_device_id=_opt_str(raw.get("device_id")),
+            target_device_name=_opt_str(raw.get("device_name")),
+            target_device_platform=_opt_str(raw.get("device_platform")),
             package_name=_opt_str(raw.get("package_name") or raw.get("package")),
             installed=installed,
             enabled=enabled,
