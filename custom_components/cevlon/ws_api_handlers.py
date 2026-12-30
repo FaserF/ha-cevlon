@@ -23,6 +23,7 @@ from .remote_settings_relay import (
     list_fleet_devices,
     register_ui_subscriber,
 )
+from .ws_api_mesh import UI_MESH_WS_HANDLERS
 from .ws_sync import async_load_ambient_settings, async_save_ambient_settings
 
 
@@ -412,8 +413,6 @@ def ws_ui_remote_settings_subscribe(
     connection.subscriptions[msg["id"]] = cleanup
     connection.send_result(msg["id"], {"ok": True, "devices": list_fleet_devices(hass)})
 
-
-from .ws_api_mesh import UI_MESH_WS_HANDLERS
 
 UI_WS_HANDLERS = (
     ws_devices_snapshot,
