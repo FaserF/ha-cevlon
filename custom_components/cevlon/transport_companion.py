@@ -7,11 +7,12 @@ import base64
 import binascii
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import aiohttp
 
+from .companion_endpoints import build_companion_urls, parse_hosts_input
 from .const import DEFAULT_COMPANION_PORT, DEFAULT_REQUEST_TIMEOUT, MAX_WS_FRAME_BYTES
 from .exceptions import (
     CannotConnect,
@@ -76,7 +77,7 @@ class CompanionClient(CompanionQaMixin):
     def __init__(
         self,
         session: aiohttp.ClientSession,
-        host: str,
+        host: str | Sequence[str],
         port: int = DEFAULT_COMPANION_PORT,
         token: str | None = None,
         *,
@@ -84,7 +85,8 @@ class CompanionClient(CompanionQaMixin):
         on_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self._session = session
-        self.host = host
+        self._hosts = parse_hosts_input(host)
+        self._active_idx = 0
         self.port = port
         self.token = token
         self.use_tls = use_tls
@@ -95,18 +97,37 @@ class CompanionClient(CompanionQaMixin):
         self._closing = False
 
     @property
+    def host(self) -> str:
+        """Return the currently active endpoint."""
+        return self._hosts[self._active_idx] if self._hosts else ""
+
+    @property
+    def hosts(self) -> list[str]:
+        """Return all configured endpoints."""
+        return list(self._hosts)
+
+    @property
     def connected(self) -> bool:
         """Return True if the persistent /ws connection is live."""
         return self._connected and self._ws is not None and not self._ws.closed
 
+    def _urls_for(self, idx: int) -> tuple[str, str]:
+        ep = self._hosts[idx] if self._hosts else ""
+        return build_companion_urls(ep, self.port, self.use_tls, self.token)
+
+    def _candidate_indices(self) -> list[int]:
+        n = len(self._hosts)
+        if n <= 1:
+            return [0] if n == 1 else []
+        return [(self._active_idx + offset) % n for offset in range(n)]
+
     @property
     def _base_url(self) -> str:
-        return f"{'https' if self.use_tls else 'http'}://{self.host}:{self.port}"
+        return self._urls_for(self._active_idx)[0]
 
     @property
     def _ws_url(self) -> str:
-        token_q = f"?token={self.token}" if self.token else ""
-        return f"{'wss' if self.use_tls else 'ws'}://{self.host}:{self.port}/ws{token_q}"
+        return self._urls_for(self._active_idx)[1]
 
     def _headers(self, *, telegram_approved: bool = False) -> dict[str, str]:
         headers = {"Accept": "application/json"}
@@ -130,40 +151,54 @@ class CompanionClient(CompanionQaMixin):
     ) -> Any:
         url = f"{self._base_url}{path}"
         headers = self._headers(telegram_approved=telegram_approved) if auth_required else {"Accept": "application/json"}
-        max_attempts = 2 if method.upper() == "GET" else 1
-        for attempt in range(max_attempts):
-            try:
-                async with self._session.request(
-                    method, url, headers=headers, params=params,
-                    json=json_body, data=raw_bytes,
-                    timeout=aiohttp.ClientTimeout(total=timeout),
-                ) as resp:
-                    if resp.status == 401:
-                        raise InvalidAuth("Companion token rejected")
-                    if resp.status == 403:
-                        _raise_for_403(await resp.text())
-                    if raw_bytes is None and resp.content_type.startswith("image/"):
+        candidates = self._candidate_indices() or [0]
+        multi = len(candidates) > 1
+        req_timeout = aiohttp.ClientTimeout(connect=min(timeout, 3.0), total=timeout) if multi else aiohttp.ClientTimeout(total=timeout)
+        last_err: Exception | None = None
+        for idx in candidates:
+            base_url = self._urls_for(idx)[0]
+            url = f"{base_url}{path}"
+            max_attempts = 2 if method.upper() == "GET" else 1
+            for attempt in range(max_attempts):
+                try:
+                    async with self._session.request(
+                        method, url, headers=headers, params=params,
+                        json=json_body, data=raw_bytes, timeout=req_timeout,
+                    ) as resp:
+                        if resp.status == 401:
+                            raise InvalidAuth("Companion token rejected")
+                        if resp.status == 403:
+                            _raise_for_403(await resp.text())
+                        if raw_bytes is None and resp.content_type.startswith("image/"):
+                            if resp.status >= 400:
+                                raise CannotConnect(f"Screenshot HTTP {resp.status}")
+                            self._active_idx = idx
+                            return await resp.read()
+                        if resp.status == 404:
+                            self._active_idx = idx
+                            return None
+                        text = await resp.text()
                         if resp.status >= 400:
-                            raise CannotConnect(f"Screenshot HTTP {resp.status}")
-                        return await resp.read()
-                    if resp.status == 404:
-                        return None
-                    text = await resp.text()
-                    if resp.status >= 400:
-                        raise CannotConnect(f"HTTP {resp.status}: {text[:160]}")
-                    return json.loads(text) if text else {}
-            except (InvalidAuth, PrivilegedActionDisabled, CannotConnect):
-                raise
-            except aiohttp.ServerDisconnectedError as err:
-                if attempt + 1 < max_attempts:
-                    continue
-                raise CannotConnect(f"Server disconnected on {path}") from err
-            except TimeoutError as err:
-                raise CommandTimeout(f"Companion timeout on {path}") from err
-            except aiohttp.ClientError as err:
-                raise CannotConnect(f"Companion unreachable at {url}: {err}") from err
-            except json.JSONDecodeError as err:
-                raise CannotConnect(f"Invalid JSON from Companion {path}") from err
+                            raise CannotConnect(f"HTTP {resp.status}: {text[:160]}")
+                        self._active_idx = idx
+                        return json.loads(text) if text else {}
+                except (InvalidAuth, PrivilegedActionDisabled, CannotConnect):
+                    raise
+                except aiohttp.ServerDisconnectedError as err:
+                    if attempt + 1 < max_attempts:
+                        continue
+                    last_err = CannotConnect(f"Server disconnected on {path}")
+                    last_err.__cause__ = err
+                except TimeoutError as err:
+                    last_err = CommandTimeout(f"Companion timeout on {path}")
+                    last_err.__cause__ = err
+                except aiohttp.ClientError as err:
+                    last_err = CannotConnect(f"Companion unreachable at {url}: {err}")
+                    last_err.__cause__ = err
+                except json.JSONDecodeError as err:
+                    raise CannotConnect(f"Invalid JSON from Companion {path}") from err
+                break
+        raise last_err or CannotConnect(f"Companion unreachable on {path}")
 
     async def _req_dict(self, method: str, path: str, default: dict[str, Any] | None = None, **kw: Any) -> dict[str, Any]:
         data = await self._request(method, path, **kw)
@@ -396,45 +431,6 @@ class CompanionClient(CompanionQaMixin):
     async def async_export_backup(self) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/export", json_body={}, timeout=60)
     async def async_restore_backup(self, payload: dict[str, Any]) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/backup/restore", json_body=payload, timeout=60)
 
-    # --- TCL TV native controls ---
-
-    async def async_get_tcl_state(self) -> dict[str, Any]:
-        return await self._req_dict("GET", "/api/v1/tv/tcl/state")
-
-    async def async_set_tcl_audio_only(self, enabled: bool | None = None) -> dict[str, Any]:
-        body: dict[str, Any] = {} if enabled is None else {"enabled": bool(enabled)}
-        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_only", json_body=body)
-
-    async def async_set_tcl_audio_output(self, output: str) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_output", json_body={"output": str(output)})
-
-    async def async_open_tcl_settings(self, section: str = "main") -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/tv/tcl/settings", json_body={"section": str(section)})
-
-    async def async_get_tcl_audit(self) -> dict[str, Any]:
-        return await self._req_dict("GET", "/api/v1/tv/tcl/audit")
-
-    async def async_apply_tcl_optimization(self, item_id: str = "all") -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/tv/tcl/optimize", json_body={"id": str(item_id)})
-
-    async def async_mesh_activity(self) -> dict[str, Any]:
-        return await self._req_dict("GET", "/api/v1/mesh/activity")
-
-    async def async_mesh_connect_command(self, command: dict[str, Any]) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/mesh/connect", json_body=command)
-
-    async def async_mesh_handoff(self, envelope: dict[str, Any]) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/mesh/handoff", json_body=envelope)
-
-    async def async_mesh_file_drop(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/mesh/file", json_body=payload, timeout=30)
-
-    async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
-        return await self._req_dict("POST", "/api/v1/updates/install", json_body={"id": item_id, **({"version": version} if version else {})}, timeout=60)
-
-    async def async_list_debloat(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/debloat")
-    async def async_debloat_package(self, package_name: str, *, undo: bool = False, telegram_approved: bool = False) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply", json_body={"packages": [package_name]}, telegram_approved=telegram_approved)
-
     async def async_install_apk_from_url(self, url: str, *, telegram_approved: bool = False) -> dict[str, Any]:
         if url.startswith(("http://", "https://")):
             async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=120)) as dl:
@@ -470,26 +466,31 @@ class CompanionClient(CompanionQaMixin):
     async def _ws_loop(self) -> None:
         backoff = 2.0
         while not self._closing:
-            try:
-                async with self._session.ws_connect(self._ws_url, headers=self._headers(), heartbeat=30.0, max_msg_size=MAX_WS_FRAME_BYTES) as ws:
-                    self._ws, self._connected, backoff = ws, True, 2.0
-                    async for msg in ws:
-                        if msg.type == aiohttp.WSMsgType.TEXT:
-                            try:
-                                event = json.loads(msg.data)
-                            except json.JSONDecodeError:
-                                continue
-                            if isinstance(event, dict) and self._on_event is not None:
-                                self._on_event(event)
-                        elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
-                            break
-            except asyncio.CancelledError:
-                break
-            except (aiohttp.ClientError, TimeoutError, OSError) as err:
-                _LOGGER.debug("Companion WS %s reconnecting after: %s", self.host, err)
-            finally:
-                self._connected = False
-                self._ws = None
+            candidates = self._candidate_indices() or [0]
+            multi = len(candidates) > 1
+            for idx in candidates:
+                if self._closing:
+                    break
+                ws_url = self._urls_for(idx)[1]
+                try:
+                    async with self._session.ws_connect(ws_url, headers=self._headers(), heartbeat=30.0, max_msg_size=MAX_WS_FRAME_BYTES, timeout=aiohttp.ClientWSTimeout(ws_close=5.0) if multi else aiohttp.ClientWSTimeout()) as ws:
+                        self._active_idx, self._ws, self._connected, backoff = idx, ws, True, 2.0
+                        async for msg in ws:
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                try:
+                                    event = json.loads(msg.data)
+                                except json.JSONDecodeError:
+                                    continue
+                                if isinstance(event, dict) and self._on_event is not None:
+                                    self._on_event(event)
+                            elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
+                                break
+                except asyncio.CancelledError:
+                    return
+                except (aiohttp.ClientError, TimeoutError, OSError) as err:
+                    _LOGGER.debug("Companion WS %s failed: %s", ws_url, err)
+                finally:
+                    self._connected, self._ws = False, None
             if not self._closing:
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2.0, 60.0)

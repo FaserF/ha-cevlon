@@ -122,3 +122,42 @@ class CompanionQaMixin:
             timeout=20,
             telegram_approved=telegram_approved,
         )
+
+    # --- TCL TV native controls & mesh helpers ---
+
+    async def async_get_tcl_state(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/tv/tcl/state")
+
+    async def async_set_tcl_audio_only(self, enabled: bool | None = None) -> dict[str, Any]:
+        body: dict[str, Any] = {} if enabled is None else {"enabled": bool(enabled)}
+        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_only", json_body=body)
+
+    async def async_set_tcl_audio_output(self, output: str) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/audio_output", json_body={"output": str(output)})
+
+    async def async_open_tcl_settings(self, section: str = "main") -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/settings", json_body={"section": str(section)})
+
+    async def async_get_tcl_audit(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/tv/tcl/audit")
+
+    async def async_apply_tcl_optimization(self, item_id: str = "all") -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/tv/tcl/optimize", json_body={"id": str(item_id)})
+
+    async def async_mesh_activity(self) -> dict[str, Any]:
+        return await self._req_dict("GET", "/api/v1/mesh/activity")
+
+    async def async_mesh_connect_command(self, command: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/connect", json_body=command)
+
+    async def async_mesh_handoff(self, envelope: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/handoff", json_body=envelope)
+
+    async def async_mesh_file_drop(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/mesh/file", json_body=payload, timeout=30)
+
+    async def async_install_update(self, item_id: str, version: str | None = None) -> dict[str, Any]:
+        return await self._req_dict("POST", "/api/v1/updates/install", json_body={"id": item_id, **({"version": version} if version else {})}, timeout=60)
+
+    async def async_list_debloat(self) -> dict[str, Any]: return await self._req_dict("GET", "/api/v1/debloat")
+    async def async_debloat_package(self, package_name: str, *, undo: bool = False, telegram_approved: bool = False) -> dict[str, Any]: return await self._req_dict("POST", "/api/v1/debloat/undo" if undo else "/api/v1/debloat/apply", json_body={"packages": [package_name]}, telegram_approved=telegram_approved)

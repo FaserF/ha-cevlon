@@ -27,6 +27,7 @@ from .auth_manager import (
     build_provision_payload,
     generate_device_secret,
 )
+from .companion_endpoints import parse_hosts_input, resolve_entry_hosts
 from .config_flow_media_hub import MediaHubFlowMixin
 from .config_flow_options import SmartHomeLauncherOptionsFlow
 from .const import (
@@ -37,6 +38,7 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_DEVICE_SECRET,
     CONF_HOST,
+    CONF_HOSTS,
     CONF_MQTT_TOPIC_PREFIX,
     CONF_PANEL_ENABLED,
     CONF_PORT,
@@ -79,7 +81,7 @@ __all__ = [
 class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
     """Multi-mode config flow for Cevlon, stock Android TVs, and Media Hub."""
 
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self) -> None:
         self._discovered_host: str | None = None
@@ -256,11 +258,11 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
         """Pair with Cevlon Companion (:8765) & mint zero-copy HA token."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            host = str(user_input[CONF_HOST]).strip()
+            hosts = parse_hosts_input(user_input.get(CONF_HOSTS))
             port = int(user_input.get(CONF_PORT, DEFAULT_COMPANION_PORT))
             pin = str(user_input.get("pin", "")).strip()
             session = async_get_clientsession(self.hass)
-            client = CompanionClient(session, host, port)
+            client = CompanionClient(session, hosts, port)
             try:
                 info = await client.async_get_info()
                 device_id = str(
@@ -272,7 +274,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
                     user_input.get(CONF_DEVICE_NAME)
                     or info.get("device_name")
                     or info.get("name")
-                    or host
+                    or (hosts[0] if hosts else "")
                 )
                 device_class = str(
                     info.get("device_class")
@@ -314,7 +316,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
                     title=device_name,
                     data={
                         CONF_SETUP_MODE: SETUP_MODE_COMPANION,
-                        CONF_HOST: host,
+                        CONF_HOSTS: hosts,
                         CONF_PORT: port,
                         CONF_DEVICE_ID: device_id,
                         CONF_DEVICE_NAME: device_name,
@@ -337,7 +339,7 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_HOST, default=self._discovered_host or ""): str,
+                vol.Required(CONF_HOSTS, default=self._discovered_host or ""): str,
                 vol.Optional(CONF_PORT, default=self._discovered_port): int,
                 vol.Required("pin"): str,
                 vol.Optional(
@@ -458,25 +460,22 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Update host/port for an existing config entry."""
+        """Update endpoints/port for an existing config entry."""
         entry = self._get_reconfigure_entry()
         if user_input is not None:
-            return self.async_update_reload_and_abort(
-                entry,
-                data_updates={
-                    CONF_HOST: str(user_input[CONF_HOST]).strip(),
-                    CONF_PORT: int(user_input.get(CONF_PORT, DEFAULT_COMPANION_PORT)),
-                },
-            )
+            hosts = parse_hosts_input(user_input.get(CONF_HOSTS))
+            new_data = {k: v for k, v in entry.data.items() if k != CONF_HOST}
+            new_data[CONF_HOSTS] = hosts
+            new_data[CONF_PORT] = int(user_input.get(CONF_PORT, DEFAULT_COMPANION_PORT))
+            return self.async_update_reload_and_abort(entry, data=new_data)
+        current_hosts = ", ".join(resolve_entry_hosts(entry.data))
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=cast(
                 Any,
                 vol.Schema(
                     {
-                        vol.Required(
-                            CONF_HOST, default=entry.data.get(CONF_HOST, "")
-                        ): str,
+                        vol.Required(CONF_HOSTS, default=current_hosts): str,
                         vol.Optional(
                             CONF_PORT,
                             default=int(

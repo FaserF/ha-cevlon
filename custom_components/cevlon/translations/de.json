@@ -17,13 +17,13 @@
         "title": "Cevlon Companion koppeln",
         "description": "Gib Host und den 6-stelligen Pairing-Code vom Gerät ein.",
         "data": {
-          "host": "Host oder IP-Adresse",
+          "hosts": "Hosts oder URLs (kommagetrennt)",
           "port": "Companion-Port",
           "pin": "Pairing-PIN",
           "device_name": "Gerätename"
         },
         "data_description": {
-          "host": "Hostname oder lokale IP-Adresse des Cevlon Geräts.",
+          "hosts": "Kommagetrennte LAN-IP, Tailscale-IP, host:port oder https://-URLs in Prioritätsreihenfolge.",
           "port": "TCP-Port des Cevlon Companion-Dienstes (Standard: 8765).",
           "pin": "6-stellige Pairing-PIN, die aktuell auf dem Gerätebildschirm angezeigt wird.",
           "device_name": "Anzeigename für dieses Gerät in Home Assistant."
@@ -78,11 +78,11 @@
       "reconfigure": {
         "title": "Geräteverbindung anpassen",
         "data": {
-          "host": "Host oder IP-Adresse",
+          "hosts": "Hosts oder URLs (kommagetrennt)",
           "port": "Companion-Port"
         },
         "data_description": {
-          "host": "Aktualisierter Hostname oder lokale IP-Adresse des Geräts.",
+          "hosts": "Kommagetrennte LAN-IP, Tailscale-IP, host:port oder https://-URLs mit Sticky-Failover.",
           "port": "Aktualisierter TCP-Port des Companion-Dienstes (Standard: 8765)."
         }
       },

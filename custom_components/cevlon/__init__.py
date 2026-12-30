@@ -16,11 +16,13 @@ from .ambient_agy_bridge import register_ambient_agy_bridge
 from .ambient_api import async_register_ambient_http_view
 from .ambilight_sync import AmbilightSyncCoordinator
 from .auth_manager import async_revoke_device_token
+from .companion_endpoints import endpoint_hostname, resolve_entry_hosts
 from .const import (
     CONF_API_KEY,
     CONF_COMPANION_TOKEN,
     CONF_DEVICE_ID,
     CONF_HOST,
+    CONF_HOSTS,
     CONF_MQTT_TOPIC_PREFIX,
     CONF_PORT,
     CONF_REFRESH_TOKEN_ID,
@@ -160,6 +162,23 @@ async def _async_setup_media_hub_entry(hass: HomeAssistant, entry: ConfigEntry) 
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate v1 entries (single ``CONF_HOST``) to v2 (multi-host ``CONF_HOSTS``)."""
+    if entry.version >= 2:
+        return True
+    mode = str(entry.data.get(CONF_SETUP_MODE, SETUP_MODE_COMPANION))
+    if mode not in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):
+        data = dict(entry.data)
+        hosts = resolve_entry_hosts(data)
+        if hosts:
+            data[CONF_HOSTS] = hosts
+        data.pop(CONF_HOST, None)
+        hass.config_entries.async_update_entry(entry, data=data, version=2)
+    else:
+        hass.config_entries.async_update_entry(entry, version=2)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Cevlon (device or Media Hub) from a config entry."""
     _init_logging(hass, entry)
@@ -168,7 +187,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if mode in (SETUP_MODE_MEDIA_HUB, SETUP_MODE_MEDIA_HUB_COMPANION):
         return await _async_setup_media_hub_entry(hass, entry)
 
-    host = str(entry.data.get(CONF_HOST, ""))
+    hosts = resolve_entry_hosts(entry.data)
+    primary_host = endpoint_hostname(hosts[0]) if hosts else ""
     device_id = str(entry.data.get(CONF_DEVICE_ID, entry.entry_id))
     port = int(entry.data.get(CONF_PORT, DEFAULT_COMPANION_PORT))
     topic_prefix = str(entry.data.get(CONF_MQTT_TOPIC_PREFIX, DEFAULT_MQTT_TOPIC_PREFIX))
@@ -183,13 +203,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         session = async_get_clientsession(hass)
         companion = CompanionClient(
             session,
-            host,
+            hosts,
             port,
             token=entry.data.get(CONF_COMPANION_TOKEN),
         )
-        remote_v2 = AndroidTvRemoteTransport(hass, host, device_id=device_id)
+        remote_v2 = AndroidTvRemoteTransport(hass, primary_host, device_id=device_id)
     elif mode in (SETUP_MODE_REMOTE_V2, SETUP_MODE_ADB):
-        remote_v2 = AndroidTvRemoteTransport(hass, host, device_id=device_id)
+        remote_v2 = AndroidTvRemoteTransport(hass, primary_host, device_id=device_id)
 
     mqtt_transport = MqttTransport(hass, device_id, topic_prefix=topic_prefix)
     hub = TransportHub(

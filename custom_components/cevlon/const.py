@@ -57,6 +57,7 @@ SETUP_MODE_MEDIA_HUB_COMPANION: Final = "media_hub_companion"
 
 # Config Entry keys
 CONF_HOST: Final = "host"
+CONF_HOSTS: Final = "hosts"
 CONF_PORT: Final = "port"
 CONF_DEVICE_ID: Final = "device_id"
 CONF_DEVICE_NAME: Final = "device_name"
