@@ -305,18 +305,25 @@ class SmartHomeLauncherAppUpdateEntity(
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
+        companion = self.coordinator.hub.companion
+        if companion is not None and companion.token:
+            try:
+                resp = await companion.async_install_update(self._item_id, version)
+            except CannotConnect:
+                resp = None
+            else:
+                if isinstance(resp, dict) and resp.get("ok") is False:
+                    raise HomeAssistantError(
+                        str(resp.get("error") or "Update install failed")
+                    )
+                await self.coordinator.async_request_refresh()
+                return
         mqtt = getattr(self.coordinator.hub, "mqtt", None)
         if mqtt is not None and mqtt.connected:
             await mqtt.async_install_update(self._item_id)
             await self.coordinator.async_request_refresh()
             return
-        companion = self.coordinator.hub.companion
-        if companion is None or not companion.token:
-            raise CannotConnect("MQTT or Companion transport required to install updates")
-        resp = await companion.async_install_update(self._item_id, version)
-        if isinstance(resp, dict) and resp.get("ok") is False:
-            raise HomeAssistantError(str(resp.get("error") or "Update install failed"))
-        await self.coordinator.async_request_refresh()
+        raise CannotConnect("Companion or MQTT transport required to install updates")
 
 
 class MediaHubExtensionUpdateEntity(UpdateEntity):
