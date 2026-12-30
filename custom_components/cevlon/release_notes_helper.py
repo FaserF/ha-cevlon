@@ -28,6 +28,10 @@ _STUB_CHANGELOG_RE = re.compile(
     re.IGNORECASE,
 )
 _ONLY_URL_RE = re.compile(r"^\s*[-*]?\s*https?://\S+\s*$")
+_ANDROID_FLAVOR_SUFFIX_RE = re.compile(
+    r"-(?:full|minimal|foss|play|arm64(?:-v8a)?|armeabi-v7a|x86_64|universal|release|debug)$",
+    re.IGNORECASE,
+)
 
 _CACHE_TTL_OK_SEC = 3600.0
 _CACHE_TTL_ERR_SEC = 300.0
@@ -90,6 +94,15 @@ def is_stub_changelog(notes: str | None) -> bool:
     if len(stripped) >= 240:
         return False
     return bool(_STUB_CHANGELOG_RE.search(stripped) or _ONLY_URL_RE.match(stripped))
+
+
+def strip_android_flavor_suffix(version: str) -> str:
+    """Strip trailing Android flavor/ABI suffix when the base version contains a digit."""
+    cleaned = version.strip()
+    base = _ANDROID_FLAVOR_SUFFIX_RE.sub("", cleaned)
+    if base != cleaned and any(ch.isdigit() for ch in base):
+        return base
+    return cleaned
 
 
 def truncate_release_summary(text: str | None, max_len: int = 255) -> str | None:

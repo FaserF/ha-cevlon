@@ -31,6 +31,7 @@ from custom_components.cevlon.const import (
     CONF_DEVICE_NAME,
     CONF_DEVICE_SECRET,
     CONF_HOST,
+    CONF_HOSTS,
     CONF_PORT,
     CONF_REFRESH_TOKEN_ID,
     CONF_SETUP_MODE,
@@ -193,7 +194,7 @@ async def test_setup_unload_and_privileged_gate(hass: HomeAssistant) -> None:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert hass.states.get("update.test_tv_smarttube_update") is not None
+        assert hass.states.get("update.test_tv_smarttube") is not None
         assert hass.states.get("update.test_tv_ha_fleet_update_test") is None
 
         with pytest.raises(PrivilegedActionDisabled):
@@ -248,7 +249,7 @@ async def test_config_flow_companion_pairing(hass: HomeAssistant) -> None:
         assert res2["type"] == FlowResultType.FORM
         res3 = await hass.config_entries.flow.async_configure(
             res2["flow_id"],
-            {CONF_HOST: "192.0.2.20", CONF_PORT: 8765, "pin": "123456"},
+            {CONF_HOSTS: "192.0.2.20", CONF_PORT: 8765, "pin": "123456"},
         )
         assert res3["type"] == FlowResultType.CREATE_ENTRY
         assert res3["title"] == "Demo TV"

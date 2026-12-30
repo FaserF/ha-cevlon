@@ -15,6 +15,7 @@ from custom_components.cevlon.release_notes_helper import (
     is_stub_changelog,
     normalize_release_url,
     parse_jellyfin_target,
+    strip_android_flavor_suffix,
     truncate_release_summary,
 )
 from custom_components.cevlon.update import SmartHomeLauncherAppUpdateEntity
@@ -150,3 +151,36 @@ def test_stub_changelog_triggers_cached_github_fetch() -> None:
     assert first == "## What's Changed\n* fix: atomic migration"
     assert second == first
     assert fake_session.get.call_count == 1
+
+
+def test_strip_android_flavor_suffix_and_version_is_newer() -> None:
+    assert strip_android_flavor_suffix("2026.12.6-full") == "2026.12.6"
+    assert strip_android_flavor_suffix("2026.12.6-MINIMAL") == "2026.12.6"
+    assert strip_android_flavor_suffix("1.2.3-arm64-v8a") == "1.2.3"
+    assert strip_android_flavor_suffix("1.2.3-beta.1") == "1.2.3-beta.1"
+    assert strip_android_flavor_suffix("v-full") == "v-full"
+
+    item = UpdateStoreItem.from_dict(
+        {
+            "id": "home_assistant_app",
+            "name": "Home Assistant Companion",
+            "source": "github",
+            "installed_version": "2026.12.6-full",
+            "latest_version": "2026.12.6",
+        }
+    )
+    assert item is not None
+    coord = SimpleNamespace(
+        data=LauncherState(
+            device_id="pixel_10_pro",
+            device_name="Pixel 10 Pro",
+            online=True,
+            updates={"home_assistant_app": item},
+        ),
+        config_entry=SimpleNamespace(entry_id="e1"),
+    )
+    entity = SmartHomeLauncherAppUpdateEntity(cast(Any, coord), "home_assistant_app")
+    assert entity.version_is_newer("2026.12.6", "2026.12.6-full") is False
+    assert entity.version_is_newer("2026.12.6", "2026.12.3-full") is True
+    assert entity.version_is_newer("2026.12.6", "2026.12.6-minimal") is False
+    assert entity.version_is_newer("1.2.3", "1.2.3-beta.1") is True

@@ -30,6 +30,7 @@ from .release_notes_helper import (
     extract_github_release_ref,
     is_stub_changelog,
     parse_jellyfin_target,
+    strip_android_flavor_suffix,
     truncate_release_summary,
 )
 from .self_update_base import async_setup_self_update
@@ -268,6 +269,15 @@ class SmartHomeLauncherAppUpdateEntity(
         if not item.update_available:
             return inst or item.latest_version
         return item.latest_version or inst
+
+    def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
+        """Ignore Android flavor/ABI suffixes when comparing release versions."""
+        if self._has_structured_updates:
+            return super().version_is_newer(latest_version, installed_version)
+        return super().version_is_newer(
+            strip_android_flavor_suffix(latest_version),
+            strip_android_flavor_suffix(installed_version),
+        )
 
     @property
     def in_progress(self) -> bool:
