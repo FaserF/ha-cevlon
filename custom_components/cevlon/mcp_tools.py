@@ -367,7 +367,7 @@ def build_launcher_mcp_core(hass: HomeAssistant) -> McpServerCore:
             return {"ok": False, "error": err}
         res = await comp.run_shell(
             str(args["command"]),
-            shell="powershell",
+            "powershell",
             timeout_seconds=int(args.get("timeout_seconds", 30)),
             telegram_approved=bool(args.get("telegram_approved", False)),
         )

@@ -264,7 +264,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         comp = _require_companion(_resolve_coordinator(hass, call.data.get("entry_id")), "run_powershell")
         return await comp.run_shell(
             str(call.data["command"]),
-            shell="powershell",
+            "powershell",
             timeout_seconds=int(call.data.get("timeout_seconds", 30)),
             telegram_approved=bool(call.data.get("telegram_approved", False)),
         )
@@ -273,7 +273,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         comp = _require_companion(_resolve_coordinator(hass, call.data.get("entry_id")), "run_shell")
         return await comp.run_shell(
             str(call.data["command"]),
-            shell=str(call.data.get("shell", "shell")),
+            str(call.data.get("shell", "shell")),
             timeout_seconds=int(call.data.get("timeout_seconds", 30)),
             telegram_approved=bool(call.data.get("telegram_approved", False)),
         )
