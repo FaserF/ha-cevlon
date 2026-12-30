@@ -227,6 +227,15 @@
           "mcp_api_token": "Bearer token protecting the MCP endpoint; generated automatically when left empty while enabled.",
           "mcp_read_only": "Restrict MCP clients to read-only inspection tools without mutating device state.",
           "sync_excluded_entities": "Comma- or newline-separated entity IDs or wildcard patterns (* and ?) excluded from sync and alerts."
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     }
@@ -263,6 +272,10 @@
           }
         }
       }
+    },
+    "addon_stopped": {
+      "title": "Paired add-on {addon_name} is {state}",
+      "description": "The paired Home Assistant add-on **{addon_name}** (`{addon_slug}`) is currently **{state}**. This integration stays configured safely and resumes automatically once the add-on is started in **Settings → Add-ons**."
     }
   },
   "entity": {
