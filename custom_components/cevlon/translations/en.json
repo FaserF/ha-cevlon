@@ -234,6 +234,9 @@
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional fine-grained or classic GitHub token to raise API rate limits for update checks (5,000 req/h). Leave empty to use HA Sentinel's shared connection or anonymous access."
             }
           }
         }
