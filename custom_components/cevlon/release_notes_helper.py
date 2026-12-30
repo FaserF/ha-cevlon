@@ -24,7 +24,7 @@ _GH_TAG_URL_RE = re.compile(
     re.IGNORECASE,
 )
 _STUB_CHANGELOG_RE = re.compile(
-    r"see\s+(?:the\s+)?full\s+changelog|full\s+changelog\s+at|changelog\s+at\s+\[?github",
+    r"see\s+(?:the\s+)?full\s+changelog|full\s+changelog\s+at|changelog\s+at\s+\[?github|^\s*see\s+https?://\S+\s*$|see\s+(?:the\s+)?releases?\b",
     re.IGNORECASE,
 )
 _ONLY_URL_RE = re.compile(r"^\s*[-*]?\s*https?://\S+\s*$")

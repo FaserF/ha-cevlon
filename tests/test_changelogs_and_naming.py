@@ -105,6 +105,7 @@ def test_jellyfin_device_grouping_and_url_normalization() -> None:
 def test_stub_changelog_triggers_cached_github_fetch() -> None:
     stub = "- See the full changelog at [GitHub](https://github.com/intro-skipper/intro-skipper/releases/tag/12.0/v12.0.8.0)"
     assert is_stub_changelog(stub) is True
+    assert is_stub_changelog("See https://github.com/GeiserX/whisper-subs/releases") is True
     assert is_stub_changelog("") is True
     assert is_stub_changelog("Real release notes\n- Fix A\n- Fix B") is False
     assert extract_github_release_ref(
