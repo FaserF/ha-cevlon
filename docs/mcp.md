@@ -1,14 +1,16 @@
-# Smart Home Launcher MCP Server (`/api/smarthome_launcher/mcp`)
+---
+title: Cevlon MCP Server
+---
 
-`ha-smarthome-launcher` exposes an **opt-in** stateless Streamable HTTP MCP server (`faserf-ha-templates`, JSON-RPC 2.0) for device discovery and control across TV, mobile, and desktop clients.
+`ha-cevlon` exposes an **opt-in** stateless Streamable HTTP MCP server at `/api/cevlon/mcp` (`faserf-ha-templates`, JSON-RPC 2.0) for device discovery and control across TV, mobile, and desktop clients.
 
 ## Configuration (Opt-In)
 
-Open **Settings → Devices & Services → Smart Home Launcher → Configure**:
+Open **Settings → Devices & Services → Cevlon → Configure**:
 
 | Option | Default | Description |
 | :--- | :--- | :--- |
-| `mcp_enabled` | `false` | Enables `/api/smarthome_launcher/mcp` (HTTP `404` when disabled). |
+| `mcp_enabled` | `false` | Enables `/api/cevlon/mcp` (HTTP `404` when disabled). |
 | `mcp_api_token` | `""` | Dedicated Bearer / `?token=` secret (auto-generated when enabled if blank). |
 | `mcp_read_only` | `false` | Hides and blocks all mutating tools. |
 
