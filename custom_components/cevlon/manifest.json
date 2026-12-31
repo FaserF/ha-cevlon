@@ -40,6 +40,7 @@
   "version": "0.1.6-dev0",
   "zeroconf": [
     "_androidtvremote2._tcp.local.",
+    "_cevlon-hub._tcp.local.",
     "_faserf-launcher._tcp.local.",
     "_faserf-tv._tcp.local.",
     {

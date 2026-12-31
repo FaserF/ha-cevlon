@@ -241,7 +241,10 @@ class SmartHomeLauncherConfigFlow(MediaHubFlowMixin, ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
         self.context["title_placeholders"] = {"name": self._discovered_name}
-        if "_revera-hub._tcp" in discovery_info.type:
+        if (
+            "_cevlon-hub._tcp" in discovery_info.type
+            or "_revera-hub._tcp" in discovery_info.type
+        ):
             await self.async_set_unique_id(f"media_hub_{host}_{self._discovered_port}")
             self._abort_if_unique_id_configured()
             self._pending_mode = SETUP_MODE_MEDIA_HUB
