@@ -82,41 +82,46 @@ class MediaHubApiClient:
         )
 
     async def list_extensions(self) -> dict[str, Any]:
-        """List installed Media Hub extensions."""
-        return await self._request("GET", "/api/v1/extensions")
+        """List installed Media Hub extensions via the unified plugins endpoint."""
+        return await self._request("GET", "/api/v1/plugins")
 
     async def install_extension(
         self, *, ext_id: str | None = None, url: str | None = None
     ) -> dict[str, Any]:
         """Install a Media Hub extension by ID or URL."""
         return await self._request(
-            "POST", "/api/v1/extensions/install", json_body={"id": ext_id, "url": url}
+            "POST",
+            "/api/v1/plugins/install",
+            json_body={"slug": ext_id, "id": ext_id, "url": url, "source_url": url},
         )
 
     async def check_extension_updates(self) -> dict[str, Any]:
-        """Check all configured Media Hub extension repositories for updates."""
-        return await self._request("POST", "/api/v1/extensions/check-updates")
+        """Fetch current Media Hub plugin/extension state including pending updates."""
+        return await self._request("GET", "/api/v1/plugins")
 
     async def update_all_extensions(self) -> dict[str, Any]:
         """Apply all non-escalating pending Media Hub extension updates."""
-        return await self._request("POST", "/api/v1/extensions/update-all")
+        return await self._request("POST", "/api/v1/plugins/all/actions/update-all")
 
     async def approve_extension_update(self, ext_id: str) -> dict[str, Any]:
         """Approve and install a pending update for a Media Hub extension."""
         return await self._request(
-            "POST", f"/api/v1/extensions/{ext_id}/approve-update"
+            "POST",
+            f"/api/v1/plugins/{ext_id}/actions/upgrade",
+            json_body={"approve_escalations": True},
         )
 
     async def toggle_extension(self, ext_id: str, enabled: bool) -> dict[str, Any]:
         """Enable or disable a Media Hub extension."""
-        flag = "true" if enabled else "false"
         return await self._request(
-            "POST", f"/api/v1/extensions/{ext_id}/toggle?enabled={flag}"
+            "POST",
+            f"/api/v1/plugins/{ext_id}/toggle",
+            json_body={"enabled": bool(enabled)},
         )
 
     async def uninstall_extension(self, ext_id: str) -> dict[str, Any]:
         """Uninstall a Media Hub extension."""
-        return await self._request("DELETE", f"/api/v1/extensions/{ext_id}")
+        return await self._request("DELETE", f"/api/v1/plugins/{ext_id}")
 
     async def get_library(self, section: str = "playlists") -> dict[str, Any]:
         """Fetch library section (playlists, liked, etc.)."""

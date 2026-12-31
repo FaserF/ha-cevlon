@@ -126,6 +126,26 @@ async def test_media_hub_client_endpoints_and_errors() -> None:
     assert await client.send_command("play", volume=50, unused=None) == {"ok": True}
     assert await client.list_extensions() == {"ok": True}
     assert await client.install_extension(ext_id="ext-1") == {"ok": True}
+    assert await client.check_extension_updates() == {"ok": True}
+    assert await client.update_all_extensions() == {"ok": True}
+    assert await client.approve_extension_update("ext-1") == {"ok": True}
+    assert await client.toggle_extension("ext-1", False) == {"ok": True}
+    assert await client.uninstall_extension("ext-1") == {"ok": True}
+    calls = [(c.args[0], c.args[1], c.kwargs.get("json")) for c in session.request.call_args_list]
+    assert ("GET", "http://192.0.2.10:8198/api/v1/plugins", None) in calls
+    assert (
+        "POST",
+        "http://192.0.2.10:8198/api/v1/plugins/install",
+        {"slug": "ext-1", "id": "ext-1", "url": None, "source_url": None},
+    ) in calls
+    assert ("POST", "http://192.0.2.10:8198/api/v1/plugins/all/actions/update-all", None) in calls
+    assert (
+        "POST",
+        "http://192.0.2.10:8198/api/v1/plugins/ext-1/actions/upgrade",
+        {"approve_escalations": True},
+    ) in calls
+    assert ("POST", "http://192.0.2.10:8198/api/v1/plugins/ext-1/toggle", {"enabled": False}) in calls
+    assert ("DELETE", "http://192.0.2.10:8198/api/v1/plugins/ext-1", None) in calls
     assert await client.get_library("liked") == {"ok": True}
     assert await client.search("song", limit=5) == {"ok": True}
     assert await client.cast_play("cast-1", "Track") == {"ok": True}
