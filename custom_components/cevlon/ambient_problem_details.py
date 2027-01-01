@@ -57,21 +57,25 @@ def _extract_attr_detail(attrs: dict[str, Any]) -> str:
                 f"{len(items)} {label}: {joined}" if joined else f"{len(items)} {label}"
             )
     for key in _DETAIL_ATTR_KEYS:
-        val = attrs.get(key)
-        if isinstance(val, list):
-            parts = [p for p in (_sanitize(x) for x in val) if p][:2]
+        raw_val = attrs.get(key)
+        if isinstance(raw_val, list):
+            parts = [p for p in (_sanitize(x) for x in raw_val) if p][:2]
             if parts:
                 return " · ".join(parts)
-        elif isinstance(val, str):
-            txt = _sanitize(val)
+        elif isinstance(raw_val, str):
+            txt = _sanitize(raw_val)
             if txt:
                 return txt
-    count = attrs.get("count")
-    if isinstance(count, (int, float)) and not isinstance(count, bool) and count > 0:
+    raw_count = attrs.get("count")
+    if (
+        isinstance(raw_count, (int, float))
+        and not isinstance(raw_count, bool)
+        and raw_count > 0
+    ):
         age = attrs.get("age_minutes")
         if isinstance(age, (int, float)) and not isinstance(age, bool) and age > 0:
-            return f"{int(count)} offen ({int(age)}m)"
-        return f"{int(count)} offen"
+            return f"{int(raw_count)} offen ({int(age)}m)"
+        return f"{int(raw_count)} offen"
     return ""
 
 
