@@ -9,6 +9,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from .ambient_privacy import is_blocked_on_tv, is_sensitive_finance_text
+
 MAX_STATUS_PILLS = 4
 COMMUTE_HOURS = frozenset({6, 7, 8, 9, 16, 17, 18, 19})
 _URGENT_TIERS = frozenset({"urgent", "critical"})
@@ -362,15 +364,21 @@ def build_spotlight_stage(
             "weather_warning"
             if ("WARN" in cat or "WETTER" in cat)
             else (
-                "commute"
-                if ("COMMUTE" in cat or "TRANSIT" in cat)
+                "smarthome_alert"
+                if "ALERT" in cat
                 else (
-                    "calendar"
-                    if "CALENDAR" in cat
-                    else ("news" if "NEWS" in cat else "ai_briefing")
+                    "commute"
+                    if ("COMMUTE" in cat or "TRANSIT" in cat)
+                    else (
+                        "calendar"
+                        if "CALENDAR" in cat
+                        else ("news" if "NEWS" in cat else "ai_briefing")
+                    )
                 )
             )
         )
+        if kind == "smarthome_alert" and not settings.get("show_alerts", True):
+            continue
         if kind == "commute" and not settings.get("show_transit", True):
             continue
         if kind == "calendar" and not settings.get("show_calendar", True):
@@ -426,7 +434,11 @@ def build_spotlight_stage(
             s += 14.0
         return s
 
-    items = [it for it in items if str(it.get("title") or "").strip()]
+    items = [
+        it
+        for it in items
+        if str(it.get("title") or "").strip() and not is_blocked_on_tv(it)
+    ]
     seen_titles: set[str] = set()
     deduped_items: list[dict[str, Any]] = []
     for it in sorted(items, key=_score, reverse=True):
@@ -445,7 +457,7 @@ def build_spotlight_stage(
         None,
     )
     rotating = [it for it in items if pinned is None or it["id"] != pinned["id"]]
-    pills = [p for p in kpis if p.strip()]
+    pills = [p for p in kpis if p.strip() and not is_sensitive_finance_text(p)]
     if (
         settings.get("show_fleet_pill", True)
         and fleet_pill

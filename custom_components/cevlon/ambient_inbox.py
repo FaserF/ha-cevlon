@@ -10,6 +10,7 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
+from .ambient_privacy import is_blocked_on_tv, is_sensitive_finance_notice
 from .ambient_spotlight import (
     COMMUTE_HOURS,
     MAX_STATUS_PILLS,
@@ -59,6 +60,14 @@ def record_ambient_notice(
     hass: HomeAssistant, payload: dict[str, Any]
 ) -> dict[str, Any]:
     """Store or coalesce a notification envelope in the HA ambient inbox."""
+    if is_sensitive_finance_notice(payload):
+        nid_blocked = str(
+            payload.get("id")
+            or payload.get("notice_id")
+            or payload.get("replace_tag")
+            or "blocked_finance"
+        ).strip()
+        return {"id": nid_blocked, "blocked": True, "reason": "tv_privacy_finance"}
     inbox = _get_inbox(hass)
     now_ms = int(time.time() * 1000)
 
@@ -218,6 +227,8 @@ def get_active_notices(
         tier = str(raw.get("triage_tier") or "normal").lower()
         topic = str(raw.get("topic") or "smarthome").lower()
         if tier not in _URGENT_TIERS and float(snoozes.get(topic) or 0.0) > now_s:
+            continue
+        if is_blocked_on_tv(raw):
             continue
         item = dict(raw)
         if living_room_privacy and topic in _MESSAGING_TOPICS:

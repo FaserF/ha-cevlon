@@ -5,6 +5,7 @@ import type {
   AmbientWarningDetail,
   HassLike,
 } from "../../types";
+import { isBlockedOnTv } from "./ambient-privacy";
 import { resolveWarningDetails } from "./ambient-warning";
 import {
   type MediaInfo,
@@ -426,7 +427,7 @@ export function buildInsightCards(
   const allDayCal = snap.calendarEvents.filter((c) => c.isAllDay);
   items.splice(Math.min(items.length, 1), 0, ...timedCal);
   items.push(...allDayCal);
-  return items;
+  return items.filter((c) => !isBlockedOnTv(c));
 }
 
 export function buildKpis(

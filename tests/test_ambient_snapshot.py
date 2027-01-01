@@ -279,7 +279,7 @@ async def test_ambient_news_disabled_makes_no_requests(hass: HomeAssistant) -> N
 def test_collect_smarthome_alerts_detects_security_and_appliances(
     hass: HomeAssistant,
 ) -> None:
-    """Verify prioritized alert detection for locks, windows, and finished appliances."""
+    """Verify prioritized alert detection for locks and finished appliances (windows suppressed)."""
     from custom_components.cevlon.ambient_news import (
         collect_smarthome_alerts,
     )
@@ -294,13 +294,11 @@ def test_collect_smarthome_alerts_detects_security_and_appliances(
     )
     hass.states.async_set("sensor.washer", "done", {"friendly_name": "Washer"})
     alerts = collect_smarthome_alerts(hass, german=False)
-    assert len(alerts) == 3
+    assert len(alerts) == 2
     assert alerts[0]["severity"] == "critical"
     assert "Front Door" in alerts[0]["title"]
-    assert alerts[1]["severity"] == "warning"
-    assert "Kitchen Window" in alerts[1]["title"]
-    assert alerts[2]["severity"] == "info"
-    assert "Washer" in alerts[2]["title"]
+    assert alerts[1]["severity"] == "info"
+    assert "Washer" in alerts[1]["title"]
 
 
 async def test_commute_dedup_delay_threshold_and_force_locale(

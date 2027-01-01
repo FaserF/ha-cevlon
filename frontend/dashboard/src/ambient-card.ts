@@ -8,13 +8,8 @@ import type {
   HassLike,
 } from "../../types";
 import { acquireHaChromeHiding, isEditMode, isInPanelView } from "./ambient-chrome";
-import {
-  DEFAULT_LIVE_TIMEOUT_MINUTES,
-  computeIdleDimOpacity,
-  isLiveVideoAllowed,
-  isVideoWallpaper,
-  staticOnlyPool,
-} from "./ambient-live";
+import { isLiveVideoAllowed, isVideoWallpaper, staticOnlyPool, DEFAULT_LIVE_TIMEOUT_MINUTES, computeIdleDimOpacity } from "./ambient-live";
+import { isBlockedOnTv, isSensitiveFinanceText } from "./ambient-privacy";
 import { renderAmbientView } from "./ambient-render";
 import { SCENARIO_CYCLE, type TvScenario } from "./ambient-scenarios";
 import {
@@ -442,7 +437,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       : buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
     const insights = rawInsights.filter((c) => {
       const cat = (c.category ?? c.badge ?? "").toUpperCase();
-      return !cat.includes("COMMUTE") && !cat.includes("PENDEL") && !cat.includes("TRANSIT");
+      return !isBlockedOnTv(c) && !cat.includes("COMMUTE") && !cat.includes("PENDEL") && !cat.includes("TRANSIT");
     });
     const hasPinned = Boolean(stage?.has_pinned_alert);
     const pinnedCard = hasPinned ? (stage?.primary_card ?? insights[0]) : undefined;
@@ -453,7 +448,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       : (rotatingPool.length > 0 ? [rotatingPool[rotIdx]] : []);
     const hasPinnedWarningCard = cards.some((c) => c.kind === "weather_warning" || (c.category ?? c.badge ?? "").toUpperCase().includes("WARN"));
     const { pinned, secondary } = buildKpis(snap, this._payload, { showSmarthome, showMedia, isDe });
-    const stagePills = stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3);
+    const stagePills = (stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3)).filter((p) => !isSensitiveFinanceText(p));
 
     const dimOpacity = computeIdleDimOpacity(
       this._dimOpacity(),

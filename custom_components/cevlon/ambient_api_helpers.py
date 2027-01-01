@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 
 from .ambient_calendar import format_calendar_insight as _format_calendar_insight
+from .ambient_privacy import is_sensitive_finance_text
 from .const import CONF_DEVICE_ID, DATA_COORDINATOR_MAP
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,6 +180,8 @@ def collect_insights(
             continue
         loc = str(cal_st.attributes.get("location") or "").strip()
         sub_clean = _clean_insight_text(subtitle)
+        if is_sensitive_finance_text(f"{title} {sub_clean} {loc}", entity_id=cal_eid):
+            continue
         if loc and loc.lower() not in sub_clean.lower():
             sub_clean = f"{sub_clean} · {loc}" if sub_clean else loc
         insights.append(

@@ -15,13 +15,14 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .ambient_privacy import is_sensitive_finance_text, is_window_contact_alert
+from .ambient_problem_details import resolve_problem_alert
+
 _LOGGER = logging.getLogger(__name__)
 _CACHE_TTL_SEC = 900.0
 _NEWS_CACHE: dict[str, tuple[float, list[dict[str, str]]]] = {}
 
-_SECURITY_CLASSES = frozenset(
-    {"smoke", "gas", "moisture", "tamper", "carbon_monoxide"}
-)
+_SECURITY_CLASSES = frozenset({"smoke", "gas", "moisture", "tamper", "carbon_monoxide"})
 _HAZARD_LABELS_DE = {
     "smoke": "Rauchmelder ausgelöst",
     "gas": "Gasalarm aktiv",
@@ -39,15 +40,46 @@ _HAZARD_LABELS_EN = {
 _ALLOWED_ALERT_DOMAINS = frozenset({"lock", "binary_sensor", "sensor"})
 _IDLE_ALERT_STATES = frozenset(
     {
-        "unavailable", "unknown", "off", "aus", "idle", "standby",
-        "ready", "bereit", "inaktiv", "inactive", "none", "null", "",
+        "unavailable",
+        "unknown",
+        "off",
+        "aus",
+        "idle",
+        "standby",
+        "ready",
+        "bereit",
+        "inaktiv",
+        "inactive",
+        "none",
+        "null",
+        "",
     }
 )
 _NOISY_ALERT_HINTS = (
-    "router", "wifi", "wi-fi", "2.4 ghz", "5 ghz", "rssi", "uptime", "update",
-    "diagnostic", "status_led", "led indicator", "child lock", "programm",
-    "program", "last_done", "letzter", "remind", "assistent", "mydealz",
-    "_finished", "_alert", "_reminder", "auto_keep_warm", "_cancel",
+    "router",
+    "wifi",
+    "wi-fi",
+    "2.4 ghz",
+    "5 ghz",
+    "rssi",
+    "uptime",
+    "update",
+    "diagnostic",
+    "status_led",
+    "led indicator",
+    "child lock",
+    "programm",
+    "program",
+    "last_done",
+    "letzter",
+    "remind",
+    "assistent",
+    "mydealz",
+    "_finished",
+    "_alert",
+    "_reminder",
+    "auto_keep_warm",
+    "_cancel",
 )
 _APPLIANCE_HINTS = (
     "washer",
@@ -59,7 +91,17 @@ _APPLIANCE_HINTS = (
     "spülmaschine",
     "geschirrspüler",
 )
-_DONE_STATES = frozenset({"done", "finished", "complete", "completed", "fertig", "fertig (ausleeren)", "beendet"})
+_DONE_STATES = frozenset(
+    {
+        "done",
+        "finished",
+        "complete",
+        "completed",
+        "fertig",
+        "fertig (ausleeren)",
+        "beendet",
+    }
+)
 
 
 def _format_active_since(last_changed: Any, german: bool) -> str:
@@ -68,10 +110,16 @@ def _format_active_since(last_changed: Any, german: bool) -> str:
     try:
         from homeassistant.util import dt as dt_util
 
-        dt_obj = dt_util.parse_datetime(str(last_changed)) if isinstance(last_changed, str) else last_changed
+        dt_obj = (
+            dt_util.parse_datetime(str(last_changed))
+            if isinstance(last_changed, str)
+            else last_changed
+        )
         if dt_obj is None:
             return ""
-        mins = max(0, int((dt_util.utcnow() - dt_util.as_utc(dt_obj)).total_seconds() // 60))
+        mins = max(
+            0, int((dt_util.utcnow() - dt_util.as_utc(dt_obj)).total_seconds() // 60)
+        )
     except (TypeError, ValueError):
         return ""
     if mins < 1:
@@ -80,9 +128,17 @@ def _format_active_since(last_changed: Any, german: bool) -> str:
         return f"seit {mins} Min" if german else f"for {mins}m"
     hours, rem = divmod(mins, 60)
     if hours < 24:
-        return (f"seit {hours} Std {rem} Min" if rem else f"seit {hours} Std") if german else (f"for {hours}h {rem}m" if rem else f"for {hours}h")
+        return (
+            (f"seit {hours} Std {rem} Min" if rem else f"seit {hours} Std")
+            if german
+            else (f"for {hours}h {rem}m" if rem else f"for {hours}h")
+        )
     days = hours // 24
-    return f"seit {days} Tag" if days == 1 and german else (f"seit {days} Tagen" if german else f"for {days}d")
+    return (
+        f"seit {days} Tag"
+        if days == 1 and german
+        else (f"seit {days} Tagen" if german else f"for {days}d")
+    )
 
 
 def _locale_params(hass: HomeAssistant) -> tuple[str, str, str]:
@@ -109,7 +165,9 @@ def parse_rss_xml(
     nodes = root.findall(".//item")
     is_atom = not nodes
     if is_atom:
-        nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry") or root.findall(".//entry")
+        nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry") or root.findall(
+            ".//entry"
+        )
 
     for node in nodes:
         if is_atom:
@@ -119,16 +177,32 @@ def parse_rss_xml(
             link_el = node.find("{http://www.w3.org/2005/Atom}link")
             if link_el is None:
                 link_el = node.find("link")
-            title = html.unescape((title_el.text or "").strip()) if title_el is not None else ""
-            url = (link_el.attrib.get("href") or (link_el.text or "")).strip() if link_el is not None else ""
+            title = (
+                html.unescape((title_el.text or "").strip())
+                if title_el is not None
+                else ""
+            )
+            url = (
+                (link_el.attrib.get("href") or (link_el.text or "")).strip()
+                if link_el is not None
+                else ""
+            )
             source = fallback_source
         else:
             title_el = node.find("title")
             link_el = node.find("link")
             src_el = node.find("source")
-            title = html.unescape((title_el.text or "").strip()) if title_el is not None else ""
+            title = (
+                html.unescape((title_el.text or "").strip())
+                if title_el is not None
+                else ""
+            )
             url = (link_el.text or "").strip() if link_el is not None else ""
-            source = html.unescape((src_el.text or "").strip()) if src_el is not None else fallback_source
+            source = (
+                html.unescape((src_el.text or "").strip())
+                if src_el is not None
+                else fallback_source
+            )
             if title and source and title.endswith(f" - {source}"):
                 title = title[: -(len(source) + 3)].strip()
         if not title or not url.startswith(("http://", "https://")):
@@ -160,8 +234,14 @@ async def async_fetch_ambient_news(
     if not enabled:
         return []
     hl, gl, ceid = _locale_params(hass)
-    norm_topics = [t.strip().upper() for t in (topics or ["TOP", "TECHNOLOGY"]) if t.strip()]
-    norm_rss = [u.strip() for u in (custom_rss_urls or []) if u.strip().startswith(("http://", "https://"))]
+    norm_topics = [
+        t.strip().upper() for t in (topics or ["TOP", "TECHNOLOGY"]) if t.strip()
+    ]
+    norm_rss = [
+        u.strip()
+        for u in (custom_rss_urls or [])
+        if u.strip().startswith(("http://", "https://"))
+    ]
     cache_key = f"{hl}:{gl}:{','.join(norm_topics)}:{custom_query}:{','.join(norm_rss)}"
     now = time.monotonic()
     cached = _NEWS_CACHE.get(cache_key)
@@ -177,7 +257,13 @@ async def async_fetch_ambient_news(
         urls.append((u, f"NEWS • {topic}", "Google News"))
     if custom_query.strip():
         q = quote_plus(custom_query.strip())
-        urls.append((f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}", "NEWS • TOPIC", "Google News"))
+        urls.append(
+            (
+                f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}",
+                "NEWS • TOPIC",
+                "Google News",
+            )
+        )
     for idx, rss_url in enumerate(norm_rss[:4]):
         urls.append((rss_url, f"RSS • {idx + 1}", "RSS"))
 
@@ -185,7 +271,9 @@ async def async_fetch_ambient_news(
 
     async def _fetch_one(url: str, cat: str, fallback_src: str) -> list[dict[str, str]]:
         try:
-            async with session.get(url, timeout=aiohttp.ClientTimeout(total=4.0)) as resp:
+            async with session.get(
+                url, timeout=aiohttp.ClientTimeout(total=4.0)
+            ) as resp:
                 if resp.status != 200:
                     return []
                 body = await resp.text()
@@ -232,6 +320,8 @@ def collect_smarthome_alerts(
         low_text = f"{eid} {name}".lower()
         if any(hint in low_text for hint in _NOISY_ALERT_HINTS):
             continue
+        if is_sensitive_finance_text(name, entity_id=eid):
+            continue
         dc = str(attrs.get("device_class") or "").lower()
         since = _format_active_since(getattr(st, "last_changed", None), german)
         room = str(attrs.get("area_name") or attrs.get("room") or "").strip()
@@ -257,13 +347,17 @@ def collect_smarthome_alerts(
                 {
                     "severity": "critical",
                     "title": f"{'Entriegelt' if german else 'Unlocked'}: {name}",
-                    "detail": _detail("Türschloss offen" if german else "Door lock unlocked"),
+                    "detail": _detail(
+                        "Türschloss offen" if german else "Door lock unlocked"
+                    ),
                 }
             )
         elif domain == "binary_sensor" and state == "on":
             if dc in _SECURITY_CLASSES:
                 hazard_map = _HAZARD_LABELS_DE if german else _HAZARD_LABELS_EN
-                hazard_label = hazard_map.get(dc, "Sensor ausgelöst" if german else "Sensor triggered")
+                hazard_label = hazard_map.get(
+                    dc, "Sensor ausgelöst" if german else "Sensor triggered"
+                )
                 alerts.append(
                     {
                         "severity": "critical",
@@ -271,24 +365,43 @@ def collect_smarthome_alerts(
                         "detail": _detail(hazard_label),
                     }
                 )
-            elif dc == "window" or "fenster" in low_text or "window" in low_text:
-                alerts.append(
-                    {
-                        "severity": "warning",
-                        "title": f"{'Fenster offen' if german else 'Window open'}: {name}",
-                        "detail": _detail("Lüftung aktiv" if german else "Open contact"),
-                    }
+            elif dc == "problem":
+                resolved = resolve_problem_alert(
+                    hass, st, german=german, since=since, room=room
                 )
+                if resolved is not None:
+                    prob_title, prob_detail = resolved
+                    alerts.append(
+                        {
+                            "severity": "warning",
+                            "title": prob_title,
+                            "detail": prob_detail,
+                        }
+                    )
             elif dc in {"door", "garage_door"}:
-                base = "Garagentor offen" if (dc == "garage_door" and german) else ("Garage door open" if dc == "garage_door" else ("Tür offen" if german else "Door open"))
+                base = (
+                    "Garagentor offen"
+                    if (dc == "garage_door" and german)
+                    else (
+                        "Garage door open"
+                        if dc == "garage_door"
+                        else ("Tür offen" if german else "Door open")
+                    )
+                )
                 alerts.append(
                     {
                         "severity": "warning",
                         "title": f"{base}: {name}",
-                        "detail": _detail("Kontakt offen" if german else "Contact open"),
+                        "detail": _detail(
+                            "Kontakt offen" if german else "Contact open"
+                        ),
                     }
                 )
-        elif domain == "sensor" and (state in _DONE_STATES or state.startswith("fertig")) and any(k in low_text for k in _APPLIANCE_HINTS):
+        elif (
+            domain == "sensor"
+            and (state in _DONE_STATES or state.startswith("fertig"))
+            and any(k in low_text for k in _APPLIANCE_HINTS)
+        ):
             kwh = attrs.get("energy_today_kwh")
             kwh_note = ""
             if isinstance(kwh, (int, float)) and not isinstance(kwh, bool) and kwh > 0:
@@ -298,9 +411,17 @@ def collect_smarthome_alerts(
                 {
                     "severity": "info",
                     "title": f"{'Fertig' if german else 'Finished'}: {name}",
-                    "detail": _detail(kwh_note or ("Bereit zum Ausräumen" if german else "Ready to unload")),
+                    "detail": _detail(
+                        kwh_note
+                        or ("Bereit zum Ausräumen" if german else "Ready to unload")
+                    ),
                 }
             )
+    alerts = [
+        a
+        for a in alerts
+        if not is_window_contact_alert(a.get("title", ""), a.get("detail", ""))
+    ]
     prio = {"critical": 0, "warning": 1, "info": 2}
     alerts.sort(key=lambda a: prio.get(a["severity"], 3))
     return alerts[:5]
