@@ -50,6 +50,7 @@ def test_finance_filter_blocks_banking_and_preserves_home_metrics() -> None:
 
 def test_window_contact_filter_never_matches_unrelated_words() -> None:
     assert is_window_contact_alert("Fenster offen: Fenster Sensor", "Lüftung aktiv")
+    assert is_window_contact_alert("Tür offen: Fenster Sensor", "Kontakt offen", device_class="door")
     assert is_window_contact_alert("Window open: Kitchen", "")
     assert is_window_contact_alert("Covers Open", "", device_class="window")
     assert not is_window_contact_alert("MCP Windows Mcp Online", "Online")

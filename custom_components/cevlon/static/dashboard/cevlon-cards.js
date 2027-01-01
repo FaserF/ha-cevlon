@@ -255,12 +255,12 @@ var C = class extends HTMLElement {
 };
 C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[y("elementProperties")] = /* @__PURE__ */ new Map(), C[y("finalized")] = /* @__PURE__ */ new Map(), r?.({ ReactiveElement: C }), (t.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, A = "?" + k, ee = `<${A}>`, j = document, M = () => j.createComment(""), N = (e) => e === null || typeof e != "object" && typeof e != "function", te = Array.isArray, ne = "[ 	\n\f\r]", P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, ie = />/g, F = RegExp(`>|${ne}(?:([^\\s"'>=/]+)(${ne}*=${ne}*(?:[^ 	
+var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, A = "?" + k, j = `<${A}>`, M = document, N = () => M.createComment(""), ee = (e) => e === null || typeof e != "object" && typeof e != "function", te = Array.isArray, ne = "[ 	\n\f\r]", P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, ie = />/g, F = RegExp(`>|${ne}(?:([^\\s"'>=/]+)(${ne}*=${ne}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, oe = /"/g, se = /^(?:script|style|textarea|title)$/i, ce = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), I = ce(1), L = ce(2), R = Symbol.for("lit-noChange"), z = Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), B = j.createTreeWalker(j, 129);
+}), I = ce(1), L = ce(2), R = Symbol.for("lit-noChange"), z = Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), B = M.createTreeWalker(M, 129);
 function ue(e, t) {
 	if (!te(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
 	return D === void 0 ? t : D.createHTML(t);
@@ -271,7 +271,7 @@ var de = (e, t) => {
 		let n = e[t], s, c, l = -1, u = 0;
 		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === P ? c[1] === "!--" ? o = re : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = F) : (se.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = F) : o = ie : o === F ? c[0] === ">" ? (o = i ?? P, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? F : c[3] === "\"" ? oe : ae) : o === oe || o === ae ? o = F : o === re || o === ie ? o = P : (o = F, i = void 0);
 		let d = o === F && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === P ? n + ee : l >= 0 ? (r.push(s), n.slice(0, l) + O + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
+		a += o === P ? n + j : l >= 0 ? (r.push(s), n.slice(0, l) + O + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
 	}
 	return [ue(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
 }, et = class e {
@@ -302,11 +302,11 @@ var de = (e, t) => {
 					let e = i.textContent.split(k), t = e.length - 1;
 					if (t > 0) {
 						i.textContent = E ? E.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], M()), B.nextNode(), c.push({
+						for (let n = 0; n < t; n++) i.append(e[n], N()), B.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], M());
+						i.append(e[t], N());
 					}
 				}
 			} else if (i.nodeType === 8) {
@@ -326,13 +326,13 @@ var de = (e, t) => {
 		}
 	}
 	static createElement(e, t) {
-		let n = j.createElement("template");
+		let n = M.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
 function V(e, t, n = e, r) {
 	if (t === R) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = N(t) ? void 0 : t._$litDirective$;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = ee(t) ? void 0 : t._$litDirective$;
 	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = V(e, i._$AS(e, t.values), i, r)), t;
 }
 var tt = class {
@@ -346,7 +346,7 @@ var tt = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? j).importNode(t, !0);
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? M).importNode(t, !0);
 		B.currentNode = r;
 		let i = B.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
@@ -356,7 +356,7 @@ var tt = class {
 			}
 			a !== s?.index && (i = B.nextNode(), a++);
 		}
-		return B.currentNode = j, r;
+		return B.currentNode = M, r;
 	}
 	p(e) {
 		let t = 0;
@@ -380,7 +380,7 @@ var tt = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = V(this, e, t), N(e) ? e === z || e == null || e === "" ? (this._$AH !== z && this._$AR(), this._$AH = z) : e !== this._$AH && e !== R && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ((e) => te(e) || typeof e?.[Symbol.iterator] == "function")(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = V(this, e, t), ee(e) ? e === z || e == null || e === "" ? (this._$AH !== z && this._$AR(), this._$AH = z) : e !== this._$AH && e !== R && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ((e) => te(e) || typeof e?.[Symbol.iterator] == "function")(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -389,7 +389,7 @@ var tt = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== z && N(this._$AH) ? this._$AA.nextSibling.data = e : this.T(j.createTextNode(e)), this._$AH = e;
+		this._$AH !== z && ee(this._$AH) ? this._$AA.nextSibling.data = e : this.T(M.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
 		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = et.createElement(ue(n.h, n.h[0]), this.options)), n);
@@ -406,7 +406,7 @@ var tt = class {
 	k(t) {
 		te(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(M()), this.O(M()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(N()), this.O(N()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
@@ -430,10 +430,10 @@ var tt = class {
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = V(this, e, t, 0), (a = !N(e) || e !== this._$AH && e !== R) && (this._$AH = e);
+		if (i === void 0) e = V(this, e, t, 0), (a = !ee(e) || e !== this._$AH && e !== R) && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) (s = V(this, r[n + o], t, o)) === R && (s = this._$AH[o]), a ||= !N(s) || s !== this._$AH[o], s === z ? e = z : e !== z && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = V(this, r[n + o], t, o)) === R && (s = this._$AH[o]), a ||= !ee(s) || s !== this._$AH[o], s === z ? e = z : e !== z && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
@@ -482,7 +482,7 @@ var ct = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new nt(t.insertBefore(M(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new nt(t.insertBefore(N(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
 }, 
@@ -670,8 +670,8 @@ function ar(e, t, n, r = !1) {
 	return Number((i + (a - i) * o).toFixed(2));
 }
 // dashboard/src/ambient-privacy.ts
-var or = /* @__PURE__ */ new Set(/* @__PURE__ */ "finance.banking.bank.money.payment.payments.wallet.crypto.depot.portfolio.moneymanager.trade_republic.traderepublic.finanz.finanzen.konto.rechnung.budget.transaction.transactions.transaktion.transaktionen.steuer.tax.salary.gehalt.payday".split(".")), sr = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/, cr = /\b(?:iban|bic|swift|sepa|giro(?:konto)?|tagesgeld|festgeld|sparkasse|volksbank|raiffeisenbank|commerzbank|deutsche\s+bank|postbank|dkb|n26|revolut|ing-?diba|consorsbank|comdirect|trade\s?republic|scalable\s?capital|moneymanager|paypal|klarna|visa|mastercard|amex|kreditkarte|ec-?karte|debitkarte|bankkarte|kontostand|saldo|depotwert|depot|aktien?|etfs?|dividende|umsatz|umsätze|umsaetze|abbuchung|lastschrift|überweisung|ueberweisung|gutschrift|einzahlung|auszahlung|gehalt|lohnabrechnung|kontoauszug|bankdaten|bankverbindung|banktermin|bankkonto|bank\s+account|credit\s+card|bank\s+transfer|tan-?code|finanz\w*|bank(?:ing|en|s)?|payment|transaction|transaktion|wealth_portfolio_hub|finance_banking_hub|finance_hub)\b/i, lr = /(?:€|\beur\b|\busd\b|\$).{0,24}\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b|\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b.{0,24}(?:€|\beur\b|\busd\b|\$)/i, ur = /\b(?:fenster\s+offen|window\s+open|fensterkontakt|window\s+contact|lüftung\s+aktiv|lueftung\s+aktiv|offenes?\s+fenster|open\s+window)\b/i;
-function dr(e, t) {
+var or = /* @__PURE__ */ new Set(/* @__PURE__ */ "finance.banking.bank.money.payment.payments.wallet.crypto.depot.portfolio.moneymanager.trade_republic.traderepublic.finanz.finanzen.konto.rechnung.budget.transaction.transactions.transaktion.transaktionen.steuer.tax.salary.gehalt.payday".split(".")), sr = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/, cr = /\b(?:iban|bic|swift|sepa|giro(?:konto)?|tagesgeld|festgeld|sparkasse|volksbank|raiffeisenbank|commerzbank|deutsche\s+bank|postbank|dkb|n26|revolut|ing-?diba|consorsbank|comdirect|trade\s?republic|scalable\s?capital|moneymanager|paypal|klarna|visa|mastercard|amex|kreditkarte|ec-?karte|debitkarte|bankkarte|kontostand|saldo|depotwert|depot|aktien?|etfs?|dividende|umsatz|umsätze|umsaetze|abbuchung|lastschrift|überweisung|ueberweisung|gutschrift|einzahlung|auszahlung|gehalt|lohnabrechnung|kontoauszug|bankdaten|bankverbindung|banktermin|bankkonto|bank\s+account|credit\s+card|bank\s+transfer|tan-?code|finanz\w*|bank(?:ing|en|s)?|payment|transaction|transaktion|wealth_portfolio_hub|finance_banking_hub|finance_hub)\b/i, lr = /(?:€|\beur\b|\busd\b|\$).{0,24}\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b|\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b.{0,24}(?:€|\beur\b|\busd\b|\$)/i, ur = /\b(?:fenster\s+offen|window\s+open|fensterkontakt|window\s+contact|lüftung\s+aktiv|lueftung\s+aktiv|offenes?\s+fenster|open\s+window)\b/i, dr = /\b(?:window|fenster)\b/i;
+function ei(e, t) {
 	for (let e of [
 		t?.topic,
 		t?.badge,
@@ -687,8 +687,8 @@ function dr(e, t) {
 	let n = String(e ?? "").trim();
 	return n ? sr.test(n.toUpperCase()) || cr.test(n) ? !0 : lr.test(n) : !1;
 }
-function ei(e) {
-	return dr([
+function ti(e) {
+	return ei([
 		e.id,
 		e.title,
 		e.subtitle,
@@ -699,12 +699,14 @@ function ei(e) {
 		category: e.category,
 		source: e.source
 	}) ? !0 : function(e) {
-		let t = `${e.title ?? ""} ${e.subtitle ?? ""} ${e.message ?? ""}`.trim();
-		return t.length > 0 && ur.test(t);
+		let t = String(e.title ?? "").trim();
+		if (t.length > 0 && dr.test(t.replace(/_/g, " "))) return !0;
+		let n = `${t} ${e.subtitle ?? ""} ${e.message ?? ""}`.trim();
+		return n.length > 0 && ur.test(n);
 	}(e);
 }
 // dashboard/src/ambient-icons.ts
-var ti = {
+var ni = {
 	energy: L`<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />`,
 	light: L`<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />`,
 	transit: L`<rect width="16" height="16" x="4" y="3" rx="2" /><path d="M4 11h16" /><path d="M12 3v8" /><path d="m8 19-2 3" /><path d="m18 22-2-3" /><circle cx="8" cy="15" r=".7" /><circle cx="16" cy="15" r=".7" />`,
@@ -732,17 +734,17 @@ var ti = {
 	"arrow-right": L`<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />`
 };
 function G(e, t = "") {
-	return L`<svg class=${t ? `ico ico-${e} ${t}` : `ico ico-${e}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ti[e]}</svg>`;
+	return L`<svg class=${t ? `ico ico-${e} ${t}` : `ico ico-${e}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ni[e]}</svg>`;
 }
-function ni(e) {
+function ri(e) {
 	let t = (e ?? "").trim().toLowerCase();
 	return t ? t.includes("clear-night") || t.includes("🌙") ? "moon" : t.includes("lightning") || t.includes("thunder") || t.includes("⛈") ? "thunder" : t.includes("pouring") || t.includes("heavy rain") ? "pouring" : t.includes("snow") || t.includes("hail") || t.includes("sleet") || t.includes("🌨") ? "snow" : t.includes("rain") || t.includes("🌧") ? "rain" : t.includes("fog") || t.includes("mist") || t.includes("🌫") ? "fog" : t.includes("wind") || t.includes("💨") ? "wind" : t.includes("partly") || t.includes("⛅") || t.includes("🌤") ? "cloud-sun" : t.includes("cloud") || t.includes("☁") ? "cloud" : t.includes("sun") || t.includes("clear") || t.includes("☀") ? "sun" : "cloud-sun" : "cloud-sun";
 }
-var ri = /^(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+)\s*/u;
-function ii(e) {
+var ii = /^(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+)\s*/u;
+function ai(e) {
 	let t = (e ?? "").trim(), n = "default", r = "sparkles";
 	t.startsWith("⚡") ? r = n = "energy" : t.startsWith("💡") ? r = n = "light" : t.startsWith("🚆") || t.startsWith("→") ? r = n = "transit" : t.startsWith("🎵") || t.startsWith("🎬") ? r = n = "media" : t.startsWith("🤖") ? r = n = "bot" : t.startsWith("✅") ? r = n = "check" : (t.startsWith("⏱") || t.startsWith("🍳")) && (r = n = "timer");
-	let i = t.replace(ri, "").trim().replace(/^→\s*/, "").trim();
+	let i = t.replace(ii, "").trim().replace(/^→\s*/, "").trim();
 	if (n === "default" && (/^\d+(?:[.,]\d+)?\s*(?:W|kW)$/i.test(i) ? r = n = "energy" : /\b(?:licht|lichter|light|lights)\b/i.test(i) ? r = n = "light" : /\b(?:min|ausfall|cancelled)\b/i.test(i) && (i.includes(":") || i.includes("·")) ? r = n = "transit" : /^AGY\b/i.test(i) && (r = n = "check")), n === "transit") {
 		let e = /\b(?:ausfall|cancelled)\b/i.test(i), t = i.match(/\(\+(\d+)\)/), a = t ? `+${t[1]}` : void 0, o = i.replace(/\s*\(\+\d+\)/, "").replace(/\s*·\s*(?:Ausfall|Cancelled)/i, "").trim(), s = o.split(/\s*(?:·|:)\s*/).map((e) => e.trim()).filter(Boolean);
 		return s.length >= 2 ? {
@@ -768,11 +770,11 @@ function ii(e) {
 	};
 }
 // dashboard/src/ambient-live-icons.ts
-function ai(e, t) {
+function oi(e, t) {
 	return "";
 }
 // dashboard/src/qr-encoder.ts
-var oi = {
+var si = {
 	1: {
 		size: 21,
 		totalData: 16,
@@ -886,7 +888,7 @@ var oi = {
 			50
 		]
 	}
-}, si = [
+}, ci = [
 	21522,
 	20773,
 	24188,
@@ -895,26 +897,26 @@ var oi = {
 	16590,
 	20375,
 	19104
-], ci = {
+], li = {
 	7: 31892,
 	8: 34236,
 	9: 39577,
 	10: 42195
-}, K = /* @__PURE__ */ new Uint8Array(512), li = /* @__PURE__ */ new Uint8Array(256);
+}, K = /* @__PURE__ */ new Uint8Array(512), ui = /* @__PURE__ */ new Uint8Array(256);
 {
 	let e = 1;
-	for (let t = 0; t < 255; t++) K[t] = e, li[e] = t, (e <<= 1) & 256 && (e ^= 285);
+	for (let t = 0; t < 255; t++) K[t] = e, ui[e] = t, (e <<= 1) & 256 && (e ^= 285);
 	for (let e = 255; e < 512; e++) K[e] = K[e - 255];
 }
-function ui(e, t) {
-	return e === 0 || t === 0 ? 0 : K[li[e] + li[t]];
-}
 function di(e, t) {
+	return e === 0 || t === 0 ? 0 : K[ui[e] + ui[t]];
+}
+function ea(e, t) {
 	let n = function(e) {
 		let t = new Uint8Array([1]);
 		for (let n = 0; n < e; n++) {
 			let e = new Uint8Array(t.length + 1), r = K[n];
-			for (let n = 0; n < t.length; n++) e[n] ^= t[n], e[n + 1] ^= ui(t[n], r);
+			for (let n = 0; n < t.length; n++) e[n] ^= t[n], e[n + 1] ^= di(t[n], r);
 			t = e;
 		}
 		return t;
@@ -922,19 +924,19 @@ function di(e, t) {
 	for (let i of e) {
 		let e = i ^ r[0];
 		r.copyWithin(0, 1), r[t - 1] = 0;
-		for (let i = 0; i < t; i++) r[i] ^= ui(n[i + 1], e);
+		for (let i = 0; i < t; i++) r[i] ^= di(n[i + 1], e);
 	}
 	return r;
 }
-function ea(e, t) {
-	let n = e.length, r = si[t];
+function ta(e, t) {
+	let n = e.length, r = ci[t];
 	for (let t = 0; t <= 5; t++) e[8][t] = r >>> t & 1;
 	e[8][7] = r >>> 6 & 1, e[8][8] = r >>> 7 & 1, e[7][8] = r >>> 8 & 1;
 	for (let t = 9; t < 15; t++) e[14 - t][8] = r >>> t & 1;
 	for (let t = 0; t < 7; t++) e[n - 1 - t][8] = r >>> t & 1;
 	for (let t = 7; t < 15; t++) e[8][n - 15 + t] = r >>> t & 1;
 }
-function ta(e, t, n) {
+function na(e, t, n) {
 	switch (e) {
 		case 0: return (t + n) % 2 == 0;
 		case 1: return t % 2 == 0;
@@ -946,7 +948,7 @@ function ta(e, t, n) {
 		default: return ((t + n) % 2 + t * n % 3) % 2 == 0;
 	}
 }
-function na(e) {
+function ra(e) {
 	let t = e.length, n = 0;
 	for (let r = 0; r < t; r++) {
 		let i = 1;
@@ -960,17 +962,17 @@ function na(e) {
 	}
 	return n;
 }
-function ra(e) {
+function ia(e) {
 	let t = new TextEncoder().encode(e), n = function(e) {
 		for (let t = 1; t <= 10; t++) {
 			let n = t >= 10 ? 20 : 12;
-			if (e <= Math.floor((oi[t].totalData * 8 - n) / 8)) return t;
+			if (e <= Math.floor((si[t].totalData * 8 - n) / 8)) return t;
 		}
 		return 0;
 	}(t.length);
 	if (n === 0) return "";
 	let r = function(e, t) {
-		let n = oi[t], r = [], i = (e, t) => {
+		let n = si[t], r = [], i = (e, t) => {
 			for (let n = t - 1; n >= 0; n--) r.push(e >>> n & 1);
 		};
 		i(4, 4), i(e.length, t >= 10 ? 16 : 8);
@@ -989,14 +991,14 @@ function ra(e) {
 		let l = [], u = [], d = 0;
 		for (let e of n.blocks) {
 			let t = o.subarray(d, d + e);
-			l.push(t), u.push(di(t, n.ecPerBlock)), d += e;
+			l.push(t), u.push(ea(t, n.ecPerBlock)), d += e;
 		}
 		let f = [], p = Math.max(...n.blocks);
 		for (let e = 0; e < p; e++) for (let t of l) e < t.length && f.push(t[e]);
 		for (let e = 0; e < n.ecPerBlock; e++) for (let t of u) f.push(t[e]);
 		return new Uint8Array(f);
 	}(t, n), { grid: i, reserved: a } = function(e) {
-		let { size: t, align: n } = oi[e], r = Array.from({ length: t }, () => new Int8Array(t)), i = Array.from({ length: t }, () => Array(t).fill(!1)), a = (e, n, a) => {
+		let { size: t, align: n } = si[e], r = Array.from({ length: t }, () => new Int8Array(t)), i = Array.from({ length: t }, () => Array(t).fill(!1)), a = (e, n, a) => {
 			e < 0 || n < 0 || e >= t || n >= t || (r[e][n] = +!!a, i[e][n] = !0);
 		}, o = (e, n) => {
 			for (let r = -1; r <= 7; r++) for (let i = -1; i <= 7; i++) {
@@ -1015,7 +1017,7 @@ function ra(e) {
 		for (let e = 0; e < 8; e++) i[8][t - 1 - e] = !0;
 		for (let e = 0; e < 7; e++) i[t - 1 - e][8] = !0;
 		if (e >= 7) {
-			let n = ci[e];
+			let n = li[e];
 			for (let e = 0; e < 18; e++) {
 				let r = (n >>> e & 1) == 1, i = Math.floor(e / 3), o = e % 3;
 				a(i, t - 11 + o, r), a(t - 11 + o, i, r);
@@ -1045,9 +1047,9 @@ function ra(e) {
 	let o = i.length, s = 1e400, c = i;
 	for (let e = 0; e < 8; e++) {
 		let t = i.map((e) => Int8Array.from(e));
-		for (let n = 0; n < o; n++) for (let r = 0; r < o; r++) !a[n][r] && ta(e, n, r) && (t[n][r] ^= 1);
-		ea(t, e);
-		let n = na(t);
+		for (let n = 0; n < o; n++) for (let r = 0; r < o; r++) !a[n][r] && na(e, n, r) && (t[n][r] ^= 1);
+		ta(t, e);
+		let n = ra(t);
 		n < s && (s = n, c = t);
 	}
 	let l = o + 4, u = [];
@@ -1063,33 +1065,33 @@ var q = [
 	"night-clock",
 	"energy",
 	"news"
-], ia = {
+], aa = {
 	ambient: "AMBIENT",
 	media: "MEDIA PLAYBACK",
 	morning: "MORNING",
 	"night-clock": "NIGHT CLOCK",
 	energy: "ENERGY",
 	news: "NEWS & BRIEFING"
-}, aa = {
+}, oa = {
 	ambient: "AMBIENT",
 	media: "MEDIA PLAYBACK",
 	morning: "MORGEN & PENDELN",
 	"night-clock": "NACHTUHR",
 	energy: "ENERGIE & HAUS",
 	news: "NEWS & BRIEFING"
-}, oa = 3e5;
-function sa(e) {
+}, sa = 3e5;
+function ca(e) {
 	let t = Math.max(0, Math.floor(e || 0)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60, a = (e) => String(e).padStart(2, "0");
 	return n > 0 ? `${n}:${a(r)}:${a(i)}` : `${a(r)}:${a(i)}`;
 }
-var ca = /* @__PURE__ */ new Map();
-function la(e, t) {
+var la = /* @__PURE__ */ new Map();
+function ua(e, t) {
 	let n = e.attributes ?? {}, r = typeof n.paused_at == "string" && n.paused_at || typeof n.media_position_updated_at == "string" && n.media_position_updated_at || e.last_changed || e.last_updated;
 	if (!r) return !0;
 	let i = Date.parse(r);
-	return Number.isNaN(i) ? !0 : t - i <= oa;
+	return Number.isNaN(i) ? !0 : t - i <= sa;
 }
-function ua(e, t) {
+function da(e, t) {
 	let n = t.attributes ?? {}, r = String(n.media_title ?? n.friendly_name ?? e), i = typeof n.media_artist == "string" ? n.media_artist.trim() : "", a = [
 		typeof n.media_series_title == "string" ? n.media_series_title.trim() : typeof n.series_title == "string" ? n.series_title.trim() : "",
 		i,
@@ -1109,7 +1111,7 @@ function ua(e, t) {
 		durationSec: o
 	};
 }
-function da(e, t, n = [], r = Date.now()) {
+function eo(e, t, n = [], r = Date.now()) {
 	let i = /* @__PURE__ */ new Set(), a = [];
 	for (let e of [...n, ...t]) {
 		let t = typeof e == "string" ? e.trim() : "";
@@ -1120,16 +1122,16 @@ function da(e, t, n = [], r = Date.now()) {
 	for (let t of a) {
 		let n = e.states[t];
 		if (n) {
-			if (n.state === "playing") return ua(t, n);
-			n.state === "paused" && !o && la(n, r) && (o = {
+			if (n.state === "playing") return da(t, n);
+			n.state === "paused" && !o && ua(n, r) && (o = {
 				id: t,
 				st: n
 			});
 		}
 	}
-	return o ? ua(o.id, o.st) : null;
+	return o ? da(o.id, o.st) : null;
 }
-function eo(e, t = []) {
+function to(e, t = []) {
 	if (!e?.states) return [];
 	let n = new Set(t.map((e) => e.toLowerCase()));
 	return Object.entries(e.states).filter(([t, r]) => !(!t.startsWith("light.") || r.state !== "on" || n.has(t.toLowerCase()) || function(e, t) {
@@ -1137,7 +1139,7 @@ function eo(e, t = []) {
 		return !!(n?.hidden || n?.hidden_by);
 	}(e, t) || t.endsWith("_all") || t.includes("_segment_"))).map(([e, t]) => typeof t.attributes?.friendly_name == "string" ? t.attributes.friendly_name : e.replace("light.", ""));
 }
-var to = [
+var no = [
 	"restmüll",
 	"restmuell",
 	"gelber sack",
@@ -1156,15 +1158,15 @@ var to = [
 	"waste",
 	"recycling"
 ];
-function no(e) {
+function ro(e) {
 	let t = e.trim().toLowerCase();
-	return to.some((e) => t.includes(e));
+	return no.some((e) => t.includes(e));
 }
 function J(e, t) {
 	let n = new Date(e);
 	return n.getFullYear() === t.getFullYear() && n.getMonth() === t.getMonth() && n.getDate() === t.getDate();
 }
-function ro(e, t = !1, n = !1) {
+function io(e, t = !1, n = !1) {
 	let r = e.trim();
 	if (!r) return {
 		label: "",
@@ -1194,7 +1196,7 @@ function ro(e, t = !1, n = !1) {
 		sortMs: 2 ** 53 - 1
 	};
 }
-function io(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
+function ao(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	if (!e?.states || !t.length) return [];
 	let i = new Date(n);
 	i.setDate(n.getDate() + 1);
@@ -1202,7 +1204,7 @@ function io(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	for (let s of t) {
 		let t = e.states[s], c = t?.attributes?.message;
 		if (!t || t.state === "unknown" || t.state === "unavailable" || typeof c != "string" || !c.trim()) continue;
-		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = ro(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = no(l);
+		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = io(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = ro(l);
 		if (p && f !== 2 ** 53 - 1 && J(f, n) && a >= 9) continue;
 		let m = typeof t.attributes?.description == "string" ? t.attributes.description.trim() : "", h = [typeof t.attributes?.location == "string" ? t.attributes.location.trim() : "", m].filter(Boolean).join(" · "), g = new Date(n.getFullYear(), n.getMonth(), n.getDate()), _ = new Date(g);
 		_.setDate(g.getDate() + 1);
@@ -1220,7 +1222,7 @@ function io(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	return o.sort((e, t) => e.isAllDay === t.isAllDay ? e.sortMs - t.sortMs : e.isAllDay ? 1 : -1), o;
 }
 // dashboard/src/ambient-warning.ts
-var ao = [
+var oo = [
 	"So",
 	"Mo",
 	"Di",
@@ -1228,7 +1230,7 @@ var ao = [
 	"Do",
 	"Fr",
 	"Sa"
-], oo = [
+], so = [
 	"Sun",
 	"Mon",
 	"Tue",
@@ -1236,7 +1238,7 @@ var ao = [
 	"Thu",
 	"Fri",
 	"Sat"
-], so = /* @__PURE__ */ new Set([
+], co = /* @__PURE__ */ new Set([
 	"0",
 	"none",
 	"off",
@@ -1245,25 +1247,25 @@ var ao = [
 	"unavailable",
 	""
 ]);
-function co(e) {
+function lo(e) {
 	let t = Number(String(e ?? "").trim());
 	return Number.isFinite(t) ? Math.max(0, Math.round(t)) : 0;
 }
-function lo(e) {
+function uo(e) {
 	if (!e) return null;
 	let t = e instanceof Date ? e : new Date(String(e).trim());
 	return Number.isNaN(t.getTime()) ? null : t;
 }
-function uo(e) {
+function es(e) {
 	return String(e).padStart(2, "0");
 }
 function Y(e) {
-	return `${uo(e.getHours())}:${uo(e.getMinutes())}`;
+	return `${es(e.getHours())}:${es(e.getMinutes())}`;
 }
-function es(e, t) {
+function ts(e, t) {
 	return e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate();
 }
-function ts(e, t = 148) {
+function ns(e, t = 148) {
 	let n = String(e ?? "").replace(/\s+/g, " ").trim();
 	if (!n) return "";
 	let r = n.indexOf(". ");
@@ -1272,14 +1274,14 @@ function ts(e, t = 148) {
 	let i = n.slice(0, t - 1), a = i.lastIndexOf(" ");
 	return `${(a > 40 ? i.slice(0, a) : i).replace(/[\s,;:-]+$/, "")}…`;
 }
-function ns(e) {
+function rs(e) {
 	return e >= 3 ? "#F87171" : e === 2 ? "#FB923C" : "#FBBF24";
 }
-function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
+function is(e, t, n, r = /* @__PURE__ */ new Date()) {
 	if (!t || !e?.states) return { hasWarning: !1 };
 	let i = e.states[t];
 	if (!i || i.state === "unknown" || i.state === "unavailable") return { hasWarning: !1 };
-	let a = i.attributes ?? {}, o = co(a.warning_count), s = Math.max(o, 5), c = [];
+	let a = i.attributes ?? {}, o = lo(a.warning_count), s = Math.max(o, 5), c = [];
 	for (let e = 1; e <= s; e++) {
 		let t = `warning_${e}_`, n = a[`warning_${e}`], r = n && typeof n == "object" ? n : {}, i = String(a[`${t}name`] ?? r.event ?? "").trim(), o = String(a[`${t}headline`] ?? r.headline ?? "").trim();
 		if (!i && !o) continue;
@@ -1287,7 +1289,7 @@ function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
 		c.push({
 			name: i || o,
 			headline: o || i,
-			level: co(s),
+			level: lo(s),
 			start: a[`${t}start`] ?? r.start_time,
 			end: a[`${t}end`] ?? r.end_time,
 			description: a[`${t}description`] ?? r.description,
@@ -1296,17 +1298,17 @@ function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
 		});
 	}
 	if (c.length > 0) {
-		c.sort((e, t) => t.level === e.level ? (lo(e.start)?.getTime() ?? 2 ** 53 - 1) - (lo(t.start)?.getTime() ?? 2 ** 53 - 1) : t.level - e.level);
+		c.sort((e, t) => t.level === e.level ? (uo(e.start)?.getTime() ?? 2 ** 53 - 1) - (uo(t.start)?.getTime() ?? 2 ** 53 - 1) : t.level - e.level);
 		let e = c[0], t = Math.max(c.length, o), i = function(e, t, n, r) {
-			let i = lo(e), a = lo(t);
+			let i = uo(e), a = uo(t);
 			if (!i && !a) return "";
-			let o = r ? ao : oo;
-			if (i && a) return es(i, n) && es(a, n) ? `${Y(i)}–${Y(a)}` : es(i, a) ? `${o[i.getDay()]} ${Y(i)}–${Y(a)}` : `${o[i.getDay()]} ${Y(i)}–${o[a.getDay()]} ${Y(a)}`;
+			let o = r ? oo : so;
+			if (i && a) return ts(i, n) && ts(a, n) ? `${Y(i)}–${Y(a)}` : ts(i, a) ? `${o[i.getDay()]} ${Y(i)}–${Y(a)}` : `${o[i.getDay()]} ${Y(i)}–${o[a.getDay()]} ${Y(a)}`;
 			if (i) {
-				let e = es(i, n) ? "" : `${o[i.getDay()]} `;
+				let e = ts(i, n) ? "" : `${o[i.getDay()]} `;
 				return `${r ? "ab" : "from"} ${e}${Y(i)}`;
 			}
-			let s = es(a, n) ? "" : `${o[a.getDay()]} `;
+			let s = ts(a, n) ? "" : `${o[a.getDay()]} `;
 			return `${r ? "bis" : "until"} ${s}${Y(a)}`;
 		}(e.start, e.end, r, n), a = function(e) {
 			if (!e || typeof e != "object") return "";
@@ -1314,7 +1316,7 @@ function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
 			if (!t) return "";
 			let n = t.match(/(\d+)\s*-\s*(\d+)\s*\[?\s*(km\/h|m\/s|kn)\s*\]?/i);
 			return n ? `${n[1]}–${n[2]} ${n[3]}` : t.replace(/[[\]]/g, "").trim();
-		}(e.params), s = ts(e.description), l = ns(e.level), u = [
+		}(e.params), s = ns(e.description), l = rs(e.level), u = [
 			a,
 			i,
 			s
@@ -1338,14 +1340,14 @@ function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
 		};
 	}
 	let l = i.state.trim();
-	if (so.has(l.toLowerCase())) return { hasWarning: !1 };
-	let u = String(a.headline ?? "").trim(), d = ts(a.description), f = co(a.level), p = l;
+	if (co.has(l.toLowerCase())) return { hasWarning: !1 };
+	let u = String(a.headline ?? "").trim(), d = ns(a.description), f = lo(a.level), p = l;
 	if (/^\d+$/.test(l)) {
 		let e = Number(l);
 		if (e <= 0) return { hasWarning: !1 };
 		f = Math.max(f, e), p = u || (n ? `Wetterwarnung (Stufe ${e})` : `Weather warning (Level ${e})`);
 	}
-	let m = Math.max(1, o), h = ns(f);
+	let m = Math.max(1, o), h = rs(f);
 	return {
 		warning: p,
 		hasWarning: !0,
@@ -1365,7 +1367,7 @@ function rs(e, t, n, r = /* @__PURE__ */ new Date()) {
 	};
 }
 // dashboard/src/ambient-snapshot.ts
-var is = "faserf-ha-offline-change", as = "HA restarting / unreachable (last state)", X = [
+var as = "faserf-ha-offline-change", os = "HA restarting / unreachable (last state)", X = [
 	{
 		url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
 		title: "Yosemite Valley Mist",
@@ -1438,7 +1440,7 @@ var is = "faserf-ha-offline-change", as = "HA restarting / unreachable (last sta
 		source: "Curated 4K",
 		media_type: "image"
 	}
-], os = {
+], ss = {
 	sunny: [
 		"☀️",
 		"Sonnig",
@@ -1515,7 +1517,7 @@ var is = "faserf-ha-offline-change", as = "HA restarting / unreachable (last sta
 		"Windy"
 	]
 };
-function ss(e) {
+function cs(e) {
 	let t = (e ?? "").trim().toLowerCase();
 	return !t || t.startsWith("de");
 }
@@ -1524,14 +1526,14 @@ function Z(e, t) {
 	let n = e.states[t];
 	return n && n.state !== "unknown" && n.state !== "unavailable" ? n.state : void 0;
 }
-function cs(e, t) {
+function ls(e, t) {
 	let n = Z(e, t)?.toLowerCase();
 	return n === "on" || n === "true" || n === "yes";
 }
-function ls(e, t) {
+function us(e, t) {
 	return e?.connected === !1 || t?.__faserfHaOffline === !0;
 }
-function us(e = "") {
+function ds(e = "") {
 	if (!e) return !1;
 	try {
 		return new URLSearchParams(e).has("kiosk");
@@ -1539,22 +1541,22 @@ function us(e = "") {
 		return e.includes("kiosk");
 	}
 }
-function ds(e) {
+function ec(e) {
 	return e?.length ? e.map((e) => typeof e == "string" ? {
 		url: e,
 		title: "",
 		source: ""
 	} : e).filter((e) => !!e.url) : [];
 }
-function ec(e) {
+function tc(e) {
 	if (e == null || typeof e == "boolean") return;
 	let t = typeof e == "number" ? e : Number(String(e).trim().replace(",", "."));
 	return Number.isFinite(t) ? Math.round(t) : void 0;
 }
-function tc(e, t, n, r, i = []) {
+function nc(e, t, n, r, i = []) {
 	var a;
-	let o = typeof navigator < "u" ? navigator.language : void 0, s = ss(e.locale ?? t?.language ?? o), c = da(t, e.media_entities ?? [], i, n.getTime()), { warning: l, hasWarning: u, detail: d } = function(e, t, n, r) {
-		return rs(e, t, n, r);
+	let o = typeof navigator < "u" ? navigator.language : void 0, s = cs(e.locale ?? t?.language ?? o), c = eo(t, e.media_entities ?? [], i, n.getTime()), { warning: l, hasWarning: u, detail: d } = function(e, t, n, r) {
+		return is(e, t, n, r);
 	}(t, e.warning_entity, s, n), f = e.power_entity ?? e.energy_entity, p = Z(t, f), m = f ? String(t?.states[f]?.attributes?.unit_of_measurement ?? "W") : "W", h = p !== void 0 && !Number.isNaN(Number(p)) ? Math.round(Number(p)) : null, { scenario: g, isAuto: _ } = (a = {
 		manual: function(e, t, n) {
 			if (n && n !== "auto") return n;
@@ -1591,7 +1593,7 @@ function tc(e, t, n, r, i = []) {
 	}, v = e.weather_entity ? t?.states[e.weather_entity] : void 0, y;
 	if (v && v.state !== "unknown" && v.state !== "unavailable") {
 		let [t, n] = function(e, t) {
-			let n = e ? os[e] : void 0;
+			let n = e ? ss[e] : void 0;
 			return n ? [n[0], t ? n[1] : n[2]] : ["🌤️", e ?? ""];
 		}(v.state, s), r = e.location_label ?? (typeof v.attributes?.friendly_name == "string" ? v.attributes.friendly_name : "");
 		y = {
@@ -1604,7 +1606,7 @@ function tc(e, t, n, r, i = []) {
 		};
 	}
 	let b = e.rain_entity ?? e.precipitation_entity, x = Z(t, b), S = b ? String(t?.states[b]?.attributes?.unit_of_measurement ?? "%") : "%", C = e.commute_entity ?? e.transit_entities?.[0], w = Z(t, C)?.trim(), T = C ? String(t?.states[C]?.attributes?.unit_of_measurement ?? "").trim() : "", E = function(e, t, n, r) {
-		let i = ec(Z(e, n));
+		let i = tc(Z(e, n));
 		if (i !== void 0) return Math.max(0, i);
 		for (let n of [t, r]) {
 			if (!n || !e?.states) continue;
@@ -1615,7 +1617,7 @@ function tc(e, t, n, r, i = []) {
 				"delayDeparture",
 				"delay"
 			]) {
-				let n = ec(t[e]);
+				let n = tc(t[e]);
 				if (n !== void 0) return Math.max(0, n);
 			}
 			let r = t.next_departures;
@@ -1626,15 +1628,15 @@ function tc(e, t, n, r, i = []) {
 					"delayDeparture",
 					"dep_delay"
 				]) {
-					let n = ec(e[t]);
+					let n = tc(e[t]);
 					if (n !== void 0) return Math.max(0, n);
 				}
 			}
 		}
 		return 0;
-	}(t, C, e.commute_delay_minutes_entity, e.commute_departures_entity), D = cs(t, e.commute_delay_entity) || E > 2, O = cs(t, e.commute_cancel_entity), k = (e.commute_target_label ?? e.commute_label ?? "").trim() || (s ? "Pendeln" : "Commute"), A;
+	}(t, C, e.commute_delay_minutes_entity, e.commute_departures_entity), D = ls(t, e.commute_delay_entity) || E > 2, O = ls(t, e.commute_cancel_entity), k = (e.commute_target_label ?? e.commute_label ?? "").trim() || (s ? "Pendeln" : "Commute"), A;
 	if (w !== void 0 || D || O) {
-		let e = ec(w), t = e === void 0 ? w ? `${k} · ${w}${T ? ` ${T}` : ""}` : k : `${k} · ${e} min`, n = O ? `${t} · ${s ? "Ausfall" : "Cancelled"}` : E > 2 ? `${t} (+${E})` : t;
+		let e = tc(w), t = e === void 0 ? w ? `${k} · ${w}${T ? ` ${T}` : ""}` : k : `${k} · ${e} min`, n = O ? `${t} · ${s ? "Ausfall" : "Cancelled"}` : E > 2 ? `${t} (+${E})` : t;
 		A = {
 			value: w ?? (O ? "Cancelled" : "Delayed"),
 			unit: T,
@@ -1644,7 +1646,7 @@ function tc(e, t, n, r, i = []) {
 			delayMinutes: E
 		};
 	}
-	let ee = io(t, e.calendar_entities ?? [], n, s), j = ee[0], M = eo(t, e.excluded_lights ?? []);
+	let j = ao(t, e.calendar_entities ?? [], n, s), M = j[0], N = to(t, e.excluded_lights ?? []);
 	return {
 		weather: y,
 		rain: x === void 0 ? void 0 : {
@@ -1661,21 +1663,21 @@ function tc(e, t, n, r, i = []) {
 			watts: h
 		},
 		media: c,
-		calendar: j ? {
-			title: j.title,
-			startTime: j.subtitle
+		calendar: M ? {
+			title: M.title,
+			startTime: M.subtitle
 		} : void 0,
-		calendarEvents: ee,
-		activeLights: M,
-		lightsCount: M.length,
+		calendarEvents: j,
+		activeLights: N,
+		lightsCount: N.length,
 		scenario: g,
 		isAuto: _,
 		updatedAt: n.getTime()
 	};
 }
 // dashboard/src/ambient-render.ts
-function nc(e, t = !1, n = !1) {
-	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = ai("media", n && !r);
+function rc(e, t = !1, n = !1) {
+	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = oi("media", n && !r);
 	return I`
     <div class="media-hero ${r ? "is-paused" : "is-playing"}">
       ${e.picture ? I`<img class="media-art" src=${e.picture} alt=${e.title} />` : z}
@@ -1695,8 +1697,8 @@ function nc(e, t = !1, n = !1) {
                 </div>
                 ${e.durationSec > 0 ? I`
                       <div class="progress-times">
-                        <span>${sa(e.positionSec)}</span>
-                        <span>${sa(e.durationSec)}</span>
+                        <span>${ca(e.positionSec)}</span>
+                        <span>${ca(e.durationSec)}</span>
                       </div>
                     ` : z}
               </div>
@@ -1705,18 +1707,18 @@ function nc(e, t = !1, n = !1) {
     </div>
   `;
 }
-function rc(e, t, n = !1) {
+function ic(e, t, n = !1) {
 	let r = e.energy ? e.energy.watts !== null && e.energy.unit === "W" ? `${e.energy.watts} W` : `${e.energy.value} ${e.energy.unit}`.trim() : "—", i = t ? e.lightsCount === 1 ? "aktive Lampe" : "aktive Lampen" : e.lightsCount === 1 ? "active light" : "active lights";
 	return I`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat cat-row" style="color:var(--ambient-ok)"><span class=${ai("energy", n)}>${G("energy")}</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat cat-row" style="color:var(--ambient-ok)"><span class=${oi("energy", n)}>${G("energy")}</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${r}</div>
         <div class="csub">${e.lightsCount} ${i}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
         <div class="cat cat-row" style="color:var(--ambient-warn)">
-          <span class=${ai("light", n)}>${G("light")}</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
+          <span class=${oi("light", n)}>${G("light")}</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
           ${e.activeLights.length ? e.activeLights.slice(0, 10).map((e) => I`<span class="chip">${e}</span>`) : I`<span class="csub">
@@ -1728,9 +1730,9 @@ function rc(e, t, n = !1) {
   `;
 }
 // dashboard/src/ambient-spatial.ts
-var ic = "faserf-spatial-depth-change", 
+var ac = "faserf-spatial-depth-change", 
 // dashboard/src/ambient-spatial-styles.ts
-ac = e`
+oc = e`
   .stage[data-spatial="subtle"] {
     --sp-amp: var(--spatial-intensity, 1);
     --sp-sway: calc(1.5deg * var(--sp-amp));
@@ -1851,7 +1853,7 @@ ac = e`
   }
 `, 
 // dashboard/src/ambient-styles.ts
-oc = e`
+sc = e`
   :host {
     display: block;
     color: var(--ambient-fg, oklch(0.985 0.005 250));
@@ -2338,7 +2340,7 @@ oc = e`
   }
 `, 
 // dashboard/src/ambient-ui-styles.ts
-sc = e`
+cc = e`
   .insights {
     display: flex;
     flex-wrap: nowrap;
@@ -2510,13 +2512,13 @@ function Q(e, t, n, r) {
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // dashboard/src/ambient-card.ts
-var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = class extends H {
+var lc, uc = "smarthome_tv_ambient_v1", dc = "faserf-ambient-ready", $ = (lc = class extends H {
 	constructor(...e) {
 		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = X[0].url, this._urlB = "", this._deckIdx = 0, this._shift = {
 			x: 0,
 			y: 0
 		}, this._integrationMediaEntities = [], this._snapshotWallpapers = [], this._manualPauseUntilMs = 0, this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._failedVideoUrls = /* @__PURE__ */ new Set(), this._sessionStartedMs = Date.now(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
-			this._offline = e.detail?.offline ?? ls(this.hass, window);
+			this._offline = e.detail?.offline ?? us(this.hass, window);
 		}, this._onSpatialChange = (e) => {
 			this._spatialBridge = e.detail ?? window.__faserfSpatialDepth;
 		}, this._onStepEvent = (e) => {
@@ -2549,7 +2551,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 		return this._isKiosk() ? 10 : 6;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._offline = ls(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = nr(document)), window.addEventListener(is, this._onOfflineChange), window.addEventListener(ic, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), window.addEventListener("faserf-ambient-step", this._onStepEvent), window.addEventListener("keydown", this._onKeyDown), this._timers.push(window.setInterval(() => {
+		super.connectedCallback(), this._offline = us(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = nr(document)), window.addEventListener(as, this._onOfflineChange), window.addEventListener(ac, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), window.addEventListener("faserf-ambient-step", this._onStepEvent), window.addEventListener("keydown", this._onKeyDown), this._timers.push(window.setInterval(() => {
 			this._now = /* @__PURE__ */ new Date();
 		}, 1e3), window.setInterval(() => {
 			Date.now() < this._manualPauseUntilMs || (this._deckIdx += 1);
@@ -2561,7 +2563,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 		}, 6e4)), this._resetDynamicTimers(), this._ensureWallpaperLoaded(this._urlA), this.hass && !this._loadedOnce && this._fetchPayload();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), window.removeEventListener(is, this._onOfflineChange), window.removeEventListener(ic, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), window.removeEventListener("faserf-ambient-step", this._onStepEvent), window.removeEventListener("keydown", this._onKeyDown), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
+		super.disconnectedCallback(), window.removeEventListener(as, this._onOfflineChange), window.removeEventListener(ac, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), window.removeEventListener("faserf-ambient-step", this._onStepEvent), window.removeEventListener("keydown", this._onKeyDown), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
 	}
 	updated(e) {
 		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = nr(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
@@ -2571,11 +2573,11 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 	willUpdate(e) {
 		super.willUpdate(e);
 		let t = !this._isOffline() && this.hass ? this.hass : void 0;
-		(t || !this._lastSnapshot) && (this._lastSnapshot = tc(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
+		(t || !this._lastSnapshot) && (this._lastSnapshot = nc(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
 	}
 	_isKiosk() {
 		let e = typeof window < "u" ? window.location?.search ?? "" : "";
-		return this.panel || us(e) || function(e) {
+		return this.panel || ds(e) || function(e) {
 			let t = e, n = 0;
 			for (; t && n < 16;) {
 				if (t.nodeType === 1) {
@@ -2597,7 +2599,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 		this.classList.toggle("kiosk", e);
 	}
 	_isOffline() {
-		return this._offline || ls(this.hass, window);
+		return this._offline || us(this.hass, window);
 	}
 	_dimOpacity() {
 		if (this._cfg.dim_level !== void 0) {
@@ -2615,7 +2617,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 					url: t
 				}));
 			};
-			for (let t of ds(e)) o(t);
+			for (let t of ec(e)) o(t);
 			t && o({
 				url: t,
 				title: "",
@@ -2664,7 +2666,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 		t.onload = n, t.onerror = n, t.src = e, t.complete && n();
 	}
 	_maybeMarkReady() {
-		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(uc, { detail: {
+		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(dc, { detail: {
 			scenario: this._lastSnapshot.scenario,
 			hasMedia: !!this._lastSnapshot.media
 		} }))));
@@ -2678,7 +2680,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 	}
 	_hydrateCache() {
 		try {
-			let e = window.localStorage.getItem(lc);
+			let e = window.localStorage.getItem(uc);
 			if (!e) return;
 			let t = JSON.parse(e);
 			t.settings && (this._settings = t.settings), t.payload?.ok && (this._payload = t.payload, t.payload.wallpapers?.[0]?.url && (this._urlA = t.payload.wallpapers[0].url), t.payload.wallpapers?.[1]?.url && this._preload(t.payload.wallpapers[1].url)), t.snapshot && !this._lastSnapshot && (this._lastSnapshot = t.snapshot), t.snapshotWallpapers?.length && (this._snapshotWallpapers = t.snapshotWallpapers), Array.isArray(t.mediaEntities) && (this._integrationMediaEntities = t.mediaEntities);
@@ -2686,7 +2688,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 	}
 	_persistCache() {
 		try {
-			window.localStorage.setItem(lc, JSON.stringify({
+			window.localStorage.setItem(uc, JSON.stringify({
 				payload: this._payload,
 				settings: this._settings,
 				snapshot: this._lastSnapshot,
@@ -2720,7 +2722,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 		this._persistCache();
 	}
 	render() {
-		let e = this._cfg.force_locale || this._settings.force_locale, t = e === "de" || e === "en" ? e : this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "en", n = ss(t), r = (this._cfg.time_format ?? this._settings.time_format) === "12h", i = this._lastSnapshot ?? tc(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), a = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, o = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, s = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, c = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, l = this._cfg.wallpaper_motion ?? this._settings.wallpaper_motion ?? !0, u = this._pool(), d = u[this._bgIdx % u.length], f = (Date.now() - this._sessionStartedMs) / 6e4, p = typeof document < "u" && document.hidden, m = function(e, t, n, r, i) {
+		let e = this._cfg.force_locale || this._settings.force_locale, t = e === "de" || e === "en" ? e : this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "en", n = cs(t), r = (this._cfg.time_format ?? this._settings.time_format) === "12h", i = this._lastSnapshot ?? nc(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), a = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, o = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, s = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, c = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, l = this._cfg.wallpaper_motion ?? this._settings.wallpaper_motion ?? !0, u = this._pool(), d = u[this._bgIdx % u.length], f = (Date.now() - this._sessionStartedMs) / 6e4, p = typeof document < "u" && document.hidden, m = function(e, t, n, r, i) {
 			return !e || !t || n || i || !ir(e) ? !1 : !r.has(e.url);
 		}(d, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, p), h = typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches, g = l && !m && !h && i.scenario !== "night-clock", _ = i.media?.backdrop || i.media?.picture, v = i.scenario === "media" && !!_, y = this._serverSnapshot?.spotlight_stage, b = (y?.items?.length ? y.items : function(e, t, n, r) {
 			let i = [];
@@ -2745,10 +2747,10 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 				} : e);
 			}
 			let a = e.calendarEvents.filter((e) => !e.isAllDay), o = e.calendarEvents.filter((e) => e.isAllDay);
-			return i.splice(Math.min(i.length, 1), 0, ...a), i.push(...o), i.filter((e) => !ei(e));
+			return i.splice(Math.min(i.length, 1), 0, ...a), i.push(...o), i.filter((e) => !ti(e));
 		}(i, this._payload, n, this._cfg.commute_label)).filter((e) => {
 			let t = (e.category ?? e.badge ?? "").toUpperCase();
-			return !ei(e) && !t.includes("COMMUTE") && !t.includes("PENDEL") && !t.includes("TRANSIT");
+			return !ti(e) && !t.includes("COMMUTE") && !t.includes("PENDEL") && !t.includes("TRANSIT");
 		}), x = !!y?.has_pinned_alert, S = x ? y?.primary_card ?? b[0] : void 0, C = S ? b.filter((e) => e.id !== S.id && e.title !== S.title) : b, w = C.length > 0 ? this._deckIdx % C.length : 0, T = S ? C.length > 0 ? [S, C[w]] : [S] : C.length > 0 ? [C[w]] : [], E = T.some((e) => e.kind === "weather_warning" || (e.category ?? e.badge ?? "").toUpperCase().includes("WARN")), { pinned: D, secondary: O } = function(e, t, n) {
 			let r = [];
 			if (n.showSmarthome) {
@@ -2775,7 +2777,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 			showSmarthome: s,
 			showMedia: c,
 			isDe: n
-		}), k = (y?.status_pills?.length ? y.status_pills : [...D, ...O].slice(0, 3)).filter((e) => !dr(e)), A = ar(this._dimOpacity(), f, i.scenario === "night-clock", !!this._spatialBridge), ee = function(e) {
+		}), k = (y?.status_pills?.length ? y.status_pills : [...D, ...O].slice(0, 3)).filter((e) => !ei(e)), A = ar(this._dimOpacity(), f, i.scenario === "night-clock", !!this._spatialBridge), j = function(e) {
 			let t = function(e) {
 				let t = typeof e == "string" ? e.trim().toLowerCase() : "";
 				return t === "off" || t === "none" || t === "false" || t === "0" ? "off" : t === "cinema" || t === "cinematic" || t === "high" || t === "strong" ? "cinema" : "subtle";
@@ -2828,11 +2830,11 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
             <div class="badge-row">
               <span class="mode-badge">
                 ${d} • ${function(e, t) {
-				return (t ? aa : ia)[e];
+				return (t ? oa : aa)[e];
 			}(t.scenario, n)}
               </span>
               ${r ? I`<span class="offline-pill" role="status" aria-live="polite">
-                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : as}
+                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : os}
                   </span>` : z}
             </div>
             ${t.scenario === "night-clock" ? z : I`
@@ -2847,7 +2849,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
           ${c && t.weather ? I`
                 <div class="weather">
                   <div class="w-main">
-                    ${G(ni(t.weather.condition ?? t.weather.state))}
+                    ${G(ri(t.weather.condition ?? t.weather.state))}
                     <span>${t.weather.temp === void 0 ? u?.weather_formatted || t.weather.label || "—" : `${t.weather.temp}°C`}</span>
                   </div>
                   <div class="w-sub">
@@ -2855,7 +2857,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
                     ${t.rain ? I`<span class="w-rain"><span class="kpi-sep">·</span>${G("droplet")}<span>${t.rain.value}${t.rain.unit}</span></span>` : z}
                   </div>
                   <div class="chips">
-                    ${l.map((e) => I`<span class="chip">${e.time} ${G(ni(e.icon))} ${e.temp}</span>`)}
+                    ${l.map((e) => I`<span class="chip">${e.time} ${G(ri(e.icon))} ${e.temp}</span>`)}
                     ${t.hasWarning && t.warning && !e.hasPinnedWarningCard ? I`<span class="chip warn">${G("warning")} <span>${t.warningDetail?.level ? `${n ? "Stufe" : "Level"} ${t.warningDetail.level}` : t.warning}${t.warningDetail?.extra_count ? ` · +${t.warningDetail.extra_count}` : ""}</span></span>` : z}
                   </div>
                 </div>
@@ -2867,7 +2869,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
                 <div class="clock hero">${i}</div>
                 <div class="date">${s}</div>
               </div>
-            ` : t.scenario === "media" && t.media ? nc(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? rc(t, n, !!e.liveVideoUrl) : function(e) {
+            ` : t.scenario === "media" && t.media ? rc(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? ic(t, n, !!e.liveVideoUrl) : function(e) {
 				let { snap: t, showMedia: n, cards: r } = e, i = t.alerts?.[0], a = !!i || n && !!t.media;
 				return !a && r.length === 0 ? z : I`
     ${a ? I`
@@ -2882,17 +2884,17 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
       ${r.map((t, n) => {
 					let i = function(e) {
 						if (!e || !/^https?:\/\//i.test(e)) return "";
-						let t = ca.get(e);
+						let t = la.get(e);
 						if (t) return t;
 						try {
-							let t = ra(e);
-							return t ? (ca.size > 40 && ca.clear(), ca.set(e, t), t) : "";
+							let t = ia(e);
+							return t ? (la.size > 40 && la.clear(), la.set(e, t), t) : "";
 						} catch {
 							return "";
 						}
 					}(t.qr_url), a = t.triage_tier === "urgent" || t.triage_tier === "critical" || t.kind === "camera_alert", o = typeof t.live_card?.progress == "number" ? Math.max(0, Math.min(100, t.live_card.progress)) : null, s = (t.category || t.badge || "").trim(), c = Number(t.warning_level ?? 0), l = Number(t.extra_count ?? 0), u = function(e, t, n) {
 						let r = (e ?? "").toLowerCase(), i = (t ?? "").toLowerCase(), a = (n ?? "").trim().toLowerCase();
-						return a && a in ti ? a : r === "camera_alert" || a === "📷" ? "camera" : r === "weather_warning" || i.includes("warn") || i.includes("wetter") || i.includes("alert") || a.includes("⚠") ? "warning" : r === "live_appliance" || i.includes("timer") || i.includes("küche") || a.includes("⏱") ? "timer" : r === "calendar" || i.includes("calendar") || i.includes("termin") || a === "📅" ? "calendar" : r === "news" || i.includes("news") || a === "📰" ? "news" : r === "commute" || i.includes("commute") || i.includes("transit") || a === "🚆" ? "transit" : a === "🤖" ? "bot" : a === "🔔" ? "bell" : a === "🎵" || a === "🎬" ? "media" : a === "⚡" ? "energy" : a === "💡" ? "light" : "sparkles";
+						return a && a in ni ? a : r === "camera_alert" || a === "📷" ? "camera" : r === "weather_warning" || i.includes("warn") || i.includes("wetter") || i.includes("alert") || a.includes("⚠") ? "warning" : r === "live_appliance" || i.includes("timer") || i.includes("küche") || a.includes("⏱") ? "timer" : r === "calendar" || i.includes("calendar") || i.includes("termin") || a === "📅" ? "calendar" : r === "news" || i.includes("news") || a === "📰" ? "news" : r === "commute" || i.includes("commute") || i.includes("transit") || a === "🚆" ? "transit" : a === "🤖" ? "bot" : a === "🔔" ? "bell" : a === "🎵" || a === "🎬" ? "media" : a === "⚡" ? "energy" : a === "💡" ? "light" : "sparkles";
 					}(t.kind, s, t.icon);
 					return I`
           <div class="card ${a ? "urgent" : ""}" style=${`border-color:${t.accent_hex || "rgba(255,255,255,0.16)"}`}>
@@ -2925,7 +2927,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
         <div class="bottom">
           <div class="kpi-groups">
             <div class="kpis">${e.pinned.map((e) => {
-				let t = ii(e);
+				let t = ai(e);
 				return I`<span class="kpi pinned kpi-${t.kind}">
                 ${G(t.icon)}
                 ${t.target && t.eta ? I`<span>${t.target}</span><span class="kpi-sep">·</span><span>${t.eta}</span>` : I`<span>${t.label}</span>`}
@@ -2933,7 +2935,7 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
               </span>`;
 			})}</div>
             ${e.secSlice.length && t.scenario !== "night-clock" ? I`<div class="kpis">${e.secSlice.map((e) => {
-				let t = ii(e);
+				let t = ai(e);
 				return I`<span class="kpi kpi-${t.kind}">${G(t.icon)}<span>${t.label}</span></span>`;
 			})}</div>` : z}
           </div>
@@ -2991,23 +2993,23 @@ var cc, lc = "smarthome_tv_ambient_v1", uc = "faserf-ambient-ready", $ = (cc = c
 				d?.source
 			].filter(Boolean).join(" • "),
 			hourly: (this._payload?.hourly_forecast ?? []).slice(0, i.scenario === "morning" ? 5 : 4),
-			spatialMode: ee.mode,
-			spatialIntensity: ee.intensity
+			spatialMode: j.mode,
+			spatialIntensity: j.intensity
 		});
 	}
-}, cc.styles = [
+}, lc.styles = [
+	sc,
 	oc,
-	ac,
-	sc
-], cc);
+	cc
+], lc);
 Q([tn({ attribute: !1 })], $.prototype, "hass", void 0), Q([tn({
 	type: Boolean,
 	reflect: !0
 })], $.prototype, "panel", void 0), Q([U()], $.prototype, "_cfg", void 0), Q([U()], $.prototype, "_settings", void 0), Q([U()], $.prototype, "_payload", void 0), Q([U()], $.prototype, "_now", void 0), Q([U()], $.prototype, "_offline", void 0), Q([U()], $.prototype, "_bgIdx", void 0), Q([U()], $.prototype, "_showingA", void 0), Q([U()], $.prototype, "_urlA", void 0), Q([U()], $.prototype, "_urlB", void 0), Q([U()], $.prototype, "_deckIdx", void 0), Q([U()], $.prototype, "_shift", void 0), Q([U()], $.prototype, "_manualScenario", void 0), Q([U()], $.prototype, "_integrationMediaEntities", void 0), Q([U()], $.prototype, "_snapshotWallpapers", void 0), Q([U()], $.prototype, "_serverSnapshot", void 0), Q([U()], $.prototype, "_spatialBridge", void 0), Q([U()], $.prototype, "_manualPauseUntilMs", void 0), $ = Q([ut("smarthome-launcher-ambient-card")], $);
-var dc = class extends $ {};
-typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", dc);
+var el = class extends $ {};
+typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", el);
 // dashboard/src/remote-card.ts
-var el = class extends H {
+var tl = class extends H {
 	constructor(...e) {
 		super(...e), this._cfg = { remote_entity: "" };
 	}
@@ -3066,7 +3068,7 @@ var el = class extends H {
       </div>
     `;
 	}
-}, tl = (el.styles = e`
+}, nl = (tl.styles = e`
     :host {
       display: block;
     }
@@ -3115,8 +3117,8 @@ var el = class extends H {
       border-color: transparent;
       font-weight: 700;
     }
-  `, el);
-Q([tn({ attribute: !1 })], tl.prototype, "hass", void 0), Q([U()], tl.prototype, "_cfg", void 0), tl = Q([ut("smarthome-launcher-remote-card")], tl), window.customCards = window.customCards || [], window.customCards.push({
+  `, tl);
+Q([tn({ attribute: !1 })], nl.prototype, "hass", void 0), Q([U()], nl.prototype, "_cfg", void 0), nl = Q([ut("smarthome-launcher-remote-card")], nl), window.customCards = window.customCards || [], window.customCards.push({
 	type: "smarthome-launcher-ambient-card",
 	name: "Smart Home Launcher Ambient Card",
 	description: "Generic 10-foot ambient kiosk card with configurable entities and scenarios."
@@ -3125,4 +3127,4 @@ Q([tn({ attribute: !1 })], tl.prototype, "hass", void 0), Q([U()], tl.prototype,
 	name: "Smart Home Launcher Remote Card",
 	description: "Responsive D-Pad, media, volume, and app launcher remote card."
 });
-export { dc as HermesTvAmbientCard, $ as SmartHomeLauncherAmbientCard, tl as SmartHomeLauncherRemoteCard };
+export { el as HermesTvAmbientCard, $ as SmartHomeLauncherAmbientCard, nl as SmartHomeLauncherRemoteCard };

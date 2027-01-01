@@ -37,6 +37,7 @@ const CURRENCY_TX_RE =
   /(?:€|\beur\b|\busd\b|\$).{0,24}\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b|\b(?:abgebucht|eingegangen|bezahlt|umsatz|saldo|kontostand|restbudget|überwiesen|ueberwiesen|transaction|spent|received|charged|paid|balance)\b.{0,24}(?:€|\beur\b|\busd\b|\$)/i;
 const WINDOW_ALERT_RE =
   /\b(?:fenster\s+offen|window\s+open|fensterkontakt|window\s+contact|lüftung\s+aktiv|lueftung\s+aktiv|offenes?\s+fenster|open\s+window)\b/i;
+const WINDOW_WORD_RE = /\b(?:window|fenster)\b/i;
 
 export function isSensitiveFinanceText(
   text: string,
@@ -69,7 +70,9 @@ export interface TvCardLike {
 }
 
 export function isWindowContactCard(card: TvCardLike): boolean {
-  const joined = `${card.title ?? ""} ${card.subtitle ?? ""} ${card.message ?? ""}`.trim();
+  const title = String(card.title ?? "").trim();
+  if (title.length > 0 && WINDOW_WORD_RE.test(title.replace(/_/g, " "))) return true;
+  const joined = `${title} ${card.subtitle ?? ""} ${card.message ?? ""}`.trim();
   return joined.length > 0 && WINDOW_ALERT_RE.test(joined);
 }
 

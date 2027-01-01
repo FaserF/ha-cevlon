@@ -176,6 +176,8 @@ def is_window_contact_alert(
     joined = f"{title or ''} {detail or ''}".strip()
     if joined and _WINDOW_ALERT_RE.search(joined):
         return True
+    if title and _WINDOW_NAME_RE.search(str(title).replace("_", " ")):
+        return True
     eid_low = str(entity_id or "").strip().lower()
     return bool(eid_low and _WINDOW_NAME_RE.search(eid_low.replace("_", " ")))
 

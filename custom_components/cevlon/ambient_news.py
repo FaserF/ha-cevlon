@@ -323,6 +323,8 @@ def collect_smarthome_alerts(
         if is_sensitive_finance_text(name, entity_id=eid):
             continue
         dc = str(attrs.get("device_class") or "").lower()
+        if is_window_contact_alert(name, entity_id=eid, device_class=dc):
+            continue
         since = _format_active_since(getattr(st, "last_changed", None), german)
         room = str(attrs.get("area_name") or attrs.get("room") or "").strip()
 
