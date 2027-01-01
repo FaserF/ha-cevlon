@@ -73,15 +73,32 @@ export interface AmbientWallpaper {
   theme?: string;
 }
 
+export interface AmbientWarningDetail {
+  name: string;
+  headline: string;
+  level: number;
+  timeframe: string;
+  gusts: string;
+  description: string;
+  color: string;
+  accent_hex: string;
+  count: number;
+  extra_count: number;
+  summary_line: string;
+}
+
 export interface AmbientInsightCard {
   id?: string;
   kind?: string;
   triage_tier?: string;
   category: string;
+  badge?: string;
   icon?: string;
   title: string;
   subtitle: string;
   accent_hex?: string;
+  warning_level?: number;
+  extra_count?: number;
   qr_url?: string;
   qr_caption?: string;
   image_url?: string;
@@ -148,8 +165,10 @@ export interface AmbientServerSnapshot {
     subtitle: string;
     condition?: string | null;
     location: string;
+    rain?: string | null;
     hourly_forecast: AmbientHourlyForecast[];
     warning?: string | null;
+    warning_detail?: AmbientWarningDetail | null;
   };
   commute?: {
     value: string;

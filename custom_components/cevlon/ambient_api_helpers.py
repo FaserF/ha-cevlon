@@ -94,8 +94,12 @@ def parse_csv_set(raw: Any) -> set[str]:
     return {str(x).strip() for x in raw if str(x).strip()}
 
 
-_RAW_SLUG_RE = re.compile(r"\b(?:sensor|binary_sensor|automation|script|input_\w+|switch|light)\.[a-z0-9_]+\b")
-_ISO_TS_INLINE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:?\d{2}|Z)?\b")
+_RAW_SLUG_RE = re.compile(
+    r"\b(?:sensor|binary_sensor|automation|script|input_\w+|switch|light)\.[a-z0-9_]+\b"
+)
+_ISO_TS_INLINE_RE = re.compile(
+    r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:[+-]\d{2}:?\d{2}|Z)?\b"
+)
 
 
 def _clean_insight_text(raw: str) -> str:
@@ -116,23 +120,39 @@ def collect_insights(
     lookahead_hours: int = 48,
     show_all_day: bool = True,
     excluded_calendars: set[str] | None = None,
+    warning_detail: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     del commute  # preserved signature for callers
     insights: list[dict[str, Any]] = []
-    if warning:
-        clean_warn = _clean_insight_text(warning)
+    if warning or warning_detail:
+        detail = warning_detail or {}
+        clean_warn = _clean_insight_text(str(detail.get("name") or warning or ""))
         if clean_warn:
-            loc_part = location.strip() if location and location.strip().lower() not in clean_warn.lower() else ""
-            sub = " · ".join(
-                p for p in ("Wetterwarnung aktiv" if is_de else "Active weather advisory", loc_part) if p
-            )
+            real_sub = str(detail.get("summary_line") or "").strip()
+            if not real_sub:
+                loc_part = (
+                    location.strip()
+                    if location and location.strip().lower() not in clean_warn.lower()
+                    else ""
+                )
+                real_sub = " · ".join(
+                    p
+                    for p in (
+                        "Wetterwarnung aktiv" if is_de else "Active weather advisory",
+                        loc_part,
+                    )
+                    if p
+                )
             insights.append(
                 {
-                    "category": "WEATHER WARNING",
-                    "icon": "⚠️",
+                    "category": "WETTERWARNUNG" if is_de else "WEATHER WARNING",
+                    "icon": "warning",
                     "title": clean_warn,
-                    "subtitle": sub,
-                    "accent_hex": "#F2B8B5",
+                    "subtitle": real_sub,
+                    "accent_hex": str(detail.get("accent_hex") or "#F87171"),
+                    "warning_level": int(detail.get("level") or 0),
+                    "extra_count": int(detail.get("extra_count") or 0),
+                    "qr_url": "https://www.wettergefahren.de/",
                 }
             )
     skip_cals = {

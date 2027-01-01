@@ -255,30 +255,30 @@ var C = class extends HTMLElement {
 };
 C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[y("elementProperties")] = /* @__PURE__ */ new Map(), C[y("finalized")] = /* @__PURE__ */ new Map(), r?.({ ReactiveElement: C }), (t.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, A = "?" + k, j = `<${A}>`, M = document, N = () => M.createComment(""), P = (e) => e === null || typeof e != "object" && typeof e != "function", ee = Array.isArray, te = "[ 	\n\f\r]", F = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ne = /-->/g, re = />/g, I = RegExp(`>|${te}(?:([^\\s"'>=/]+)(${te}*=${te}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ie = /'/g, ae = /"/g, oe = /^(?:script|style|textarea|title)$/i, L = ((e) => (t, ...n) => ({
+var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, A = "?" + k, ee = `<${A}>`, j = document, M = () => j.createComment(""), N = (e) => e === null || typeof e != "object" && typeof e != "function", te = Array.isArray, ne = "[ 	\n\f\r]", P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, ie = />/g, F = RegExp(`>|${ne}(?:([^\\s"'>=/]+)(${ne}*=${ne}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, oe = /"/g, se = /^(?:script|style|textarea|title)$/i, ce = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}))(1), R = Symbol.for("lit-noChange"), z = Symbol.for("lit-nothing"), se = /* @__PURE__ */ new WeakMap(), B = M.createTreeWalker(M, 129);
-function ce(e, t) {
-	if (!ee(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+}), I = ce(1), L = ce(2), R = Symbol.for("lit-noChange"), z = Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), B = j.createTreeWalker(j, 129);
+function ue(e, t) {
+	if (!te(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
 	return D === void 0 ? t : D.createHTML(t);
 }
-var le = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = F;
+var de = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = P;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === F ? c[1] === "!--" ? o = ne : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = I) : (oe.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = I) : o = re : o === I ? c[0] === ">" ? (o = i ?? F, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? I : c[3] === "\"" ? ae : ie) : o === ae || o === ie ? o = I : o === ne || o === re ? o = F : (o = I, i = void 0);
-		let d = o === I && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === F ? n + j : l >= 0 ? (r.push(s), n.slice(0, l) + O + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === P ? c[1] === "!--" ? o = re : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = F) : (se.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = F) : o = ie : o === F ? c[0] === ">" ? (o = i ?? P, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? F : c[3] === "\"" ? oe : ae) : o === oe || o === ae ? o = F : o === re || o === ie ? o = P : (o = F, i = void 0);
+		let d = o === F && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === P ? n + ee : l >= 0 ? (r.push(s), n.slice(0, l) + O + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
 	}
-	return [ce(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, ue = class e {
+	return [ue(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, et = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = le(t, n);
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = de(t, n);
 		if (this.el = e.createElement(l, r), B.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
@@ -292,21 +292,21 @@ var le = (e, t) => {
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? tt : r[1] === "?" ? nt : r[1] === "@" ? rt : H
+						ctor: r[1] === "." ? it : r[1] === "?" ? at : r[1] === "@" ? ot : rt
 					}), i.removeAttribute(e);
 				} else e.startsWith(k) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (oe.test(i.tagName)) {
+				if (se.test(i.tagName)) {
 					let e = i.textContent.split(k), t = e.length - 1;
 					if (t > 0) {
 						i.textContent = E ? E.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], N()), B.nextNode(), c.push({
+						for (let n = 0; n < t; n++) i.append(e[n], M()), B.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], N());
+						i.append(e[t], M());
 					}
 				}
 			} else if (i.nodeType === 8) {
@@ -326,16 +326,16 @@ var le = (e, t) => {
 		}
 	}
 	static createElement(e, t) {
-		let n = M.createElement("template");
+		let n = j.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
 function V(e, t, n = e, r) {
 	if (t === R) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = P(t) ? void 0 : t._$litDirective$;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = N(t) ? void 0 : t._$litDirective$;
 	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = V(e, i._$AS(e, t.values), i, r)), t;
 }
-var de = class {
+var tt = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -346,23 +346,23 @@ var de = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? M).importNode(t, !0);
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? j).importNode(t, !0);
 		B.currentNode = r;
 		let i = B.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new et(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new it(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new nt(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new st(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
 			a !== s?.index && (i = B.nextNode(), a++);
 		}
-		return B.currentNode = M, r;
+		return B.currentNode = j, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, et = class e {
+}, nt = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
@@ -380,7 +380,7 @@ var de = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = V(this, e, t), P(e) ? e === z || e == null || e === "" ? (this._$AH !== z && this._$AR(), this._$AH = z) : e !== this._$AH && e !== R && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ((e) => ee(e) || typeof e?.[Symbol.iterator] == "function")(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = V(this, e, t), N(e) ? e === z || e == null || e === "" ? (this._$AH !== z && this._$AR(), this._$AH = z) : e !== this._$AH && e !== R && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ((e) => te(e) || typeof e?.[Symbol.iterator] == "function")(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -389,24 +389,24 @@ var de = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== z && P(this._$AH) ? this._$AA.nextSibling.data = e : this.T(M.createTextNode(e)), this._$AH = e;
+		this._$AH !== z && N(this._$AH) ? this._$AA.nextSibling.data = e : this.T(j.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ue.createElement(ce(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = et.createElement(ue(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new de(r, this), n = e.u(this.options);
+			let e = new tt(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = se.get(e.strings);
-		return t === void 0 && se.set(e.strings, t = new ue(e)), t;
+		let t = le.get(e.strings);
+		return t === void 0 && le.set(e.strings, t = new et(e)), t;
 	}
 	k(t) {
-		ee(this._$AH) || (this._$AH = [], this._$AR());
+		te(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(N()), this.O(N()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(M()), this.O(M()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
@@ -418,7 +418,7 @@ var de = class {
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, H = class {
+}, rt = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -430,31 +430,31 @@ var de = class {
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = V(this, e, t, 0), (a = !P(e) || e !== this._$AH && e !== R) && (this._$AH = e);
+		if (i === void 0) e = V(this, e, t, 0), (a = !N(e) || e !== this._$AH && e !== R) && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) (s = V(this, r[n + o], t, o)) === R && (s = this._$AH[o]), a ||= !P(s) || s !== this._$AH[o], s === z ? e = z : e !== z && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = V(this, r[n + o], t, o)) === R && (s = this._$AH[o]), a ||= !N(s) || s !== this._$AH[o], s === z ? e = z : e !== z && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
 		e === z ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, tt = class extends H {
+}, it = class extends rt {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
 		this.element[this.name] = e === z ? void 0 : e;
 	}
-}, nt = class extends H {
+}, at = class extends rt {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
 		this.element.toggleAttribute(this.name, !!e && e !== z);
 	}
-}, rt = class extends H {
+}, ot = class extends rt {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
@@ -466,7 +466,7 @@ var de = class {
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, it = class {
+}, st = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -477,17 +477,17 @@ var de = class {
 		V(this, e);
 	}
 };
-(0, w.litHtmlPolyfillSupport)?.(ue, et), (w.litHtmlVersions ??= []).push("3.3.3");
-var at = (e, t, n) => {
+(0, w.litHtmlPolyfillSupport)?.(et, nt), (w.litHtmlVersions ??= []).push("3.3.3");
+var ct = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new et(t.insertBefore(N(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new nt(t.insertBefore(M(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
 }, 
 // node_modules/lit-element/lit-element.js
-ot = globalThis, U = class extends C {
+lt = globalThis, H = class extends C {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -497,7 +497,7 @@ ot = globalThis, U = class extends C {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = at(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ct(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -509,21 +509,21 @@ ot = globalThis, U = class extends C {
 		return R;
 	}
 };
-U._$litElement$ = !0, U.finalized = !0, ot.litElementHydrateSupport?.({ LitElement: U }), (0, ot.litElementPolyfillSupport)?.({ LitElement: U }), (ot.litElementVersions ??= []).push("4.2.2");
+H._$litElement$ = !0, H.finalized = !0, lt.litElementHydrateSupport?.({ LitElement: H }), (0, lt.litElementPolyfillSupport)?.({ LitElement: H }), (lt.litElementVersions ??= []).push("4.2.2");
 // node_modules/@lit/reactive-element/decorators/custom-element.js
-var st = (e) => (t, n) => {
+var ut = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
 	});
 }, 
 // node_modules/@lit/reactive-element/decorators/property.js
-ct = {
+dt = {
 	attribute: !0,
 	type: String,
 	converter: b,
 	reflect: !1,
 	hasChanged: x
-}, lt = (e = ct, t, n) => {
+}, en = (e = dt, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -546,30 +546,30 @@ ct = {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function ut(e) {
-	return (t, n) => typeof n == "object" ? lt(e, t, n) : ((e, t, n) => {
+function tn(e) {
+	return (t, n) => typeof n == "object" ? en(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
 // node_modules/@lit/reactive-element/decorators/state.js
-function W(e) {
-	return ut({
+function U(e) {
+	return tn({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
 // dashboard/src/ambient-chrome.ts
-var dt = "smarthome-tv-kiosk-css", en = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", tn = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", nn = [
+var nn = "smarthome-tv-kiosk-css", rn = "\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  body,\n  home-assistant {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", an = "\n  :host {\n    --header-height: 0px !important;\n    --mdc-top-app-bar-height: 0px !important;\n  }\n  app-header,\n  ha-top-app-bar-fixed,\n  .header,\n  sl-tab-group,\n  hui-sections-view::part(header),\n  notification-manager,\n  ha-toast,\n  mwc-snackbar,\n  ha-connection-status,\n  ha-notification-manager {\n    display: none !important;\n    height: 0 !important;\n    min-height: 0 !important;\n    max-height: 0 !important;\n    opacity: 0 !important;\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n  #view,\n  .view-container {\n    min-height: 100vh !important;\n    height: 100vh !important;\n    padding-top: 0 !important;\n    margin-top: 0 !important;\n  }\n  home-assistant,\n  home-assistant-main,\n  ha-panel-lovelace,\n  hui-root {\n    background: oklch(0.11 0.02 260) !important;\n  }\n", on = [
 	"home-assistant",
 	"home-assistant-main",
 	"ha-panel-lovelace",
 	"hui-root",
 	"notification-manager",
 	"ha-notification-manager"
-], rn = /* @__PURE__ */ new Map(), an = 0;
-function G(e = typeof window < "u" ? window.location?.search ?? "" : "") {
+], sn = /* @__PURE__ */ new Map(), cn = 0;
+function W(e = typeof window < "u" ? window.location?.search ?? "" : "") {
 	if (!e) return !1;
 	try {
 		let t = new URLSearchParams(e);
@@ -578,37 +578,37 @@ function G(e = typeof window < "u" ? window.location?.search ?? "" : "") {
 		return e.includes("edit=1");
 	}
 }
-function on(e) {
+function ln(e) {
 	return e.nodeType === 9;
 }
-function sn(e) {
+function un(e) {
 	return !!(e && e.nodeType === 11 && "host" in e);
 }
-function cn(e, t) {
+function dn(e, t) {
 	try {
-		let n = e.querySelector(`#${dt}`);
+		let n = e.querySelector(`#${nn}`);
 		if (n && n.tagName.toLowerCase() === "style") {
-			rn.set(e, n);
+			sn.set(e, n);
 			return;
 		}
-		let r = on(e), i = (r ? e : e.ownerDocument ?? document).createElement("style");
-		i.id = dt, i.textContent = t;
+		let r = ln(e), i = (r ? e : e.ownerDocument ?? document).createElement("style");
+		i.id = nn, i.textContent = t;
 		let a = r ? e.head ?? e.documentElement : e;
 		if (!a) return;
-		a.appendChild(i), rn.set(e, i);
+		a.appendChild(i), sn.set(e, i);
 	} catch {}
 }
-function ln(e, t, n) {
+function er(e, t, n) {
 	if (!(n > 8 || t.has(e))) {
-		t.add(e), on(e) ? cn(e, en) : cn(e, tn);
-		for (let r of nn) {
+		t.add(e), ln(e) ? dn(e, rn) : dn(e, an);
+		for (let r of on) {
 			let i;
 			try {
 				i = e.querySelectorAll(r);
 			} catch {
 				continue;
 			}
-			for (let e of Array.from(i)) e.shadowRoot && ln(e.shadowRoot, t, n + 1);
+			for (let e of Array.from(i)) e.shadowRoot && er(e.shadowRoot, t, n + 1);
 		}
 		for (let r of [
 			"partial-panel-resolver",
@@ -621,47 +621,47 @@ function ln(e, t, n) {
 			} catch {
 				continue;
 			}
-			for (let e of Array.from(i)) e.shadowRoot && ln(e.shadowRoot, t, n + 1);
+			for (let e of Array.from(i)) e.shadowRoot && er(e.shadowRoot, t, n + 1);
 		}
 	}
 }
-function un(e = document) {
-	return G(e.defaultView?.location?.search ?? "") ? (er(), !1) : (ln(e, /* @__PURE__ */ new Set(), 0), !0);
+function tr(e = document) {
+	return W(e.defaultView?.location?.search ?? "") ? (rr(), !1) : (er(e, /* @__PURE__ */ new Set(), 0), !0);
 }
-function dn(e = document) {
-	if (G(e.defaultView?.location?.search ?? "")) return () => {};
-	an += 1, un(e);
+function nr(e = document) {
+	if (W(e.defaultView?.location?.search ?? "")) return () => {};
+	cn += 1, tr(e);
 	let t = 0, n = window.setInterval(() => {
-		t += 1, G(e.defaultView?.location?.search ?? "") ? (er(), window.clearInterval(n)) : (un(e), t >= 12 && window.clearInterval(n));
+		t += 1, W(e.defaultView?.location?.search ?? "") ? (rr(), window.clearInterval(n)) : (tr(e), t >= 12 && window.clearInterval(n));
 	}, 500), r;
 	typeof MutationObserver < "u" && e.body && ((r = new MutationObserver(() => {
-		G(e.defaultView?.location?.search ?? "") || un(e);
+		W(e.defaultView?.location?.search ?? "") || tr(e);
 	})).observe(e.body, {
 		childList: !0,
 		subtree: !0
 	}), window.setTimeout(() => r?.disconnect(), 1e4));
 	let i = !1;
 	return () => {
-		i || (i = !0, window.clearInterval(n), r?.disconnect(), (an = Math.max(0, an - 1)) === 0 && er());
+		i || (i = !0, window.clearInterval(n), r?.disconnect(), (cn = Math.max(0, cn - 1)) === 0 && rr());
 	};
 }
-function er() {
-	for (let [, e] of rn) try {
+function rr() {
+	for (let [, e] of sn) try {
 		e.remove();
 	} catch {}
-	rn.clear();
+	sn.clear();
 	try {
-		document.getElementById(dt)?.remove();
+		document.getElementById(nn)?.remove();
 	} catch {}
 }
 // dashboard/src/ambient-live.ts
-function tr(e) {
+function ir(e) {
 	if (!e) return !1;
 	if (e.media_type === "video") return !0;
 	let t = e.url.toLowerCase().split("?")[0];
 	return t.endsWith(".mp4") || t.endsWith(".webm");
 }
-function nr(e, t, n, r = !1) {
+function ar(e, t, n, r = !1) {
 	let i = Math.min(.95, Math.max(.08, e));
 	if (r) return i;
 	if (n) return Math.max(i, .62);
@@ -669,11 +669,76 @@ function nr(e, t, n, r = !1) {
 	let a = Math.max(i, .58), o = Math.min(1, (t - 10) / 20);
 	return Number((i + (a - i) * o).toFixed(2));
 }
-function rr(e, t) {
+// dashboard/src/ambient-icons.ts
+var or = {
+	energy: L`<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />`,
+	light: L`<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />`,
+	transit: L`<rect width="16" height="16" x="4" y="3" rx="2" /><path d="M4 11h16" /><path d="M12 3v8" /><path d="m8 19-2 3" /><path d="m18 22-2-3" /><circle cx="8" cy="15" r=".7" /><circle cx="16" cy="15" r=".7" />`,
+	media: L`<path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />`,
+	warning: L`<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4" /><path d="M12 17h.01" />`,
+	calendar: L`<path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" />`,
+	news: L`<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" /><path d="M18 14h-8" /><path d="M15 18h-5" /><path d="M10 6h8v4h-8V6Z" />`,
+	timer: L`<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />`,
+	camera: L`<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" />`,
+	bot: L`<path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" />`,
+	check: L`<circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />`,
+	bell: L`<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />`,
+	droplet: L`<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7Z" />`,
+	sparkles: L`<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />`,
+	sun: L`<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />`,
+	moon: L`<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />`,
+	"cloud-sun": L`<path d="M12 2v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="M20 12h2" /><path d="m19.07 4.93-1.41 1.41" /><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" />`,
+	cloud: L`<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />`,
+	fog: L`<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 17H7" /><path d="M17 21H9" />`,
+	rain: L`<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" />`,
+	pouring: L`<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="m9.2 22 3-7" /><path d="m9 13-3 7" /><path d="m17 13-3 7" />`,
+	snow: L`<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M8 15h.01" /><path d="M8 19h.01" /><path d="M12 17h.01" /><path d="M12 21h.01" /><path d="M16 15h.01" /><path d="M16 19h.01" />`,
+	thunder: L`<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /><path d="m13 12-3 5h4l-3 5" />`,
+	wind: L`<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" /><path d="M9.6 4.6A2 2 0 1 1 11 8H2" /><path d="M12.6 19.4A2 2 0 1 0 14 16H2" />`,
+	"arrow-right": L`<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />`
+};
+function G(e, t = "") {
+	return L`<svg class=${t ? `ico ico-${e} ${t}` : `ico ico-${e}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${or[e]}</svg>`;
+}
+function sr(e) {
+	let t = (e ?? "").trim().toLowerCase();
+	return t ? t.includes("clear-night") || t.includes("🌙") ? "moon" : t.includes("lightning") || t.includes("thunder") || t.includes("⛈") ? "thunder" : t.includes("pouring") || t.includes("heavy rain") ? "pouring" : t.includes("snow") || t.includes("hail") || t.includes("sleet") || t.includes("🌨") ? "snow" : t.includes("rain") || t.includes("🌧") ? "rain" : t.includes("fog") || t.includes("mist") || t.includes("🌫") ? "fog" : t.includes("wind") || t.includes("💨") ? "wind" : t.includes("partly") || t.includes("⛅") || t.includes("🌤") ? "cloud-sun" : t.includes("cloud") || t.includes("☁") ? "cloud" : t.includes("sun") || t.includes("clear") || t.includes("☀") ? "sun" : "cloud-sun" : "cloud-sun";
+}
+var cr = /^(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+)\s*/u;
+function lr(e) {
+	let t = (e ?? "").trim(), n = "default", r = "sparkles";
+	t.startsWith("⚡") ? r = n = "energy" : t.startsWith("💡") ? r = n = "light" : t.startsWith("🚆") || t.startsWith("→") ? r = n = "transit" : t.startsWith("🎵") || t.startsWith("🎬") ? r = n = "media" : t.startsWith("🤖") ? r = n = "bot" : t.startsWith("✅") ? r = n = "check" : (t.startsWith("⏱") || t.startsWith("🍳")) && (r = n = "timer");
+	let i = t.replace(cr, "").trim().replace(/^→\s*/, "").trim();
+	if (n === "default" && (/^\d+(?:[.,]\d+)?\s*(?:W|kW)$/i.test(i) ? r = n = "energy" : /\b(?:licht|lichter|light|lights)\b/i.test(i) ? r = n = "light" : /\b(?:min|ausfall|cancelled)\b/i.test(i) && (i.includes(":") || i.includes("·")) ? r = n = "transit" : /^AGY\b/i.test(i) && (r = n = "check")), n === "transit") {
+		let e = /\b(?:ausfall|cancelled)\b/i.test(i), t = i.match(/\(\+(\d+)\)/), a = t ? `+${t[1]}` : void 0, o = i.replace(/\s*\(\+\d+\)/, "").replace(/\s*·\s*(?:Ausfall|Cancelled)/i, "").trim(), s = o.split(/\s*(?:·|:)\s*/).map((e) => e.trim()).filter(Boolean);
+		return s.length >= 2 ? {
+			kind: n,
+			icon: r,
+			label: `${s[0]} · ${s.slice(1).join(" · ")}`,
+			target: s[0],
+			eta: s.slice(1).join(" · "),
+			delayBadge: a,
+			cancelled: e
+		} : {
+			kind: n,
+			icon: r,
+			label: o,
+			delayBadge: a,
+			cancelled: e
+		};
+	}
+	return {
+		kind: n,
+		icon: r,
+		label: i || t
+	};
+}
+// dashboard/src/ambient-live-icons.ts
+function ur(e, t) {
 	return "";
 }
 // dashboard/src/qr-encoder.ts
-var ir = {
+var dr = {
 	1: {
 		size: 21,
 		totalData: 16,
@@ -787,7 +852,7 @@ var ir = {
 			50
 		]
 	}
-}, ar = [
+}, ei = [
 	21522,
 	20773,
 	24188,
@@ -796,26 +861,26 @@ var ir = {
 	16590,
 	20375,
 	19104
-], or = {
+], ti = {
 	7: 31892,
 	8: 34236,
 	9: 39577,
 	10: 42195
-}, K = /* @__PURE__ */ new Uint8Array(512), sr = /* @__PURE__ */ new Uint8Array(256);
+}, K = /* @__PURE__ */ new Uint8Array(512), ni = /* @__PURE__ */ new Uint8Array(256);
 {
 	let e = 1;
-	for (let t = 0; t < 255; t++) K[t] = e, sr[e] = t, (e <<= 1) & 256 && (e ^= 285);
+	for (let t = 0; t < 255; t++) K[t] = e, ni[e] = t, (e <<= 1) & 256 && (e ^= 285);
 	for (let e = 255; e < 512; e++) K[e] = K[e - 255];
 }
-function cr(e, t) {
-	return e === 0 || t === 0 ? 0 : K[sr[e] + sr[t]];
+function ri(e, t) {
+	return e === 0 || t === 0 ? 0 : K[ni[e] + ni[t]];
 }
-function lr(e, t) {
+function ii(e, t) {
 	let n = function(e) {
 		let t = new Uint8Array([1]);
 		for (let n = 0; n < e; n++) {
 			let e = new Uint8Array(t.length + 1), r = K[n];
-			for (let n = 0; n < t.length; n++) e[n] ^= t[n], e[n + 1] ^= cr(t[n], r);
+			for (let n = 0; n < t.length; n++) e[n] ^= t[n], e[n + 1] ^= ri(t[n], r);
 			t = e;
 		}
 		return t;
@@ -823,19 +888,19 @@ function lr(e, t) {
 	for (let i of e) {
 		let e = i ^ r[0];
 		r.copyWithin(0, 1), r[t - 1] = 0;
-		for (let i = 0; i < t; i++) r[i] ^= cr(n[i + 1], e);
+		for (let i = 0; i < t; i++) r[i] ^= ri(n[i + 1], e);
 	}
 	return r;
 }
-function ur(e, t) {
-	let n = e.length, r = ar[t];
+function ai(e, t) {
+	let n = e.length, r = ei[t];
 	for (let t = 0; t <= 5; t++) e[8][t] = r >>> t & 1;
 	e[8][7] = r >>> 6 & 1, e[8][8] = r >>> 7 & 1, e[7][8] = r >>> 8 & 1;
 	for (let t = 9; t < 15; t++) e[14 - t][8] = r >>> t & 1;
 	for (let t = 0; t < 7; t++) e[n - 1 - t][8] = r >>> t & 1;
 	for (let t = 7; t < 15; t++) e[8][n - 15 + t] = r >>> t & 1;
 }
-function dr(e, t, n) {
+function oi(e, t, n) {
 	switch (e) {
 		case 0: return (t + n) % 2 == 0;
 		case 1: return t % 2 == 0;
@@ -847,7 +912,7 @@ function dr(e, t, n) {
 		default: return ((t + n) % 2 + t * n % 3) % 2 == 0;
 	}
 }
-function ei(e) {
+function si(e) {
 	let t = e.length, n = 0;
 	for (let r = 0; r < t; r++) {
 		let i = 1;
@@ -861,17 +926,17 @@ function ei(e) {
 	}
 	return n;
 }
-function ti(e) {
+function ci(e) {
 	let t = new TextEncoder().encode(e), n = function(e) {
 		for (let t = 1; t <= 10; t++) {
 			let n = t >= 10 ? 20 : 12;
-			if (e <= Math.floor((ir[t].totalData * 8 - n) / 8)) return t;
+			if (e <= Math.floor((dr[t].totalData * 8 - n) / 8)) return t;
 		}
 		return 0;
 	}(t.length);
 	if (n === 0) return "";
 	let r = function(e, t) {
-		let n = ir[t], r = [], i = (e, t) => {
+		let n = dr[t], r = [], i = (e, t) => {
 			for (let n = t - 1; n >= 0; n--) r.push(e >>> n & 1);
 		};
 		i(4, 4), i(e.length, t >= 10 ? 16 : 8);
@@ -890,14 +955,14 @@ function ti(e) {
 		let l = [], u = [], d = 0;
 		for (let e of n.blocks) {
 			let t = o.subarray(d, d + e);
-			l.push(t), u.push(lr(t, n.ecPerBlock)), d += e;
+			l.push(t), u.push(ii(t, n.ecPerBlock)), d += e;
 		}
 		let f = [], p = Math.max(...n.blocks);
 		for (let e = 0; e < p; e++) for (let t of l) e < t.length && f.push(t[e]);
 		for (let e = 0; e < n.ecPerBlock; e++) for (let t of u) f.push(t[e]);
 		return new Uint8Array(f);
 	}(t, n), { grid: i, reserved: a } = function(e) {
-		let { size: t, align: n } = ir[e], r = Array.from({ length: t }, () => new Int8Array(t)), i = Array.from({ length: t }, () => Array(t).fill(!1)), a = (e, n, a) => {
+		let { size: t, align: n } = dr[e], r = Array.from({ length: t }, () => new Int8Array(t)), i = Array.from({ length: t }, () => Array(t).fill(!1)), a = (e, n, a) => {
 			e < 0 || n < 0 || e >= t || n >= t || (r[e][n] = +!!a, i[e][n] = !0);
 		}, o = (e, n) => {
 			for (let r = -1; r <= 7; r++) for (let i = -1; i <= 7; i++) {
@@ -916,7 +981,7 @@ function ti(e) {
 		for (let e = 0; e < 8; e++) i[8][t - 1 - e] = !0;
 		for (let e = 0; e < 7; e++) i[t - 1 - e][8] = !0;
 		if (e >= 7) {
-			let n = or[e];
+			let n = ti[e];
 			for (let e = 0; e < 18; e++) {
 				let r = (n >>> e & 1) == 1, i = Math.floor(e / 3), o = e % 3;
 				a(i, t - 11 + o, r), a(t - 11 + o, i, r);
@@ -946,9 +1011,9 @@ function ti(e) {
 	let o = i.length, s = 1e400, c = i;
 	for (let e = 0; e < 8; e++) {
 		let t = i.map((e) => Int8Array.from(e));
-		for (let n = 0; n < o; n++) for (let r = 0; r < o; r++) !a[n][r] && dr(e, n, r) && (t[n][r] ^= 1);
-		ur(t, e);
-		let n = ei(t);
+		for (let n = 0; n < o; n++) for (let r = 0; r < o; r++) !a[n][r] && oi(e, n, r) && (t[n][r] ^= 1);
+		ai(t, e);
+		let n = si(t);
 		n < s && (s = n, c = t);
 	}
 	let l = o + 4, u = [];
@@ -964,33 +1029,33 @@ var q = [
 	"night-clock",
 	"energy",
 	"news"
-], ni = {
+], li = {
 	ambient: "AMBIENT",
 	media: "MEDIA PLAYBACK",
 	morning: "MORNING",
 	"night-clock": "NIGHT CLOCK",
 	energy: "ENERGY",
 	news: "NEWS & BRIEFING"
-}, ri = {
+}, ui = {
 	ambient: "AMBIENT",
 	media: "MEDIA PLAYBACK",
 	morning: "MORGEN & PENDELN",
 	"night-clock": "NACHTUHR",
 	energy: "ENERGIE & HAUS",
 	news: "NEWS & BRIEFING"
-}, ii = 3e5;
-function ai(e) {
+}, di = 3e5;
+function ea(e) {
 	let t = Math.max(0, Math.floor(e || 0)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60, a = (e) => String(e).padStart(2, "0");
 	return n > 0 ? `${n}:${a(r)}:${a(i)}` : `${a(r)}:${a(i)}`;
 }
-var oi = /* @__PURE__ */ new Map();
-function si(e, t) {
+var ta = /* @__PURE__ */ new Map();
+function na(e, t) {
 	let n = e.attributes ?? {}, r = typeof n.paused_at == "string" && n.paused_at || typeof n.media_position_updated_at == "string" && n.media_position_updated_at || e.last_changed || e.last_updated;
 	if (!r) return !0;
 	let i = Date.parse(r);
-	return Number.isNaN(i) ? !0 : t - i <= ii;
+	return Number.isNaN(i) ? !0 : t - i <= di;
 }
-function ci(e, t) {
+function ra(e, t) {
 	let n = t.attributes ?? {}, r = String(n.media_title ?? n.friendly_name ?? e), i = typeof n.media_artist == "string" ? n.media_artist.trim() : "", a = [
 		typeof n.media_series_title == "string" ? n.media_series_title.trim() : typeof n.series_title == "string" ? n.series_title.trim() : "",
 		i,
@@ -1010,7 +1075,7 @@ function ci(e, t) {
 		durationSec: o
 	};
 }
-function li(e, t, n = [], r = Date.now()) {
+function ia(e, t, n = [], r = Date.now()) {
 	let i = /* @__PURE__ */ new Set(), a = [];
 	for (let e of [...n, ...t]) {
 		let t = typeof e == "string" ? e.trim() : "";
@@ -1021,16 +1086,16 @@ function li(e, t, n = [], r = Date.now()) {
 	for (let t of a) {
 		let n = e.states[t];
 		if (n) {
-			if (n.state === "playing") return ci(t, n);
-			n.state === "paused" && !o && si(n, r) && (o = {
+			if (n.state === "playing") return ra(t, n);
+			n.state === "paused" && !o && na(n, r) && (o = {
 				id: t,
 				st: n
 			});
 		}
 	}
-	return o ? ci(o.id, o.st) : null;
+	return o ? ra(o.id, o.st) : null;
 }
-function ui(e, t = []) {
+function aa(e, t = []) {
 	if (!e?.states) return [];
 	let n = new Set(t.map((e) => e.toLowerCase()));
 	return Object.entries(e.states).filter(([t, r]) => !(!t.startsWith("light.") || r.state !== "on" || n.has(t.toLowerCase()) || function(e, t) {
@@ -1038,7 +1103,7 @@ function ui(e, t = []) {
 		return !!(n?.hidden || n?.hidden_by);
 	}(e, t) || t.endsWith("_all") || t.includes("_segment_"))).map(([e, t]) => typeof t.attributes?.friendly_name == "string" ? t.attributes.friendly_name : e.replace("light.", ""));
 }
-var di = [
+var oa = [
 	"restmüll",
 	"restmuell",
 	"gelber sack",
@@ -1057,15 +1122,15 @@ var di = [
 	"waste",
 	"recycling"
 ];
-function ea(e) {
+function sa(e) {
 	let t = e.trim().toLowerCase();
-	return di.some((e) => t.includes(e));
+	return oa.some((e) => t.includes(e));
 }
 function J(e, t) {
 	let n = new Date(e);
 	return n.getFullYear() === t.getFullYear() && n.getMonth() === t.getMonth() && n.getDate() === t.getDate();
 }
-function ta(e, t = !1, n = !1) {
+function ca(e, t = !1, n = !1) {
 	let r = e.trim();
 	if (!r) return {
 		label: "",
@@ -1095,7 +1160,7 @@ function ta(e, t = !1, n = !1) {
 		sortMs: 2 ** 53 - 1
 	};
 }
-function na(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
+function la(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	if (!e?.states || !t.length) return [];
 	let i = new Date(n);
 	i.setDate(n.getDate() + 1);
@@ -1103,7 +1168,7 @@ function na(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	for (let s of t) {
 		let t = e.states[s], c = t?.attributes?.message;
 		if (!t || t.state === "unknown" || t.state === "unavailable" || typeof c != "string" || !c.trim()) continue;
-		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = ta(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = ea(l);
+		let l = c.trim(), { label: u, isAllDay: d, sortMs: f } = ca(typeof t.attributes?.start_time == "string" ? t.attributes.start_time : "", !!t.attributes?.all_day, r), p = sa(l);
 		if (p && f !== 2 ** 53 - 1 && J(f, n) && a >= 9) continue;
 		let m = typeof t.attributes?.description == "string" ? t.attributes.description.trim() : "", h = [typeof t.attributes?.location == "string" ? t.attributes.location.trim() : "", m].filter(Boolean).join(" · "), g = new Date(n.getFullYear(), n.getMonth(), n.getDate()), _ = new Date(g);
 		_.setDate(g.getDate() + 1);
@@ -1120,8 +1185,153 @@ function na(e, t, n = /* @__PURE__ */ new Date(), r = !1) {
 	}
 	return o.sort((e, t) => e.isAllDay === t.isAllDay ? e.sortMs - t.sortMs : e.isAllDay ? 1 : -1), o;
 }
+// dashboard/src/ambient-warning.ts
+var ua = [
+	"So",
+	"Mo",
+	"Di",
+	"Mi",
+	"Do",
+	"Fr",
+	"Sa"
+], da = [
+	"Sun",
+	"Mon",
+	"Tue",
+	"Wed",
+	"Thu",
+	"Fri",
+	"Sat"
+], eo = /* @__PURE__ */ new Set([
+	"0",
+	"none",
+	"off",
+	"level 0",
+	"unknown",
+	"unavailable",
+	""
+]);
+function to(e) {
+	let t = Number(String(e ?? "").trim());
+	return Number.isFinite(t) ? Math.max(0, Math.round(t)) : 0;
+}
+function no(e) {
+	if (!e) return null;
+	let t = e instanceof Date ? e : new Date(String(e).trim());
+	return Number.isNaN(t.getTime()) ? null : t;
+}
+function ro(e) {
+	return String(e).padStart(2, "0");
+}
+function Y(e) {
+	return `${ro(e.getHours())}:${ro(e.getMinutes())}`;
+}
+function io(e, t) {
+	return e.getFullYear() === t.getFullYear() && e.getMonth() === t.getMonth() && e.getDate() === t.getDate();
+}
+function ao(e, t = 148) {
+	let n = String(e ?? "").replace(/\s+/g, " ").trim();
+	if (!n) return "";
+	let r = n.indexOf(". ");
+	if (r >= 28 && r <= t) return n.slice(0, r + 1);
+	if (n.length <= t) return n;
+	let i = n.slice(0, t - 1), a = i.lastIndexOf(" ");
+	return `${(a > 40 ? i.slice(0, a) : i).replace(/[\s,;:-]+$/, "")}…`;
+}
+function oo(e) {
+	return e >= 3 ? "#F87171" : e === 2 ? "#FB923C" : "#FBBF24";
+}
+function so(e, t, n, r = /* @__PURE__ */ new Date()) {
+	if (!t || !e?.states) return { hasWarning: !1 };
+	let i = e.states[t];
+	if (!i || i.state === "unknown" || i.state === "unavailable") return { hasWarning: !1 };
+	let a = i.attributes ?? {}, o = to(a.warning_count), s = Math.max(o, 5), c = [];
+	for (let e = 1; e <= s; e++) {
+		let t = `warning_${e}_`, n = a[`warning_${e}`], r = n && typeof n == "object" ? n : {}, i = String(a[`${t}name`] ?? r.event ?? "").trim(), o = String(a[`${t}headline`] ?? r.headline ?? "").trim();
+		if (!i && !o) continue;
+		let s = a[`${t}level`] ?? r.level;
+		c.push({
+			name: i || o,
+			headline: o || i,
+			level: to(s),
+			start: a[`${t}start`] ?? r.start_time,
+			end: a[`${t}end`] ?? r.end_time,
+			description: a[`${t}description`] ?? r.description,
+			color: String(a[`${t}color`] ?? "").trim(),
+			params: a[`${t}parameters`]
+		});
+	}
+	if (c.length > 0) {
+		c.sort((e, t) => t.level === e.level ? (no(e.start)?.getTime() ?? 2 ** 53 - 1) - (no(t.start)?.getTime() ?? 2 ** 53 - 1) : t.level - e.level);
+		let e = c[0], t = Math.max(c.length, o), i = function(e, t, n, r) {
+			let i = no(e), a = no(t);
+			if (!i && !a) return "";
+			let o = r ? ua : da;
+			if (i && a) return io(i, n) && io(a, n) ? `${Y(i)}–${Y(a)}` : io(i, a) ? `${o[i.getDay()]} ${Y(i)}–${Y(a)}` : `${o[i.getDay()]} ${Y(i)}–${o[a.getDay()]} ${Y(a)}`;
+			if (i) {
+				let e = io(i, n) ? "" : `${o[i.getDay()]} `;
+				return `${r ? "ab" : "from"} ${e}${Y(i)}`;
+			}
+			let s = io(a, n) ? "" : `${o[a.getDay()]} `;
+			return `${r ? "bis" : "until"} ${s}${Y(a)}`;
+		}(e.start, e.end, r, n), a = function(e) {
+			if (!e || typeof e != "object") return "";
+			let t = String(e.gusts ?? e.wind_gusts ?? "").trim();
+			if (!t) return "";
+			let n = t.match(/(\d+)\s*-\s*(\d+)\s*\[?\s*(km\/h|m\/s|kn)\s*\]?/i);
+			return n ? `${n[1]}–${n[2]} ${n[3]}` : t.replace(/[[\]]/g, "").trim();
+		}(e.params), s = ao(e.description), l = oo(e.level), u = [
+			a,
+			i,
+			s
+		].filter(Boolean).join(" · ");
+		return {
+			warning: e.name,
+			hasWarning: !0,
+			detail: {
+				name: e.name,
+				headline: e.headline,
+				level: e.level,
+				timeframe: i,
+				gusts: a,
+				description: s,
+				color: e.color || l,
+				accent_hex: l,
+				count: t,
+				extra_count: Math.max(0, t - 1),
+				summary_line: u
+			}
+		};
+	}
+	let l = i.state.trim();
+	if (eo.has(l.toLowerCase())) return { hasWarning: !1 };
+	let u = String(a.headline ?? "").trim(), d = ao(a.description), f = to(a.level), p = l;
+	if (/^\d+$/.test(l)) {
+		let e = Number(l);
+		if (e <= 0) return { hasWarning: !1 };
+		f = Math.max(f, e), p = u || (n ? `Wetterwarnung (Stufe ${e})` : `Weather warning (Level ${e})`);
+	}
+	let m = Math.max(1, o), h = oo(f);
+	return {
+		warning: p,
+		hasWarning: !0,
+		detail: {
+			name: p,
+			headline: u || p,
+			level: f,
+			timeframe: "",
+			gusts: "",
+			description: d,
+			color: h,
+			accent_hex: h,
+			count: m,
+			extra_count: Math.max(0, m - 1),
+			summary_line: d
+		}
+	};
+}
 // dashboard/src/ambient-snapshot.ts
-var ra = "faserf-ha-offline-change", ia = "HA restarting / unreachable (last state)", Y = [
+var co = "faserf-ha-offline-change", lo = "HA restarting / unreachable (last state)", X = [
 	{
 		url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85",
 		title: "Yosemite Valley Mist",
@@ -1194,7 +1404,7 @@ var ra = "faserf-ha-offline-change", ia = "HA restarting / unreachable (last sta
 		source: "Curated 4K",
 		media_type: "image"
 	}
-], aa = {
+], uo = {
 	sunny: [
 		"☀️",
 		"Sonnig",
@@ -1271,23 +1481,23 @@ var ra = "faserf-ha-offline-change", ia = "HA restarting / unreachable (last sta
 		"Windy"
 	]
 };
-function oa(e) {
+function es(e) {
 	let t = (e ?? "").trim().toLowerCase();
 	return !t || t.startsWith("de");
 }
-function X(e, t) {
+function Z(e, t) {
 	if (!t || !e?.states) return;
 	let n = e.states[t];
 	return n && n.state !== "unknown" && n.state !== "unavailable" ? n.state : void 0;
 }
-function sa(e, t) {
-	let n = X(e, t)?.toLowerCase();
+function ts(e, t) {
+	let n = Z(e, t)?.toLowerCase();
 	return n === "on" || n === "true" || n === "yes";
 }
-function ca(e, t) {
+function ns(e, t) {
 	return e?.connected === !1 || t?.__faserfHaOffline === !0;
 }
-function la(e = "") {
+function rs(e = "") {
 	if (!e) return !1;
 	try {
 		return new URLSearchParams(e).has("kiosk");
@@ -1295,58 +1505,33 @@ function la(e = "") {
 		return e.includes("kiosk");
 	}
 }
-function ua(e) {
+function is(e) {
 	return e?.length ? e.map((e) => typeof e == "string" ? {
 		url: e,
 		title: "",
 		source: ""
 	} : e).filter((e) => !!e.url) : [];
 }
-function da(e) {
+function as(e) {
 	if (e == null || typeof e == "boolean") return;
 	let t = typeof e == "number" ? e : Number(String(e).trim().replace(",", "."));
 	return Number.isFinite(t) ? Math.round(t) : void 0;
 }
-function eo(e, t, n, r, i = []) {
+function os(e, t, n, r, i = []) {
 	var a;
-	let o = typeof navigator < "u" ? navigator.language : void 0, s = oa(e.locale ?? t?.language ?? o), c = li(t, e.media_entities ?? [], i, n.getTime()), { warning: l, hasWarning: u } = function(e, t, n) {
-		if (!t || !e?.states) return { hasWarning: !1 };
-		let r = e.states[t];
-		if (!r || r.state === "unknown" || r.state === "unavailable") return { hasWarning: !1 };
-		let i = typeof r.attributes?.warning_1_name == "string" ? r.attributes.warning_1_name.trim() : "";
-		if (i) return {
-			warning: i,
-			hasWarning: !0
-		};
-		let a = typeof r.attributes?.warning_1_headline == "string" ? r.attributes.warning_1_headline.trim() : "";
-		if (a) return {
-			warning: a,
-			hasWarning: !0
-		};
-		let o = r.state.trim(), s = o.toLowerCase();
-		if (!o || s === "0" || s === "none" || s === "off" || s === "level 0") return { hasWarning: !1 };
-		if (/^\d+$/.test(o)) {
-			let e = Number(o);
-			return e <= 0 ? { hasWarning: !1 } : {
-				warning: n ? `Wetterwarnung (Stufe ${e})` : `Weather warning (Level ${e})`,
-				hasWarning: !0
-			};
-		}
-		return {
-			warning: o,
-			hasWarning: !0
-		};
-	}(t, e.warning_entity, s), d = e.power_entity ?? e.energy_entity, f = X(t, d), p = d ? String(t?.states[d]?.attributes?.unit_of_measurement ?? "W") : "W", m = f !== void 0 && !Number.isNaN(Number(f)) ? Math.round(Number(f)) : null, { scenario: h, isAuto: g } = (a = {
+	let o = typeof navigator < "u" ? navigator.language : void 0, s = es(e.locale ?? t?.language ?? o), c = ia(t, e.media_entities ?? [], i, n.getTime()), { warning: l, hasWarning: u, detail: d } = function(e, t, n, r) {
+		return so(e, t, n, r);
+	}(t, e.warning_entity, s, n), f = e.power_entity ?? e.energy_entity, p = Z(t, f), m = f ? String(t?.states[f]?.attributes?.unit_of_measurement ?? "W") : "W", h = p !== void 0 && !Number.isNaN(Number(p)) ? Math.round(Number(p)) : null, { scenario: g, isAuto: _ } = (a = {
 		manual: function(e, t, n) {
 			if (n && n !== "auto") return n;
-			let r = X(t, e.mode_helper_entity);
+			let r = Z(t, e.mode_helper_entity);
 			if (r && r !== "auto") return r;
 			if (e.mode && e.mode !== "auto") return e.mode;
 		}(e, t, r),
 		hasMedia: c !== null,
 		hasWarning: u,
 		hour: n.getHours(),
-		powerWatts: m ?? 0,
+		powerWatts: h ?? 0,
 		layoutMode: e.layout_mode
 	}).manual && a.manual !== "auto" && q.includes(a.manual) ? {
 		scenario: a.manual,
@@ -1369,23 +1554,23 @@ function eo(e, t, n, r, i = []) {
 	} : {
 		scenario: "ambient",
 		isAuto: !0
-	}, _ = e.weather_entity ? t?.states[e.weather_entity] : void 0, v;
-	if (_ && _.state !== "unknown" && _.state !== "unavailable") {
+	}, v = e.weather_entity ? t?.states[e.weather_entity] : void 0, y;
+	if (v && v.state !== "unknown" && v.state !== "unavailable") {
 		let [t, n] = function(e, t) {
-			let n = e ? aa[e] : void 0;
+			let n = e ? uo[e] : void 0;
 			return n ? [n[0], t ? n[1] : n[2]] : ["🌤️", e ?? ""];
-		}(_.state, s), r = e.location_label ?? (typeof _.attributes?.friendly_name == "string" ? _.attributes.friendly_name : "");
-		v = {
-			temp: typeof _.attributes?.temperature == "number" || typeof _.attributes?.temperature == "string" ? _.attributes.temperature : void 0,
-			state: _.state,
-			condition: typeof _.attributes?.condition == "string" ? _.attributes.condition : void 0,
+		}(v.state, s), r = e.location_label ?? (typeof v.attributes?.friendly_name == "string" ? v.attributes.friendly_name : "");
+		y = {
+			temp: typeof v.attributes?.temperature == "number" || typeof v.attributes?.temperature == "string" ? v.attributes.temperature : void 0,
+			state: v.state,
+			condition: typeof v.attributes?.condition == "string" ? v.attributes.condition : void 0,
 			icon: t,
 			label: n,
 			locationLabel: r
 		};
 	}
-	let y = e.rain_entity ?? e.precipitation_entity, b = X(t, y), x = y ? String(t?.states[y]?.attributes?.unit_of_measurement ?? "%") : "%", S = e.commute_entity ?? e.transit_entities?.[0], C = X(t, S)?.trim(), w = S ? String(t?.states[S]?.attributes?.unit_of_measurement ?? "").trim() : "", T = function(e, t, n, r) {
-		let i = da(X(e, n));
+	let b = e.rain_entity ?? e.precipitation_entity, x = Z(t, b), S = b ? String(t?.states[b]?.attributes?.unit_of_measurement ?? "%") : "%", C = e.commute_entity ?? e.transit_entities?.[0], w = Z(t, C)?.trim(), T = C ? String(t?.states[C]?.attributes?.unit_of_measurement ?? "").trim() : "", E = function(e, t, n, r) {
+		let i = as(Z(e, n));
 		if (i !== void 0) return Math.max(0, i);
 		for (let n of [t, r]) {
 			if (!n || !e?.states) continue;
@@ -1396,7 +1581,7 @@ function eo(e, t, n, r, i = []) {
 				"delayDeparture",
 				"delay"
 			]) {
-				let n = da(t[e]);
+				let n = as(t[e]);
 				if (n !== void 0) return Math.max(0, n);
 			}
 			let r = t.next_departures;
@@ -1407,76 +1592,77 @@ function eo(e, t, n, r, i = []) {
 					"delayDeparture",
 					"dep_delay"
 				]) {
-					let n = da(e[t]);
+					let n = as(e[t]);
 					if (n !== void 0) return Math.max(0, n);
 				}
 			}
 		}
 		return 0;
-	}(t, S, e.commute_delay_minutes_entity, e.commute_departures_entity), E = sa(t, e.commute_delay_entity) || T > 2, D = sa(t, e.commute_cancel_entity), O = (e.commute_target_label ?? e.commute_label ?? "").trim() || (s ? "Pendeln" : "Commute"), k;
-	if (C !== void 0 || E || D) {
-		let e = da(C), t = e === void 0 ? C ? `→ ${O}: ${C}${w ? ` ${w}` : ""}` : `→ ${O}` : `→ ${O}: ${e} min`, n = D ? `${t} · ${s ? "Ausfall" : "Cancelled"}` : T > 2 ? `${t} (+${T})` : t;
-		k = {
-			value: C ?? (D ? "Cancelled" : "Delayed"),
-			unit: w,
+	}(t, C, e.commute_delay_minutes_entity, e.commute_departures_entity), D = ts(t, e.commute_delay_entity) || E > 2, O = ts(t, e.commute_cancel_entity), k = (e.commute_target_label ?? e.commute_label ?? "").trim() || (s ? "Pendeln" : "Commute"), A;
+	if (w !== void 0 || D || O) {
+		let e = as(w), t = e === void 0 ? w ? `${k} · ${w}${T ? ` ${T}` : ""}` : k : `${k} · ${e} min`, n = O ? `${t} · ${s ? "Ausfall" : "Cancelled"}` : E > 2 ? `${t} (+${E})` : t;
+		A = {
+			value: w ?? (O ? "Cancelled" : "Delayed"),
+			unit: T,
 			formatted: n,
-			delayed: E,
-			cancelled: D,
-			delayMinutes: T
+			delayed: D,
+			cancelled: O,
+			delayMinutes: E
 		};
 	}
-	let A = na(t, e.calendar_entities ?? [], n, s), j = A[0], M = ui(t, e.excluded_lights ?? []);
+	let ee = la(t, e.calendar_entities ?? [], n, s), j = ee[0], M = aa(t, e.excluded_lights ?? []);
 	return {
-		weather: v,
-		rain: b === void 0 ? void 0 : {
-			value: b,
-			unit: x
+		weather: y,
+		rain: x === void 0 ? void 0 : {
+			value: x,
+			unit: S
 		},
 		warning: l,
+		warningDetail: d,
 		hasWarning: u,
-		commute: k,
-		energy: f === void 0 ? void 0 : {
-			value: f,
-			unit: p,
-			watts: m
+		commute: A,
+		energy: p === void 0 ? void 0 : {
+			value: p,
+			unit: m,
+			watts: h
 		},
 		media: c,
 		calendar: j ? {
 			title: j.title,
 			startTime: j.subtitle
 		} : void 0,
-		calendarEvents: A,
+		calendarEvents: ee,
 		activeLights: M,
 		lightsCount: M.length,
-		scenario: h,
-		isAuto: g,
+		scenario: g,
+		isAuto: _,
 		updatedAt: n.getTime()
 	};
 }
 // dashboard/src/ambient-render.ts
-function to(e, t = !1, n = !1) {
-	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = rr("media", n && !r);
-	return L`
+function ss(e, t = !1, n = !1) {
+	let r = e.state === "paused", i = r ? t ? "Pausiert" : "Paused" : t ? "Wiedergabe" : "Playing", a = e.durationSec > 0 || e.progressPct > 0, o = ur("media", n && !r);
+	return I`
     <div class="media-hero ${r ? "is-paused" : "is-playing"}">
-      ${e.picture ? L`<img class="media-art" src=${e.picture} alt=${e.title} />` : z}
+      ${e.picture ? I`<img class="media-art" src=${e.picture} alt=${e.title} />` : z}
       <div class="media-meta">
         <div class="media-badges">
-          <span class="media-src"><span class=${o}>🎬</span> ${e.source}</span>
+          <span class="media-src"><span class=${o}>${G("media")}</span> ${e.source}</span>
           <span class="media-status ${r ? "paused" : "playing"}">
             <span class="status-dot"></span>${i}
           </span>
         </div>
         <div class="media-title">${e.title}</div>
-        ${e.subtitle ? L`<div class="media-sub">${e.subtitle}</div>` : z}
-        ${a ? L`
+        ${e.subtitle ? I`<div class="media-sub">${e.subtitle}</div>` : z}
+        ${a ? I`
               <div class="media-progress">
                 <div class="progress-wrap">
                   <div class="progress-fill" style=${`width:${e.progressPct}%`}></div>
                 </div>
-                ${e.durationSec > 0 ? L`
+                ${e.durationSec > 0 ? I`
                       <div class="progress-times">
-                        <span>${ai(e.positionSec)}</span>
-                        <span>${ai(e.durationSec)}</span>
+                        <span>${ea(e.positionSec)}</span>
+                        <span>${ea(e.durationSec)}</span>
                       </div>
                     ` : z}
               </div>
@@ -1485,21 +1671,21 @@ function to(e, t = !1, n = !1) {
     </div>
   `;
 }
-function no(e, t, n = !1) {
+function cs(e, t, n = !1) {
 	let r = e.energy ? e.energy.watts !== null && e.energy.unit === "W" ? `${e.energy.watts} W` : `${e.energy.value} ${e.energy.unit}`.trim() : "—", i = t ? e.lightsCount === 1 ? "aktive Lampe" : "aktive Lampen" : e.lightsCount === 1 ? "active light" : "active lights";
-	return L`
+	return I`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:var(--ambient-ok)"><span class=${rr("energy", n)}>⚡</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat cat-row" style="color:var(--ambient-ok)"><span class=${ur("energy", n)}>${G("energy")}</span> ${t ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${r}</div>
         <div class="csub">${e.lightsCount} ${i}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
-        <div class="cat" style="color:var(--ambient-warn)">
-          <span class=${rr("light", n)}>💡</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
+        <div class="cat cat-row" style="color:var(--ambient-warn)">
+          <span class=${ur("light", n)}>${G("light")}</span> ${t ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
-          ${e.activeLights.length ? e.activeLights.slice(0, 10).map((e) => L`<span class="chip">${e}</span>`) : L`<span class="csub">
+          ${e.activeLights.length ? e.activeLights.slice(0, 10).map((e) => I`<span class="chip">${e}</span>`) : I`<span class="csub">
                 ${t ? "Alle Lichter sind ausgeschaltet." : "All lights are turned off."}
               </span>`}
         </div>
@@ -1508,9 +1694,9 @@ function no(e, t, n = !1) {
   `;
 }
 // dashboard/src/ambient-spatial.ts
-var ro = "faserf-spatial-depth-change", 
+var ls = "faserf-spatial-depth-change", 
 // dashboard/src/ambient-spatial-styles.ts
-io = e`
+us = e`
   .stage[data-spatial="subtle"] {
     --sp-amp: var(--spatial-intensity, 1);
     --sp-sway: calc(1.5deg * var(--sp-amp));
@@ -1631,7 +1817,7 @@ io = e`
   }
 `, 
 // dashboard/src/ambient-styles.ts
-ao = e`
+ds = e`
   :host {
     display: block;
     color: var(--ambient-fg, oklch(0.985 0.005 250));
@@ -1868,15 +2054,7 @@ ao = e`
     border-color: rgba(248, 113, 113, 0.78);
     background: rgba(127, 29, 29, 0.62);
   }
-  .insights {
-    display: grid;
-    grid-template-columns: minmax(0, 760px);
-    gap: 1rem;
-    margin-top: auto;
-    margin-bottom: 0.45rem;
-  }
   .mid + .insights { margin-top: 0; }
-  .insights.split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
   .card {
     position: relative;
     overflow: hidden;
@@ -2119,27 +2297,192 @@ ao = e`
   }
   @media (max-width: 900px) {
     .content { padding: 1.4rem; }
-    .insights, .insights.wide, .energy-grid { grid-template-columns: 1fr; }
+    .energy-grid { grid-template-columns: 1fr; }
     .weather { max-width: 100%; text-align: left; }
     .chips { justify-content: flex-start; }
     .top, .media-hero { flex-direction: column; max-width: 100%; }
   }
+`, 
+// dashboard/src/ambient-ui-styles.ts
+ec = e`
+  .insights {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1rem;
+    margin-top: auto;
+    margin-bottom: 0.45rem;
+  }
+  .insights:not(.split) > .card {
+    width: fit-content;
+    min-width: 340px;
+    max-width: min(52%, 680px);
+  }
+  .insights.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .ico {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.14em;
+    display: inline-block;
+  }
+  .ico-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+  }
+  .w-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.42rem;
+  }
+  .w-main .ico {
+    width: 0.88em;
+    height: 0.88em;
+    color: rgba(254, 240, 138, 0.94);
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  }
+  .w-main .ico-cloud,
+  .w-main .ico-cloud-sun,
+  .w-main .ico-fog,
+  .w-main .ico-wind { color: rgba(226, 232, 240, 0.94); }
+  .w-main .ico-rain,
+  .w-main .ico-pouring,
+  .w-main .ico-snow { color: rgba(125, 211, 252, 0.95); }
+  .w-main .ico-thunder { color: rgba(253, 224, 71, 0.95); }
+  .w-main .ico-moon { color: rgba(199, 210, 254, 0.95); }
+  .w-sub {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .w-rain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .w-rain .ico {
+    width: 0.95em;
+    height: 0.95em;
+    color: rgba(125, 211, 252, 0.92);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .chip.warn .ico {
+    width: 0.98em;
+    height: 0.98em;
+    color: #fecaca;
+  }
+  .cat-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .cat-row .ico {
+    width: 1.05em;
+    height: 1.05em;
+  }
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.92);
+  }
+  .meta-tag.lvl-high {
+    background: rgba(239, 68, 68, 0.26);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fee2e2;
+  }
+  .kpi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .ico {
+    width: 1.02em;
+    height: 1.02em;
+    opacity: 0.94;
+  }
+  .kpi-energy .ico { color: #34d399; }
+  .kpi-light .ico { color: #fbbf24; }
+  .kpi-transit .ico { color: #38bdf8; }
+  .kpi-media .ico { color: #a78bfa; }
+  .kpi-check .ico { color: #34d399; }
+  .kpi-bot .ico { color: #60a5fa; }
+  .kpi-sep { opacity: 0.5; margin: 0 0.06rem; }
+  .kpi-delay {
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 0.08rem 0.36rem;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+  .kpi-delay.cancelled {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+  }
+  .media-src .ico {
+    width: 1em;
+    height: 1em;
+  }
+  .pill .ico {
+    width: 1em;
+    height: 1em;
+  }
+  @media (max-width: 900px) {
+    .insights,
+    .insights.split {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .insights:not(.split) > .card {
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
 `;
 // \0@oxc-project+runtime@0.164.0/helpers/esm/decorate.js
-function Z(e, t, n, r) {
+function Q(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // dashboard/src/ambient-card.ts
-var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = class extends U {
+var tc, nc = "smarthome_tv_ambient_v1", rc = "faserf-ambient-ready", $ = (tc = class extends H {
 	constructor(...e) {
-		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = Y[0].url, this._urlB = "", this._deckIdx = 0, this._shift = {
+		super(...e), this.panel = !1, this._cfg = {}, this._settings = {}, this._now = /* @__PURE__ */ new Date(), this._offline = !1, this._bgIdx = 0, this._showingA = !0, this._urlA = X[0].url, this._urlB = "", this._deckIdx = 0, this._shift = {
 			x: 0,
 			y: 0
 		}, this._integrationMediaEntities = [], this._snapshotWallpapers = [], this._manualPauseUntilMs = 0, this._timers = [], this._loadedOnce = !1, this._legacyPayloadUnsupported = !1, this._loadedWallpapers = /* @__PURE__ */ new Set(), this._failedVideoUrls = /* @__PURE__ */ new Set(), this._sessionStartedMs = Date.now(), this._wallpaperReady = !1, this._readyDispatched = !1, this._onOfflineChange = (e) => {
-			this._offline = e.detail?.offline ?? ca(this.hass, window);
+			this._offline = e.detail?.offline ?? ns(this.hass, window);
 		}, this._onSpatialChange = (e) => {
 			this._spatialBridge = e.detail ?? window.__faserfSpatialDepth;
 		}, this._onStepEvent = (e) => {
@@ -2172,7 +2515,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 		return this._isKiosk() ? 10 : 6;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._offline = ca(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = dn(document)), window.addEventListener(ra, this._onOfflineChange), window.addEventListener(ro, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), window.addEventListener("faserf-ambient-step", this._onStepEvent), window.addEventListener("keydown", this._onKeyDown), this._timers.push(window.setInterval(() => {
+		super.connectedCallback(), this._offline = ns(this.hass, window), this._hydrateCache(), this._syncKioskClass(), this._shouldHideChrome() && (this._releaseChrome = nr(document)), window.addEventListener(co, this._onOfflineChange), window.addEventListener(ls, this._onSpatialChange), window.__faserfSpatialDepth && (this._spatialBridge = window.__faserfSpatialDepth), window.addEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.addEventListener("hermes-tv-cycle-scenario", this._onCycle), window.addEventListener("faserf-ambient-step", this._onStepEvent), window.addEventListener("keydown", this._onKeyDown), this._timers.push(window.setInterval(() => {
 			this._now = /* @__PURE__ */ new Date();
 		}, 1e3), window.setInterval(() => {
 			Date.now() < this._manualPauseUntilMs || (this._deckIdx += 1);
@@ -2184,21 +2527,21 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 		}, 6e4)), this._resetDynamicTimers(), this._ensureWallpaperLoaded(this._urlA), this.hass && !this._loadedOnce && this._fetchPayload();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), window.removeEventListener(ra, this._onOfflineChange), window.removeEventListener(ro, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), window.removeEventListener("faserf-ambient-step", this._onStepEvent), window.removeEventListener("keydown", this._onKeyDown), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
+		super.disconnectedCallback(), window.removeEventListener(co, this._onOfflineChange), window.removeEventListener(ls, this._onSpatialChange), window.removeEventListener("smarthome-tv-cycle-scenario", this._onCycle), window.removeEventListener("hermes-tv-cycle-scenario", this._onCycle), window.removeEventListener("faserf-ambient-step", this._onStepEvent), window.removeEventListener("keydown", this._onKeyDown), this._timers.forEach((e) => window.clearInterval(e)), this._timers = [], this._clearDynamicTimers(), this._releaseChrome?.(), this._releaseChrome = void 0;
 	}
 	updated(e) {
-		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = dn(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
+		super.updated(e), this._syncKioskClass(), e.has("hass") && this.hass && !this._loadedOnce && !this._isOffline() && this._fetchPayload(), e.has("panel") && (this._shouldHideChrome() && !this._releaseChrome ? this._releaseChrome = nr(document) : !this._shouldHideChrome() && this._releaseChrome && (this._releaseChrome(), this._releaseChrome = void 0));
 		let t = this._showingA ? this._urlA : this._urlB;
 		t && this._ensureWallpaperLoaded(t), this._maybeMarkReady();
 	}
 	willUpdate(e) {
 		super.willUpdate(e);
 		let t = !this._isOffline() && this.hass ? this.hass : void 0;
-		(t || !this._lastSnapshot) && (this._lastSnapshot = eo(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
+		(t || !this._lastSnapshot) && (this._lastSnapshot = os(this._cfg, t, this._now, this._manualScenario, this._integrationMediaEntities), t && this._persistCache());
 	}
 	_isKiosk() {
 		let e = typeof window < "u" ? window.location?.search ?? "" : "";
-		return this.panel || la(e) || function(e) {
+		return this.panel || rs(e) || function(e) {
 			let t = e, n = 0;
 			for (; t && n < 16;) {
 				if (t.nodeType === 1) {
@@ -2207,20 +2550,20 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 					if (e === "hui-sections-view" || e === "hui-masonry-view") return !1;
 				}
 				let e = t.getRootNode?.();
-				t = sn(e) ? e.host : t.parentNode, n += 1;
+				t = un(e) ? e.host : t.parentNode, n += 1;
 			}
 			return !1;
 		}(this);
 	}
 	_shouldHideChrome() {
-		return !G(typeof window < "u" ? window.location?.search ?? "" : "") && this._isKiosk();
+		return !W(typeof window < "u" ? window.location?.search ?? "" : "") && this._isKiosk();
 	}
 	_syncKioskClass() {
-		let e = this._isKiosk() && !G(window.location?.search ?? "");
+		let e = this._isKiosk() && !W(window.location?.search ?? "");
 		this.classList.toggle("kiosk", e);
 	}
 	_isOffline() {
-		return this._offline || ca(this.hass, window);
+		return this._offline || ns(this.hass, window);
 	}
 	_dimOpacity() {
 		if (this._cfg.dim_level !== void 0) {
@@ -2238,7 +2581,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 					url: t
 				}));
 			};
-			for (let t of ua(e)) o(t);
+			for (let t of is(e)) o(t);
 			t && o({
 				url: t,
 				title: "",
@@ -2246,11 +2589,11 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			});
 			for (let e of n ?? []) o(e);
 			for (let e of r ?? []) o(e);
-			if (a.length < 2) for (let e of Y) o(e);
-			return a.length > 0 ? a : Y;
+			if (a.length < 2) for (let e of X) o(e);
+			return a.length > 0 ? a : X;
 		}(this._cfg.wallpapers, this._settings.custom_url, this._snapshotWallpapers, this._payload?.wallpapers);
 		return this._isLiveTimedOut() || this._settings.wallpaper_type !== "live" ? function(e) {
-			let t = e.filter((e) => !tr(e));
+			let t = e.filter((e) => !ir(e));
 			return t.length ? t : e;
 		}(e) : e;
 	}
@@ -2287,7 +2630,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 		t.onload = n, t.onerror = n, t.src = e, t.complete && n();
 	}
 	_maybeMarkReady() {
-		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(co, { detail: {
+		!this._readyDispatched && this._wallpaperReady && this._lastSnapshot && (this._readyDispatched = !0, typeof window < "u" && (window.__faserfAmbientReady = !0, window.dispatchEvent(new CustomEvent(rc, { detail: {
 			scenario: this._lastSnapshot.scenario,
 			hasMedia: !!this._lastSnapshot.media
 		} }))));
@@ -2301,7 +2644,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 	}
 	_hydrateCache() {
 		try {
-			let e = window.localStorage.getItem(so);
+			let e = window.localStorage.getItem(nc);
 			if (!e) return;
 			let t = JSON.parse(e);
 			t.settings && (this._settings = t.settings), t.payload?.ok && (this._payload = t.payload, t.payload.wallpapers?.[0]?.url && (this._urlA = t.payload.wallpapers[0].url), t.payload.wallpapers?.[1]?.url && this._preload(t.payload.wallpapers[1].url)), t.snapshot && !this._lastSnapshot && (this._lastSnapshot = t.snapshot), t.snapshotWallpapers?.length && (this._snapshotWallpapers = t.snapshotWallpapers), Array.isArray(t.mediaEntities) && (this._integrationMediaEntities = t.mediaEntities);
@@ -2309,7 +2652,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 	}
 	_persistCache() {
 		try {
-			window.localStorage.setItem(so, JSON.stringify({
+			window.localStorage.setItem(nc, JSON.stringify({
 				payload: this._payload,
 				settings: this._settings,
 				snapshot: this._lastSnapshot,
@@ -2324,7 +2667,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 		let e = !1;
 		try {
 			let t = await this.hass.callWS({ type: "cevlon/ambient_snapshot" });
-			t?.ok && (e = !0, this._serverSnapshot = t, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (this._snapshotWallpapers = t.wallpapers, this._urlA && this._urlA !== Y[0].url || (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA))));
+			t?.ok && (e = !0, this._serverSnapshot = t, t.settings && (this._settings = t.settings, this._integrationMediaEntities = [...t.settings.primary_media_player ? [t.settings.primary_media_player] : [], ...t.settings.linked_media_players ?? []], this._resetDynamicTimers()), t.wallpapers?.length && (this._snapshotWallpapers = t.wallpapers, this._urlA && this._urlA !== X[0].url || (this._urlA = t.wallpapers[0].url, this._ensureWallpaperLoaded(this._urlA))));
 		} catch {}
 		if (!e) try {
 			let e = await this.hass.callWS({ type: "cevlon/ambient_config" });
@@ -2335,7 +2678,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			if (e?.ok) {
 				this._payload = e;
 				let t = e.wallpapers?.[0]?.url;
-				t && (!this._urlA || this._urlA === Y[0].url) && (this._urlA = t), e.wallpapers?.[1]?.url && this._preload(e.wallpapers[1].url);
+				t && (!this._urlA || this._urlA === X[0].url) && (this._urlA = t), e.wallpapers?.[1]?.url && this._preload(e.wallpapers[1].url);
 			}
 		} catch (e) {
 			e?.code === "unknown_command" && (this._legacyPayloadUnsupported = !0);
@@ -2343,18 +2686,23 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 		this._persistCache();
 	}
 	render() {
-		let e = this._cfg.force_locale || this._settings.force_locale, t = e === "de" || e === "en" ? e : this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "en", n = oa(t), r = (this._cfg.time_format ?? this._settings.time_format) === "12h", i = this._lastSnapshot ?? eo(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), a = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, o = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, s = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, c = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, l = this._cfg.wallpaper_motion ?? this._settings.wallpaper_motion ?? !0, u = this._pool(), d = u[this._bgIdx % u.length], f = (Date.now() - this._sessionStartedMs) / 6e4, p = typeof document < "u" && document.hidden, m = function(e, t, n, r, i) {
-			return !e || !t || n || i || !tr(e) ? !1 : !r.has(e.url);
+		let e = this._cfg.force_locale || this._settings.force_locale, t = e === "de" || e === "en" ? e : this._cfg.locale || this.hass?.language || (typeof navigator < "u" ? navigator.language : "") || "en", n = es(t), r = (this._cfg.time_format ?? this._settings.time_format) === "12h", i = this._lastSnapshot ?? os(this._cfg, this.hass, this._now, this._manualScenario, this._integrationMediaEntities), a = this._cfg.show_seconds ?? this._settings.show_seconds ?? this._payload?.settings?.show_seconds ?? !1, o = this._settings.show_weather ?? this._payload?.settings?.show_weather ?? !0, s = this._settings.show_energy ?? this._payload?.settings?.show_smarthome ?? !0, c = this._settings.show_media ?? this._payload?.settings?.show_media ?? !0, l = this._cfg.wallpaper_motion ?? this._settings.wallpaper_motion ?? !0, u = this._pool(), d = u[this._bgIdx % u.length], f = (Date.now() - this._sessionStartedMs) / 6e4, p = typeof document < "u" && document.hidden, m = function(e, t, n, r, i) {
+			return !e || !t || n || i || !ir(e) ? !1 : !r.has(e.url);
 		}(d, this._settings.wallpaper_type === "live", this._isLiveTimedOut(), this._failedVideoUrls, p), h = typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches, g = l && !m && !h && i.scenario !== "night-clock", _ = i.media?.backdrop || i.media?.picture, v = i.scenario === "media" && !!_, y = this._serverSnapshot?.spotlight_stage, b = (y?.items?.length ? y.items : function(e, t, n, r) {
 			let i = [];
-			e.hasWarning && e.warning && i.push({
-				category: n ? "WETTERWARNUNG" : "WEATHER WARNING",
-				icon: "⚠️",
-				title: e.warning,
-				subtitle: n ? "Aktuelle Warnlage aktiv · QR für Details" : "Active weather warning · Scan QR for details",
-				accent_hex: "oklch(0.66 0.21 25)",
-				qr_url: "https://www.wettergefahren.de/"
-			});
+			if (e.hasWarning && e.warning) {
+				let t = e.warningDetail, r = t?.summary_line || (n ? "Aktuelle Warnlage aktiv · QR für Details" : "Active weather warning · Scan QR for details");
+				i.push({
+					category: n ? "WETTERWARNUNG" : "WEATHER WARNING",
+					icon: "warning",
+					title: t?.name || e.warning,
+					subtitle: r,
+					accent_hex: t?.accent_hex || "#F87171",
+					warning_level: t?.level ?? 0,
+					extra_count: t?.extra_count ?? 0,
+					qr_url: "https://www.wettergefahren.de/"
+				});
+			}
 			for (let e of t?.insights ?? []) {
 				let t = e.qr_url ?? (e.category?.toUpperCase().includes("NEWS") ? n ? "https://news.google.com/?hl=de&gl=DE&ceid=DE:de" : "https://news.google.com/" : void 0);
 				i.push(t ? {
@@ -2365,9 +2713,9 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			let a = e.calendarEvents.filter((e) => !e.isAllDay), o = e.calendarEvents.filter((e) => e.isAllDay);
 			return i.splice(Math.min(i.length, 1), 0, ...a), i.push(...o), i;
 		}(i, this._payload, n, this._cfg.commute_label)).filter((e) => {
-			let t = (e.category ?? "").toUpperCase();
+			let t = (e.category ?? e.badge ?? "").toUpperCase();
 			return !t.includes("COMMUTE") && !t.includes("PENDEL") && !t.includes("TRANSIT");
-		}), x = !!y?.has_pinned_alert, S = x ? y?.primary_card ?? b[0] : void 0, C = S ? b.filter((e) => e.id !== S.id && e.title !== S.title) : b, w = C.length > 0 ? this._deckIdx % C.length : 0, T = S ? C.length > 0 ? [S, C[w]] : [S] : C.length > 0 ? [C[w]] : [], { pinned: E, secondary: D } = function(e, t, n) {
+		}), x = !!y?.has_pinned_alert, S = x ? y?.primary_card ?? b[0] : void 0, C = S ? b.filter((e) => e.id !== S.id && e.title !== S.title) : b, w = C.length > 0 ? this._deckIdx % C.length : 0, T = S ? C.length > 0 ? [S, C[w]] : [S] : C.length > 0 ? [C[w]] : [], E = T.some((e) => e.kind === "weather_warning" || (e.category ?? e.badge ?? "").toUpperCase().includes("WARN")), { pinned: D, secondary: O } = function(e, t, n) {
 			let r = [];
 			if (n.showSmarthome) {
 				if (e.energy) {
@@ -2393,7 +2741,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			showSmarthome: s,
 			showMedia: c,
 			isDe: n
-		}), O = y?.status_pills?.length ? y.status_pills : [...E, ...D].slice(0, 3), k = nr(this._dimOpacity(), f, i.scenario === "night-clock", !!this._spatialBridge), A = function(e) {
+		}), k = y?.status_pills?.length ? y.status_pills : [...D, ...O].slice(0, 3), A = ar(this._dimOpacity(), f, i.scenario === "night-clock", !!this._spatialBridge), ee = function(e) {
 			let t = function(e) {
 				let t = typeof e == "string" ? e.trim().toLowerCase() : "";
 				return t === "off" || t === "none" || t === "false" || t === "0" ? "off" : t === "cinema" || t === "cinematic" || t === "high" || t === "strong" ? "cinema" : "subtle";
@@ -2411,12 +2759,12 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			configuredMode: this._cfg.spatial_depth_mode ?? this._settings.spatial_depth_mode ?? this._payload?.settings?.spatial_depth_mode,
 			bridge: this._spatialBridge,
 			scenario: i.scenario,
-			dimOpacity: k,
+			dimOpacity: A,
 			reducedMotion: h
 		});
 		return function(e) {
 			let { snap: t, isDe: n, offline: r, hhmm: i, sec: a, showSeconds: o, dateStr: s, showWeather: c, hourly: l, payload: u } = e, d = t.isAuto ? "AUTO" : n ? "MANUELL" : "MANUAL", f = e.spatialMode ?? "subtle";
-			return L`
+			return I`
     <div class="stage" data-spatial=${f} style=${f === "off" ? "" : `--spatial-intensity:${e.spatialIntensity ?? 1}`}>
       <div
         class="bg ${e.showingA ? "show" : ""} ${e.kb ? "kb" : ""} ${e.useMediaBg ? "dim-art" : ""}"
@@ -2426,7 +2774,7 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
         class="bg ${e.showingA ? "" : "show"} ${e.kb ? "kb" : ""} ${e.useMediaBg ? "dim-art" : ""}"
         style=${`background-image:url('${e.bgB}')`}
       ></div>
-      ${e.liveVideoUrl && !e.useMediaBg ? L`<video
+      ${e.liveVideoUrl && !e.useMediaBg ? I`<video
             class="bg-video"
             src=${e.liveVideoUrl}
             poster=${e.livePosterUrl || e.bgA || ""}
@@ -2446,90 +2794,93 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
             <div class="badge-row">
               <span class="mode-badge">
                 ${d} • ${function(e, t) {
-				return (t ? ri : ni)[e];
+				return (t ? ui : li)[e];
 			}(t.scenario, n)}
               </span>
-              ${r ? L`<span class="offline-pill" role="status" aria-live="polite">
-                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : ia}
+              ${r ? I`<span class="offline-pill" role="status" aria-live="polite">
+                    <span class="offline-dot"></span>${n ? "HA startet neu / nicht erreichbar (letzter Stand)" : lo}
                   </span>` : z}
             </div>
-            ${t.scenario === "night-clock" ? z : L`
+            ${t.scenario === "night-clock" ? z : I`
                   <div class="clock-wrap">
                     <span class="clock">${i}</span>
-                    ${o ? L`<span class="sec">${a}</span>` : z}
+                    ${o ? I`<span class="sec">${a}</span>` : z}
                   </div>
                   <div class="date">${s}</div>
                 `}
           </div>
 
-          ${c && t.weather ? L`
+          ${c && t.weather ? I`
                 <div class="weather">
                   <div class="w-main">
-                    <span class=${t.weather.condition ?? t.weather.state, e.liveVideoUrl, ""}>${t.weather.icon}</span>
-                    ${t.weather.temp === void 0 ? u?.weather_formatted || t.weather.label || "—" : `${t.weather.temp}°C`}
+                    ${G(sr(t.weather.condition ?? t.weather.state))}
+                    <span>${t.weather.temp === void 0 ? u?.weather_formatted || t.weather.label || "—" : `${t.weather.temp}°C`}</span>
                   </div>
                   <div class="w-sub">
-                    ${[
-				t.weather.label,
-				t.weather.locationLabel,
-				t.rain ? `💧 ${t.rain.value}${t.rain.unit}` : ""
-			].filter(Boolean).join(" · ")}
+                    ${[t.weather.label, t.weather.locationLabel].filter(Boolean).join(" · ")}
+                    ${t.rain ? I`<span class="w-rain"><span class="kpi-sep">·</span>${G("droplet")}<span>${t.rain.value}${t.rain.unit}</span></span>` : z}
                   </div>
                   <div class="chips">
-                    ${l.map((e) => L`<span class="chip">${e.time} ${e.icon} ${e.temp}</span>`)}
-                    ${t.hasWarning && t.warning ? L`<span class="chip warn"><span class=${rr("warn", !!e.liveVideoUrl)}>⚠️</span> ${t.warning}</span>` : z}
+                    ${l.map((e) => I`<span class="chip">${e.time} ${G(sr(e.icon))} ${e.temp}</span>`)}
+                    ${t.hasWarning && t.warning && !e.hasPinnedWarningCard ? I`<span class="chip warn">${G("warning")} <span>${t.warningDetail?.level ? `${n ? "Stufe" : "Level"} ${t.warningDetail.level}` : t.warning}${t.warningDetail?.extra_count ? ` · +${t.warningDetail.extra_count}` : ""}</span></span>` : z}
                   </div>
                 </div>
               ` : z}
         </div>
 
-        ${t.scenario === "night-clock" ? L`
+        ${t.scenario === "night-clock" ? I`
               <div class="night-center">
                 <div class="clock hero">${i}</div>
                 <div class="date">${s}</div>
               </div>
-            ` : t.scenario === "media" && t.media ? to(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? no(t, n, !!e.liveVideoUrl) : function(e) {
+            ` : t.scenario === "media" && t.media ? ss(t.media, n, !!e.liveVideoUrl) : t.scenario === "energy" ? cs(t, n, !!e.liveVideoUrl) : function(e) {
 				let { snap: t, showMedia: n, cards: r } = e, i = t.alerts?.[0], a = !!i || n && !!t.media;
-				return !a && r.length === 0 ? z : L`
-    ${a ? L`
+				return !a && r.length === 0 ? z : I`
+    ${a ? I`
           <div class="mid">
-            ${i ? L`<div class="pill alert ${i.severity === "critical" ? "critical" : ""}">
-                  ⚠️ ${i.title}${i.detail ? ` — ${i.detail}` : ""}
+            ${i ? I`<div class="pill alert ico-inline ${i.severity === "critical" ? "critical" : ""}">
+                  ${G("warning")} ${i.title}${i.detail ? ` — ${i.detail}` : ""}
                 </div>` : z}
-            ${n && t.media ? L`<div class="pill media">🎵 ${t.media.title}</div>` : z}
+            ${n && t.media ? I`<div class="pill media ico-inline">${G("media")} ${t.media.title}</div>` : z}
           </div>
         ` : z}
-    ${r.length > 0 ? L`<div class="insights ${e.hasPinnedAlert && r.length > 1 ? "split" : ""}">
+    ${r.length > 0 ? I`<div class="insights ${e.hasPinnedAlert && r.length > 1 ? "split" : ""}">
       ${r.map((t, n) => {
 					let i = function(e) {
 						if (!e || !/^https?:\/\//i.test(e)) return "";
-						let t = oi.get(e);
+						let t = ta.get(e);
 						if (t) return t;
 						try {
-							let t = ti(e);
-							return t ? (oi.size > 40 && oi.clear(), oi.set(e, t), t) : "";
+							let t = ci(e);
+							return t ? (ta.size > 40 && ta.clear(), ta.set(e, t), t) : "";
 						} catch {
 							return "";
 						}
-					}(t.qr_url), a = t.triage_tier === "urgent" || t.triage_tier === "critical" || t.kind === "camera_alert", o = typeof t.live_card?.progress == "number" ? Math.max(0, Math.min(100, t.live_card.progress)) : null;
-					return L`
+					}(t.qr_url), a = t.triage_tier === "urgent" || t.triage_tier === "critical" || t.kind === "camera_alert", o = typeof t.live_card?.progress == "number" ? Math.max(0, Math.min(100, t.live_card.progress)) : null, s = (t.category || t.badge || "").trim(), c = Number(t.warning_level ?? 0), l = Number(t.extra_count ?? 0), u = function(e, t, n) {
+						let r = (e ?? "").toLowerCase(), i = (t ?? "").toLowerCase(), a = (n ?? "").trim().toLowerCase();
+						return a && a in or ? a : r === "camera_alert" || a === "📷" ? "camera" : r === "weather_warning" || i.includes("warn") || i.includes("wetter") || i.includes("alert") || a.includes("⚠") ? "warning" : r === "live_appliance" || i.includes("timer") || i.includes("küche") || a.includes("⏱") ? "timer" : r === "calendar" || i.includes("calendar") || i.includes("termin") || a === "📅" ? "calendar" : r === "news" || i.includes("news") || a === "📰" ? "news" : r === "commute" || i.includes("commute") || i.includes("transit") || a === "🚆" ? "transit" : a === "🤖" ? "bot" : a === "🔔" ? "bell" : a === "🎵" || a === "🎬" ? "media" : a === "⚡" ? "energy" : a === "💡" ? "light" : "sparkles";
+					}(t.kind, s, t.icon);
+					return I`
           <div class="card ${a ? "urgent" : ""}" style=${`border-color:${t.accent_hex || "rgba(255,255,255,0.16)"}`}>
             <div class="card-row">
-              ${t.image_url ? L`<img class="snap-thumb" src=${t.image_url} alt=${t.title} />` : z}
+              ${t.image_url ? I`<img class="snap-thumb" src=${t.image_url} alt=${t.title} />` : z}
               <div class="card-body">
-                <div class="cat" style=${`color:${t.accent_hex || "var(--ambient-accent)"}`}>
-                  ${t.icon || "✨"} ${t.category}${t.live_card?.eta_text ? ` · ${t.live_card.eta_text}` : ""}
+                <div class="cat cat-row" style=${`color:${t.accent_hex || "var(--ambient-accent)"}`}>
+                  ${G(u)}
+                  <span>${s}${t.live_card?.eta_text ? ` · ${t.live_card.eta_text}` : ""}</span>
+                  ${c > 0 ? I`<span class="meta-tag ${c >= 3 ? "lvl-high" : ""}">${e.isDe ? `Stufe ${c}` : `Level ${c}`}</span>` : z}
+                  ${l > 0 ? I`<span class="meta-tag">+${l} ${e.isDe ? "weitere" : "more"}</span>` : z}
                 </div>
                 <div class="ctitle">${t.title}</div>
                 <div class="csub">${t.subtitle}</div>
-                ${n === r.length - 1 && (e.rotationCount ?? 0) > 1 ? L`<div class="rot-dots">${Array.from({ length: Math.min(7, e.rotationCount) }, (t, n) => L`<span class="rot-dot ${n === (e.rotationIndex ?? 0) % Math.min(7, e.rotationCount) ? "active" : ""}"></span>`)}</div>` : z}
+                ${n === r.length - 1 && (e.rotationCount ?? 0) > 1 ? I`<div class="rot-dots">${Array.from({ length: Math.min(7, e.rotationCount) }, (t, n) => I`<span class="rot-dot ${n === (e.rotationIndex ?? 0) % Math.min(7, e.rotationCount) ? "active" : ""}"></span>`)}</div>` : z}
               </div>
-              ${i ? L`<div class="qr-box">
+              ${i ? I`<div class="qr-box">
                     <img class="qr-img" src=${i} alt="QR" />
                     <span class="qr-lbl">${t.qr_caption || "Scan"}</span>
                   </div>` : z}
             </div>
-            ${o === null ? z : L`<div class="live-track"><div class="live-fill" style=${`width:${o}%;background:${t.accent_hex || "var(--ambient-accent)"}`}></div></div>`}
+            ${o === null ? z : I`<div class="live-track"><div class="live-fill" style=${`width:${o}%;background:${t.accent_hex || "var(--ambient-accent)"}`}></div></div>`}
           </div>
         `;
 				})}
@@ -2539,8 +2890,18 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 
         <div class="bottom">
           <div class="kpi-groups">
-            <div class="kpis">${e.pinned.map((e) => L`<span class="kpi pinned">${e}</span>`)}</div>
-            ${e.secSlice.length && t.scenario !== "night-clock" ? L`<div class="kpis">${e.secSlice.map((e) => L`<span class="kpi">${e}</span>`)}</div>` : z}
+            <div class="kpis">${e.pinned.map((e) => {
+				let t = lr(e);
+				return I`<span class="kpi pinned kpi-${t.kind}">
+                ${G(t.icon)}
+                ${t.target && t.eta ? I`<span>${t.target}</span><span class="kpi-sep">·</span><span>${t.eta}</span>` : I`<span>${t.label}</span>`}
+                ${t.cancelled ? I`<span class="kpi-delay cancelled">${n ? "Ausfall" : "Cancelled"}</span>` : t.delayBadge ? I`<span class="kpi-delay">${t.delayBadge}</span>` : z}
+              </span>`;
+			})}</div>
+            ${e.secSlice.length && t.scenario !== "night-clock" ? I`<div class="kpis">${e.secSlice.map((e) => {
+				let t = lr(e);
+				return I`<span class="kpi kpi-${t.kind}">${G(t.icon)}<span>${t.label}</span></span>`;
+			})}</div>` : z}
           </div>
           <div class="credit">${e.creditText}</div>
         </div>
@@ -2570,24 +2931,25 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 			}),
 			showWeather: o,
 			showMedia: c,
-			bgA: v ? _ : tr(d) ? d.poster_url || Y[0].url : this._urlA,
+			bgA: v ? _ : ir(d) ? d.poster_url || X[0].url : this._urlA,
 			bgB: v ? _ : this._urlB,
 			showingA: this._showingA,
 			liveVideoUrl: m ? d?.url : void 0,
-			livePosterUrl: m ? d?.poster_url || Y[0].url : void 0,
+			livePosterUrl: m ? d?.poster_url || X[0].url : void 0,
 			onVideoError: () => {
 				d?.url && (this._failedVideoUrls.add(d.url), this._rotateWallpaper());
 			},
 			kb: g,
 			useMediaBg: v,
-			dimOpacity: k,
+			dimOpacity: A,
 			shift: this._shift,
 			payload: this._payload,
 			cards: T,
 			hasPinnedAlert: x,
+			hasPinnedWarningCard: E,
 			rotationCount: C.length,
 			rotationIndex: w,
-			pinned: O.slice(0, 3),
+			pinned: k.slice(0, 3),
 			secSlice: [],
 			creditText: [
 				d?.reason,
@@ -2595,19 +2957,23 @@ var oo, so = "smarthome_tv_ambient_v1", co = "faserf-ambient-ready", Q = (oo = c
 				d?.source
 			].filter(Boolean).join(" • "),
 			hourly: (this._payload?.hourly_forecast ?? []).slice(0, i.scenario === "morning" ? 5 : 4),
-			spatialMode: A.mode,
-			spatialIntensity: A.intensity
+			spatialMode: ee.mode,
+			spatialIntensity: ee.intensity
 		});
 	}
-}, oo.styles = [ao, io], oo);
-Z([ut({ attribute: !1 })], Q.prototype, "hass", void 0), Z([ut({
+}, tc.styles = [
+	ds,
+	us,
+	ec
+], tc);
+Q([tn({ attribute: !1 })], $.prototype, "hass", void 0), Q([tn({
 	type: Boolean,
 	reflect: !0
-})], Q.prototype, "panel", void 0), Z([W()], Q.prototype, "_cfg", void 0), Z([W()], Q.prototype, "_settings", void 0), Z([W()], Q.prototype, "_payload", void 0), Z([W()], Q.prototype, "_now", void 0), Z([W()], Q.prototype, "_offline", void 0), Z([W()], Q.prototype, "_bgIdx", void 0), Z([W()], Q.prototype, "_showingA", void 0), Z([W()], Q.prototype, "_urlA", void 0), Z([W()], Q.prototype, "_urlB", void 0), Z([W()], Q.prototype, "_deckIdx", void 0), Z([W()], Q.prototype, "_shift", void 0), Z([W()], Q.prototype, "_manualScenario", void 0), Z([W()], Q.prototype, "_integrationMediaEntities", void 0), Z([W()], Q.prototype, "_snapshotWallpapers", void 0), Z([W()], Q.prototype, "_serverSnapshot", void 0), Z([W()], Q.prototype, "_spatialBridge", void 0), Z([W()], Q.prototype, "_manualPauseUntilMs", void 0), Q = Z([st("smarthome-launcher-ambient-card")], Q);
-var lo = class extends Q {};
-typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", lo);
+})], $.prototype, "panel", void 0), Q([U()], $.prototype, "_cfg", void 0), Q([U()], $.prototype, "_settings", void 0), Q([U()], $.prototype, "_payload", void 0), Q([U()], $.prototype, "_now", void 0), Q([U()], $.prototype, "_offline", void 0), Q([U()], $.prototype, "_bgIdx", void 0), Q([U()], $.prototype, "_showingA", void 0), Q([U()], $.prototype, "_urlA", void 0), Q([U()], $.prototype, "_urlB", void 0), Q([U()], $.prototype, "_deckIdx", void 0), Q([U()], $.prototype, "_shift", void 0), Q([U()], $.prototype, "_manualScenario", void 0), Q([U()], $.prototype, "_integrationMediaEntities", void 0), Q([U()], $.prototype, "_snapshotWallpapers", void 0), Q([U()], $.prototype, "_serverSnapshot", void 0), Q([U()], $.prototype, "_spatialBridge", void 0), Q([U()], $.prototype, "_manualPauseUntilMs", void 0), $ = Q([ut("smarthome-launcher-ambient-card")], $);
+var ic = class extends $ {};
+typeof customElements < "u" && !customElements.get("hermes-tv-ambient-card") && customElements.define("hermes-tv-ambient-card", ic);
 // dashboard/src/remote-card.ts
-var uo = class extends U {
+var ac = class extends H {
 	constructor(...e) {
 		super(...e), this._cfg = { remote_entity: "" };
 	}
@@ -2631,9 +2997,9 @@ var uo = class extends U {
 		}));
 	}
 	render() {
-		return L`
+		return I`
       <div class="card">
-        ${this._cfg.title ? L`<div class="title">${this._cfg.title}</div>` : ""}
+        ${this._cfg.title ? I`<div class="title">${this._cfg.title}</div>` : ""}
         <div class="row">
           <button @click=${() => this._send("POWER")}>Power</button>
           <button @click=${() => this._send("HOME")}>Home</button>
@@ -2660,13 +3026,13 @@ var uo = class extends U {
           <button @click=${() => this._send("MEDIA_PLAY_PAUSE")}>Play/Pause</button>
           <button @click=${() => this._send("MEDIA_NEXT")}>Next</button>
         </div>
-        ${this._cfg.apps?.length ? L`<div class="row">
-              ${this._cfg.apps.map((e) => L`<button @click=${() => this._launch(e.package)}>${e.label}</button>`)}
+        ${this._cfg.apps?.length ? I`<div class="row">
+              ${this._cfg.apps.map((e) => I`<button @click=${() => this._launch(e.package)}>${e.label}</button>`)}
             </div>` : ""}
       </div>
     `;
 	}
-}, $ = (uo.styles = e`
+}, oc = (ac.styles = e`
     :host {
       display: block;
     }
@@ -2715,8 +3081,8 @@ var uo = class extends U {
       border-color: transparent;
       font-weight: 700;
     }
-  `, uo);
-Z([ut({ attribute: !1 })], $.prototype, "hass", void 0), Z([W()], $.prototype, "_cfg", void 0), $ = Z([st("smarthome-launcher-remote-card")], $), window.customCards = window.customCards || [], window.customCards.push({
+  `, ac);
+Q([tn({ attribute: !1 })], oc.prototype, "hass", void 0), Q([U()], oc.prototype, "_cfg", void 0), oc = Q([ut("smarthome-launcher-remote-card")], oc), window.customCards = window.customCards || [], window.customCards.push({
 	type: "smarthome-launcher-ambient-card",
 	name: "Smart Home Launcher Ambient Card",
 	description: "Generic 10-foot ambient kiosk card with configurable entities and scenarios."
@@ -2725,4 +3091,4 @@ Z([ut({ attribute: !1 })], $.prototype, "hass", void 0), Z([W()], $.prototype, "
 	name: "Smart Home Launcher Remote Card",
 	description: "Responsive D-Pad, media, volume, and app launcher remote card."
 });
-export { lo as HermesTvAmbientCard, Q as SmartHomeLauncherAmbientCard, $ as SmartHomeLauncherRemoteCard };
+export { ic as HermesTvAmbientCard, $ as SmartHomeLauncherAmbientCard, oc as SmartHomeLauncherRemoteCard };

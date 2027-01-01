@@ -161,22 +161,14 @@ def resolve_active_media(
 
 
 def resolve_warning(hass: HomeAssistant, entity_id: str | None) -> str | None:
-    """Resolve active weather warning text or None."""
-    if not entity_id:
+    """Resolve active weather warning text or None (highest severity)."""
+    from .ambient_warning_helpers import resolve_warning_details
+
+    detail = resolve_warning_details(hass, entity_id)
+    if detail is None:
         return None
-    st = hass.states.get(entity_id)
-    if st is None or st.state in _UNAVAILABLE:
-        return None
-    for key in ("warning_1_name", "warning_1_headline"):
-        val = st.attributes.get(key)
-        if isinstance(val, str) and val.strip():
-            return val.strip()
-    raw = st.state.strip()
-    if raw.lower() in ("0", "none", "off", "level 0"):
-        return None
-    if raw.isdigit():
-        return f"Stufe {raw}" if int(raw) > 0 else None
-    return raw
+    name = str(detail.get("name") or "").strip()
+    return name or str(detail.get("headline") or "").strip() or None
 
 
 def resolve_weather(
@@ -185,6 +177,8 @@ def resolve_weather(
     rain_eid: str | None,
     warning: str | None,
     location_label: str | None,
+    *,
+    warning_detail: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve weather block for the Ambient Snapshot."""
     st = hass.states.get(weather_eid) if weather_eid else None
@@ -207,7 +201,7 @@ def resolve_weather(
         for p in (
             condition,
             location,
-            f"💧 {rain_val}{rain_unit}" if rain_val else "",
+            f"{rain_val}{rain_unit}" if rain_val else "",
         )
         if p
     ]
@@ -216,8 +210,10 @@ def resolve_weather(
         "subtitle": " · ".join(sub_parts),
         "condition": condition,
         "location": location,
+        "rain": f"{rain_val}{rain_unit}" if rain_val else None,
         "hourly_forecast": [],
         "warning": warning,
+        "warning_detail": warning_detail,
     }
 
 
@@ -280,7 +276,7 @@ def resolve_commute(
     departures_eid: str | None = None,
     is_de: bool = False,
 ) -> dict[str, Any] | None:
-    """Resolve commute status formatted as `→ <target>: X min (+Y)` (delay > 2m only)."""
+    """Resolve commute status formatted as `<target> · X min (+Y)` (delay > 2m only)."""
     val = read_state_value(hass, commute_eid)
     delayed_flag = (read_state_value(hass, delay_eid) or "").lower() in (
         "on",
@@ -303,11 +299,14 @@ def resolve_commute(
     target = (target_label or label or ("Pendeln" if is_de else "Commute")).strip()
     minutes = _parse_int_minutes(val)
     if minutes is not None:
-        base = f"→ {target}: {minutes} min"
+        eta_label = f"{minutes} min"
+        base = f"{target} · {eta_label}"
     elif val:
-        base = f"→ {target}: {val}{f' {unit}' if unit else ''}".strip()
+        eta_label = f"{val}{f' {unit}' if unit else ''}".strip()
+        base = f"{target} · {eta_label}"
     else:
-        base = f"→ {target}"
+        eta_label = ""
+        base = target
     if cancelled:
         formatted = f"{base} · {'Ausfall' if is_de else 'Cancelled'}"
     elif delay_minutes > 2:
@@ -317,6 +316,8 @@ def resolve_commute(
     return {
         "value": val or ("Cancelled" if cancelled else "Delayed"),
         "unit": unit,
+        "target": target,
+        "eta_label": eta_label,
         "formatted": formatted,
         "delayed": delayed,
         "cancelled": cancelled,
@@ -349,9 +350,13 @@ def resolve_energy(
         if eid.endswith("_all") or "_segment_" in eid:
             continue
         entry = ent_reg.async_get(eid)
-        if entry is not None and (entry.hidden_by is not None or entry.disabled_by is not None):
+        if entry is not None and (
+            entry.hidden_by is not None or entry.disabled_by is not None
+        ):
             continue
-        friendly_name = str(light_st.attributes.get("friendly_name") or eid.replace("light.", ""))
+        friendly_name = str(
+            light_st.attributes.get("friendly_name") or eid.replace("light.", "")
+        )
         combined = f"{eid} {friendly_name}".lower()
         if any(kw in combined for kw in _NOISY_LIGHT_KEYWORDS):
             continue

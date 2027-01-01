@@ -237,15 +237,7 @@ export const ambientCardStyles = css`
     border-color: rgba(248, 113, 113, 0.78);
     background: rgba(127, 29, 29, 0.62);
   }
-  .insights {
-    display: grid;
-    grid-template-columns: minmax(0, 760px);
-    gap: 1rem;
-    margin-top: auto;
-    margin-bottom: 0.45rem;
-  }
   .mid + .insights { margin-top: 0; }
-  .insights.split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
   .card {
     position: relative;
     overflow: hidden;
@@ -488,7 +480,7 @@ export const ambientCardStyles = css`
   }
   @media (max-width: 900px) {
     .content { padding: 1.4rem; }
-    .insights, .insights.wide, .energy-grid { grid-template-columns: 1fr; }
+    .energy-grid { grid-template-columns: 1fr; }
     .weather { max-width: 100%; text-align: left; }
     .chips { justify-content: flex-start; }
     .top, .media-hero { flex-direction: column; max-width: 100%; }

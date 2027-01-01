@@ -253,7 +253,7 @@ describe("ambient-snapshot", () => {
     });
     expect(kpis.pinned).toContain("⚡ 840 W");
     expect(kpis.pinned).toContain("💡 1 Licht");
-    expect(kpis.pinned).toContain("🚆 → Pendeln: 07:42");
+    expect(kpis.pinned).toContain("🚆 Pendeln · 07:42");
     expect(kpis.secondary).toEqual(["🤖 2 Agenten"]);
   });
 
@@ -274,7 +274,7 @@ describe("ambient-snapshot", () => {
       hass,
       new Date("2026-12-24T12:00:00Z")
     );
-    expect(onTime.commute?.formatted).toBe("→ City: 12 min");
+    expect(onTime.commute?.formatted).toBe("City · 12 min");
     expect(onTime.commute?.delayMinutes).toBe(2);
 
     hass.states["sensor.departures"].attributes = { next_departures: [{ delay: 5 }] };
@@ -288,12 +288,12 @@ describe("ambient-snapshot", () => {
       hass,
       new Date("2026-12-24T12:00:00Z")
     );
-    expect(delayed.commute?.formatted).toBe("→ City: 12 min (+5)");
+    expect(delayed.commute?.formatted).toBe("City · 12 min (+5)");
     expect(delayed.commute?.delayed).toBe(true);
     const cards = buildInsightCards(delayed, undefined, false, "City");
     expect(cards.some((c) => c.category.toUpperCase().includes("CITY") || c.category.toUpperCase().includes("COMMUTE"))).toBe(false);
     const kpis = buildKpis(delayed, undefined, { showSmarthome: false, showMedia: false, isDe: false });
-    expect(kpis.pinned).toContain("🚆 → City: 12 min (+5)");
+    expect(kpis.pinned).toContain("🚆 City · 12 min (+5)");
   });
 
   it("supports legacy precipitation_entity and energy_entity aliases and helper priority", () => {

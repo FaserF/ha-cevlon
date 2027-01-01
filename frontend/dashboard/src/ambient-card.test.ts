@@ -195,4 +195,81 @@ describe("ambient-card element", () => {
     expect([internal._bgIdx, internal._showingA]).toEqual([1, !before]);
     el.remove();
   });
+
+  it("deduplicates top-right warning chip when warning card is pinned, falls back to badge, and renders SVG KPIs without raw arrows", async () => {
+    const mod = await import("./ambient-card");
+    if (typeof customElements === "undefined") return;
+    const el = new mod.SmartHomeLauncherAmbientCard();
+    el.setConfig({
+      mode: "ambient",
+      locale: "de-DE",
+      weather_entity: "weather.sample",
+      warning_entity: "sensor.sample_warn",
+      commute_entity: "sensor.commute",
+      commute_target_label: "MUC",
+      power_entity: "sensor.power",
+    });
+    el.hass = makeHass({
+      callWS: async <T = unknown>(msg: Record<string, unknown>) =>
+        (msg.type === "cevlon/ambient_snapshot"
+          ? {
+              ok: true,
+              scenario: "ambient",
+              is_auto: true,
+              media: null,
+              insights: [],
+              kpis: ["⚡ 104 W", "💡 1", "🚆 → MUC: 7 min"],
+              spotlight_stage: {
+                has_pinned_alert: true,
+                primary_card: {
+                  id: "w1",
+                  kind: "weather_warning",
+                  triage_tier: "urgent",
+                  badge: "WETTERWARNUNG",
+                  title: "ORKANARTIGE BÖEN",
+                  subtitle: "90–110 km/h · 22:00–03:00",
+                  warning_level: 3,
+                  extra_count: 1,
+                },
+                secondary_card: null,
+                items: [
+                  {
+                    id: "w1",
+                    kind: "weather_warning",
+                    triage_tier: "urgent",
+                    badge: "WETTERWARNUNG",
+                    title: "ORKANARTIGE BÖEN",
+                    subtitle: "90–110 km/h · 22:00–03:00",
+                    warning_level: 3,
+                    extra_count: 1,
+                  },
+                ],
+                status_pills: ["⚡ 104 W", "💡 1", "🚆 → MUC: 7 min"],
+              },
+              wallpapers: [],
+              settings: {},
+            }
+          : {}) as T,
+      states: {
+        "weather.sample": { entity_id: "weather.sample", state: "sunny", attributes: { temperature: 5.3 } },
+        "sensor.sample_warn": { entity_id: "sensor.sample_warn", state: "3", attributes: { warning_1_name: "STURMBÖEN", warning_1_level: 2, warning_2_name: "ORKANARTIGE BÖEN", warning_2_level: 3, warning_count: 2 } },
+        "sensor.commute": { entity_id: "sensor.commute", state: "7", attributes: { unit_of_measurement: "min" } },
+        "sensor.power": { entity_id: "sensor.power", state: "104", attributes: { unit_of_measurement: "W" } },
+      },
+    });
+    document.body.appendChild(el);
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(root.querySelector(".chip.warn")).toBeNull();
+    const text = root.textContent ?? "";
+    expect(text).toContain("WETTERWARNUNG");
+    expect(text).toContain("Stufe 3");
+    expect(text).toContain("+1 weitere");
+    expect(text).not.toContain("→");
+    expect(root.querySelectorAll(".kpi svg").length).toBe(3);
+    expect(root.querySelector(".kpis")?.textContent ?? "").toContain("MUC");
+    expect(root.querySelector(".kpis")?.textContent ?? "").toContain("7 min");
+    el.remove();
+  });
 });

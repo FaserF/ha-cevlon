@@ -2,8 +2,10 @@ import type {
   AmbientInsightCard,
   AmbientScreensaverPayload,
   AmbientWallpaper,
+  AmbientWarningDetail,
   HassLike,
 } from "../../types";
+import { resolveWarningDetails } from "./ambient-warning";
 import {
   type MediaInfo,
   type SortedCalendarInsight,
@@ -71,6 +73,7 @@ export interface AmbientSnapshot {
   };
   rain?: { value: string; unit: string };
   warning?: string;
+  warningDetail?: AmbientWarningDetail;
   hasWarning: boolean;
   commute?: { value: string; unit: string; formatted: string; delayed: boolean; cancelled: boolean; delayMinutes: number };
   energy?: { value: string; unit: string; watts: number | null };
@@ -183,39 +186,10 @@ export function resolveEffectiveMode(
 function resolveWarningText(
   hass: HassLike | undefined,
   entityId: string | undefined,
-  isDe: boolean
-): { warning?: string; hasWarning: boolean } {
-  if (!entityId || !hass?.states) return { hasWarning: false };
-  const st = hass.states[entityId];
-  if (!st || st.state === "unknown" || st.state === "unavailable") return { hasWarning: false };
-
-  const warnName =
-    typeof st.attributes?.warning_1_name === "string" ? st.attributes.warning_1_name.trim() : "";
-  if (warnName) {
-    return { warning: warnName, hasWarning: true };
-  }
-  const headline =
-    typeof st.attributes?.warning_1_headline === "string"
-      ? st.attributes.warning_1_headline.trim()
-      : "";
-  if (headline) {
-    return { warning: headline, hasWarning: true };
-  }
-
-  const raw = st.state.trim();
-  const norm = raw.toLowerCase();
-  if (!raw || norm === "0" || norm === "none" || norm === "off" || norm === "level 0") {
-    return { hasWarning: false };
-  }
-  if (/^\d+$/.test(raw)) {
-    const level = Number(raw);
-    if (level <= 0) return { hasWarning: false };
-    return {
-      warning: isDe ? `Wetterwarnung (Stufe ${level})` : `Weather warning (Level ${level})`,
-      hasWarning: true,
-    };
-  }
-  return { warning: raw, hasWarning: true };
+  isDe: boolean,
+  now?: Date
+): { warning?: string; hasWarning: boolean; detail?: AmbientWarningDetail } {
+  return resolveWarningDetails(hass, entityId, isDe, now);
 }
 
 export function normalizeWallpapers(
@@ -297,7 +271,7 @@ export function buildAmbientSnapshot(
   const browserLocale = typeof navigator !== "undefined" ? navigator.language : undefined;
   const isDe = isGermanLocale(cfg.locale ?? hass?.language ?? browserLocale);
   const media = getActiveMedia(hass, cfg.media_entities ?? [], extraMediaEntities, now.getTime());
-  const { warning, hasWarning } = resolveWarningText(hass, cfg.warning_entity, isDe);
+  const { warning, hasWarning, detail: warningDetail } = resolveWarningText(hass, cfg.warning_entity, isDe, now);
 
   const powerEntity = cfg.power_entity ?? cfg.energy_entity;
   const energyVal = readStateValue(hass, powerEntity);
@@ -368,10 +342,10 @@ export function buildAmbientSnapshot(
   if (commuteVal !== undefined || delayed || cancelled) {
     const minutes = parseIntMinutes(commuteVal);
     const base = minutes !== undefined
-      ? `→ ${targetLabel}: ${minutes} min`
+      ? `${targetLabel} · ${minutes} min`
       : commuteVal
-        ? `→ ${targetLabel}: ${commuteVal}${commuteUnit ? ` ${commuteUnit}` : ""}`
-        : `→ ${targetLabel}`;
+        ? `${targetLabel} · ${commuteVal}${commuteUnit ? ` ${commuteUnit}` : ""}`
+        : targetLabel;
     const formatted = cancelled
       ? `${base} · ${isDe ? "Ausfall" : "Cancelled"}`
       : delayMinutes > 2
@@ -400,6 +374,7 @@ export function buildAmbientSnapshot(
     weather,
     rain: rainVal !== undefined ? { value: rainVal, unit: rainUnit } : undefined,
     warning,
+    warningDetail,
     hasWarning,
     commute,
     energy: energyVal !== undefined ? { value: energyVal, unit: energyUnit, watts: energyNum } : undefined,
@@ -422,14 +397,18 @@ export function buildInsightCards(
 ): AmbientInsightCard[] {
   const items: AmbientInsightCard[] = [];
   if (snap.hasWarning && snap.warning) {
+    const d = snap.warningDetail;
+    const sub =
+      d?.summary_line ||
+      (isDe ? "Aktuelle Warnlage aktiv · QR für Details" : "Active weather warning · Scan QR for details");
     items.push({
       category: isDe ? "WETTERWARNUNG" : "WEATHER WARNING",
-      icon: "⚠️",
-      title: snap.warning,
-      subtitle: isDe
-        ? "Aktuelle Warnlage aktiv · QR für Details"
-        : "Active weather warning · Scan QR for details",
-      accent_hex: "oklch(0.66 0.21 25)",
+      icon: "warning",
+      title: d?.name || snap.warning,
+      subtitle: sub,
+      accent_hex: d?.accent_hex || "#F87171",
+      warning_level: d?.level ?? 0,
+      extra_count: d?.extra_count ?? 0,
       qr_url: "https://www.wettergefahren.de/",
     });
   }

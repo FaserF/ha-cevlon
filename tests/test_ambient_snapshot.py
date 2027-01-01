@@ -292,9 +292,7 @@ def test_collect_smarthome_alerts_detects_security_and_appliances(
     hass.states.async_set(
         "lock.front_door", "unlocked", {"friendly_name": "Front Door"}
     )
-    hass.states.async_set(
-        "sensor.washer", "done", {"friendly_name": "Washer"}
-    )
+    hass.states.async_set("sensor.washer", "done", {"friendly_name": "Washer"})
     alerts = collect_smarthome_alerts(hass, german=False)
     assert len(alerts) == 3
     assert alerts[0]["severity"] == "critical"
@@ -335,7 +333,7 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
         is_de=True,
     )
     assert on_time is not None
-    assert on_time["formatted"] == "→ City: 12 min"
+    assert on_time["formatted"] == "City · 12 min"
     assert on_time["delay_minutes"] == 2
 
     hass.states.async_set(
@@ -354,7 +352,7 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
         is_de=True,
     )
     assert delayed is not None
-    assert delayed["formatted"] == "→ City: 12 min (+5)"
+    assert delayed["formatted"] == "City · 12 min (+5)"
     assert delayed["delayed"] is True
 
     _setup_device_entry(hass)
@@ -393,7 +391,7 @@ async def test_commute_dedup_delay_threshold_and_force_locale(
     assert snap["settings"]["force_locale"] == "de"
     assert snap["settings"]["wallpaper_motion"] is True
     assert all(i["category"] != "COMMUTE" for i in snap["insights"])
-    assert any("→ City: 12 min (+5)" in k for k in snap["kpis"])
+    assert any("City · 12 min (+5)" in k for k in snap["kpis"])
 
 
 async def test_resolve_energy_excludes_hidden_disabled_and_restored_lights(
@@ -407,22 +405,30 @@ async def test_resolve_energy_excludes_hidden_disabled_and_restored_lights(
     ent_reg = er.async_get(hass)
     ent_reg.async_get_or_create("light", "group", "floor_lamp")
     bottom = ent_reg.async_get_or_create("light", "test", "floor_lamp_bottom")
-    ent_reg.async_update_entity(bottom.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
+    ent_reg.async_update_entity(
+        bottom.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION
+    )
     top = ent_reg.async_get_or_create("light", "test", "floor_lamp_top")
     ent_reg.async_update_entity(top.entity_id, hidden_by=er.RegistryEntryHider.USER)
     disabled = ent_reg.async_get_or_create("light", "test", "disabled_lamp")
-    ent_reg.async_update_entity(disabled.entity_id, disabled_by=er.RegistryEntryDisabler.USER)
+    ent_reg.async_update_entity(
+        disabled.entity_id, disabled_by=er.RegistryEntryDisabler.USER
+    )
 
-    hass.states.async_set("light.group_floor_lamp", "on", {"friendly_name": "Floor Lamp"})
-    hass.states.async_set(bottom.entity_id, "on", {"friendly_name": "Floor Lamp Bottom"})
+    hass.states.async_set(
+        "light.group_floor_lamp", "on", {"friendly_name": "Floor Lamp"}
+    )
+    hass.states.async_set(
+        bottom.entity_id, "on", {"friendly_name": "Floor Lamp Bottom"}
+    )
     hass.states.async_set(top.entity_id, "on", {"friendly_name": "Floor Lamp Top"})
     hass.states.async_set(disabled.entity_id, "on", {"friendly_name": "Disabled Lamp"})
     hass.states.async_set(
-        "light.restored_lamp", "on", {"friendly_name": "Restored Lamp", "restored": True}
+        "light.restored_lamp",
+        "on",
+        {"friendly_name": "Restored Lamp", "restored": True},
     )
 
     energy = resolve_energy(hass, None, [])
     assert energy["lights_count"] == 1
     assert energy["active_lights"] == ["Floor Lamp"]
-
-

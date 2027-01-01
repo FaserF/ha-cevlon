@@ -34,10 +34,10 @@ from .ambient_snapshot_helpers import (
     resolve_commute,
     resolve_energy,
     resolve_scenario,
-    resolve_warning,
     resolve_weather,
 )
 from .ambient_wallpaper_provider import async_get_wallpapers
+from .ambient_warning_helpers import resolve_warning_details
 from .const import (
     CONF_AMBIENT_DASHBOARD_PATH,
     CONF_BRIEFING_CALENDARS,
@@ -179,9 +179,17 @@ async def async_build_ambient_snapshot(
         )
     )
 
-    warning = resolve_warning(hass, warning_eid)
+    warning_detail = resolve_warning_details(
+        hass, warning_eid, now_local=local_now, is_de=is_de
+    )
+    warning = str(warning_detail["name"]) if warning_detail else None
     weather = resolve_weather(
-        hass, weather_eid, rain_eid, warning, card_cfg.get("location_label")
+        hass,
+        weather_eid,
+        rain_eid,
+        warning,
+        card_cfg.get("location_label"),
+        warning_detail=warning_detail,
     )
     commute_target = card_cfg.get("commute_target_label") or opts.get(
         CONF_COMMUTE_TARGET_LABEL
@@ -231,10 +239,16 @@ async def async_build_ambient_snapshot(
     )
 
     lookahead_hours = int(
-        card_cfg.get("calendar_lookahead_hours", ambient_settings.get("calendar_lookahead_hours", 48)) or 48
+        card_cfg.get(
+            "calendar_lookahead_hours",
+            ambient_settings.get("calendar_lookahead_hours", 48),
+        )
+        or 48
     )
     show_all_day = bool(
-        card_cfg.get("show_all_day_events", ambient_settings.get("show_all_day_events", True))
+        card_cfg.get(
+            "show_all_day_events", ambient_settings.get("show_all_day_events", True)
+        )
     )
     excluded_cals = _parse_csv_set(
         card_cfg.get("excluded_calendars") or ambient_settings.get("excluded_calendars")
@@ -254,8 +268,11 @@ async def async_build_ambient_snapshot(
         lookahead_hours=lookahead_hours,
         show_all_day=show_all_day,
         excluded_calendars=excluded_cals,
+        warning_detail=warning_detail,
     )
-    show_alerts = bool(card_cfg.get("show_alerts", ambient_settings.get("show_alerts", True)))
+    show_alerts = bool(
+        card_cfg.get("show_alerts", ambient_settings.get("show_alerts", True))
+    )
     alerts = (
         collect_smarthome_alerts(hass, german=is_de, excluded_entities=excluded_alerts)
         if show_alerts
@@ -272,7 +289,10 @@ async def async_build_ambient_snapshot(
             }
         )
     enable_news = bool(
-        card_cfg.get("enable_news", opts.get("ambient_enable_news", ambient_settings.get("show_news", False)))
+        card_cfg.get(
+            "enable_news",
+            opts.get("ambient_enable_news", ambient_settings.get("show_news", False)),
+        )
     )
     news_items = await async_fetch_ambient_news(
         hass,
@@ -349,7 +369,9 @@ async def async_build_ambient_snapshot(
         ),
         "force_locale": force_locale,
         "wallpaper_motion": wallpaper_motion,
-        "layout_mode": str(card_cfg.get("layout_mode", ambient_settings.get("layout_mode", "unified"))),
+        "layout_mode": str(
+            card_cfg.get("layout_mode", ambient_settings.get("layout_mode", "unified"))
+        ),
         "show_all_day_events": show_all_day,
         "calendar_lookahead_hours": lookahead_hours,
         "show_alerts": show_alerts,

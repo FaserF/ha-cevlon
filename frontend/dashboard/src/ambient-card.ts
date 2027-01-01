@@ -24,6 +24,7 @@ import {
 import { SPATIAL_DEPTH_EVENT_NAME, type SpatialBridgeDetail, resolveEffectiveSpatialState } from "./ambient-spatial";
 import { ambientSpatialStyles } from "./ambient-spatial-styles";
 import { ambientCardStyles } from "./ambient-styles";
+import { ambientUiStyles } from "./ambient-ui-styles";
 
 export type { AmbientCardConfig, AmbientSnapshot } from "./ambient-snapshot";
 
@@ -44,7 +45,7 @@ interface CachedState {
 
 @customElement("smarthome-launcher-ambient-card")
 export class SmartHomeLauncherAmbientCard extends LitElement {
-  static styles = [ambientCardStyles, ambientSpatialStyles];
+  static styles = [ambientCardStyles, ambientSpatialStyles, ambientUiStyles];
 
   @property({ attribute: false }) public hass?: HassLike;
   @property({ type: Boolean, reflect: true }) public panel = false;
@@ -440,7 +441,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       ? stage.items
       : buildInsightCards(snap, this._payload, isDe, this._cfg.commute_label);
     const insights = rawInsights.filter((c) => {
-      const cat = (c.category ?? "").toUpperCase();
+      const cat = (c.category ?? c.badge ?? "").toUpperCase();
       return !cat.includes("COMMUTE") && !cat.includes("PENDEL") && !cat.includes("TRANSIT");
     });
     const hasPinned = Boolean(stage?.has_pinned_alert);
@@ -450,6 +451,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
     const cards = pinnedCard
       ? (rotatingPool.length > 0 ? [pinnedCard, rotatingPool[rotIdx]] : [pinnedCard])
       : (rotatingPool.length > 0 ? [rotatingPool[rotIdx]] : []);
+    const hasPinnedWarningCard = cards.some((c) => c.kind === "weather_warning" || (c.category ?? c.badge ?? "").toUpperCase().includes("WARN"));
     const { pinned, secondary } = buildKpis(snap, this._payload, { showSmarthome, showMedia, isDe });
     const stagePills = stage?.status_pills?.length ? stage.status_pills : [...pinned, ...secondary].slice(0, 3);
 
@@ -480,7 +482,7 @@ export class SmartHomeLauncherAmbientCard extends LitElement {
       liveVideoUrl: liveOk ? activeWp?.url : undefined,
       livePosterUrl: liveOk ? (activeWp?.poster_url || FALLBACK_WALLPAPERS[0].url) : undefined,
       onVideoError: () => { if (activeWp?.url) { this._failedVideoUrls.add(activeWp.url); this._rotateWallpaper(); } },
-      kb, useMediaBg, dimOpacity, shift: this._shift, payload: this._payload, cards, hasPinnedAlert: hasPinned,
+      kb, useMediaBg, dimOpacity, shift: this._shift, payload: this._payload, cards, hasPinnedAlert: hasPinned, hasPinnedWarningCard,
       rotationCount: rotatingPool.length, rotationIndex: rotIdx, pinned: stagePills.slice(0, 3), secSlice: [],
       creditText: [activeWp?.reason, activeWp?.title, activeWp?.source].filter(Boolean).join(" • "),
       hourly: (this._payload?.hourly_forecast ?? []).slice(0, snap.scenario === "morning" ? 5 : 4),

@@ -1,6 +1,7 @@
 import { html, nothing } from "lit";
 import type { AmbientInsightCard, AmbientScreensaverPayload } from "../../types";
-import { livePulseClass, weatherLiveIconClass } from "./ambient-live-icons";
+import { cardIconName, parseKpiPill, renderIcon, weatherIconName } from "./ambient-icons";
+import { livePulseClass } from "./ambient-live-icons";
 import { type MediaInfo, buildQrDataUrl, formatMediaTime, getScenarioLabel } from "./ambient-scenarios";
 import { type AmbientSnapshot, getOfflinePillText } from "./ambient-snapshot";
 
@@ -27,6 +28,7 @@ export interface AmbientRenderContext {
   payload?: AmbientScreensaverPayload;
   cards: AmbientInsightCard[];
   hasPinnedAlert?: boolean;
+  hasPinnedWarningCard?: boolean;
   rotationCount?: number;
   rotationIndex?: number;
   pinned: string[];
@@ -51,7 +53,7 @@ export function renderMediaHero(media: MediaInfo, isDe = false, liveIcons = fals
         : nothing}
       <div class="media-meta">
         <div class="media-badges">
-          <span class="media-src"><span class=${mediaCls}>🎬</span> ${media.source}</span>
+          <span class="media-src"><span class=${mediaCls}>${renderIcon("media")}</span> ${media.source}</span>
           <span class="media-status ${isPaused ? "paused" : "playing"}">
             <span class="status-dot"></span>${statusLabel}
           </span>
@@ -97,13 +99,13 @@ export function renderEnergyBody(snap: AmbientSnapshot, isDe: boolean, liveIcons
   return html`
     <div class="energy-grid">
       <div class="card" style="border-color:rgba(52,211,153,.45)">
-        <div class="cat" style="color:var(--ambient-ok)"><span class=${livePulseClass("energy", liveIcons)}>⚡</span> ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
+        <div class="cat cat-row" style="color:var(--ambient-ok)"><span class=${livePulseClass("energy", liveIcons)}>${renderIcon("energy")}</span> ${isDe ? "ENERGIE LIVE" : "ENERGY LIVE"}</div>
         <div class="power-big">${powerDisplay}</div>
         <div class="csub">${snap.lightsCount} ${lampWord}</div>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
-        <div class="cat" style="color:var(--ambient-warn)">
-          <span class=${livePulseClass("light", liveIcons)}>💡</span> ${isDe ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
+        <div class="cat cat-row" style="color:var(--ambient-warn)">
+          <span class=${livePulseClass("light", liveIcons)}>${renderIcon("light")}</span> ${isDe ? "AKTIVE LICHTER & GERÄTE" : "ACTIVE LIGHTS & DEVICES"}
         </div>
         <div class="list-pills">
           ${snap.activeLights.length
@@ -127,11 +129,11 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
       ? html`
           <div class="mid">
             ${alertItem
-              ? html`<div class="pill alert ${alertItem.severity === "critical" ? "critical" : ""}">
-                  ⚠️ ${alertItem.title}${alertItem.detail ? ` — ${alertItem.detail}` : ""}
+              ? html`<div class="pill alert ico-inline ${alertItem.severity === "critical" ? "critical" : ""}">
+                  ${renderIcon("warning")} ${alertItem.title}${alertItem.detail ? ` — ${alertItem.detail}` : ""}
                 </div>`
               : nothing}
-            ${showMedia && snap.media ? html`<div class="pill media">🎵 ${snap.media.title}</div>` : nothing}
+            ${showMedia && snap.media ? html`<div class="pill media ico-inline">${renderIcon("media")} ${snap.media.title}</div>` : nothing}
           </div>
         `
       : nothing}
@@ -141,13 +143,24 @@ function renderInsightsGrid(ctx: AmbientRenderContext) {
         const qrSrc = buildQrDataUrl(c.qr_url);
         const isUrgent = c.triage_tier === "urgent" || c.triage_tier === "critical" || c.kind === "camera_alert";
         const pct = typeof c.live_card?.progress === "number" ? Math.max(0, Math.min(100, c.live_card.progress)) : null;
+        const catLabel = (c.category || c.badge || "").trim();
+        const warnLvl = Number(c.warning_level ?? 0);
+        const extraCount = Number(c.extra_count ?? 0);
+        const iconName = cardIconName(c.kind, catLabel, c.icon);
         return html`
           <div class="card ${isUrgent ? "urgent" : ""}" style=${`border-color:${c.accent_hex || "rgba(255,255,255,0.16)"}`}>
             <div class="card-row">
               ${c.image_url ? html`<img class="snap-thumb" src=${c.image_url} alt=${c.title} />` : nothing}
               <div class="card-body">
-                <div class="cat" style=${`color:${c.accent_hex || "var(--ambient-accent)"}`}>
-                  ${c.icon || "✨"} ${c.category}${c.live_card?.eta_text ? ` · ${c.live_card.eta_text}` : ""}
+                <div class="cat cat-row" style=${`color:${c.accent_hex || "var(--ambient-accent)"}`}>
+                  ${renderIcon(iconName)}
+                  <span>${catLabel}${c.live_card?.eta_text ? ` · ${c.live_card.eta_text}` : ""}</span>
+                  ${warnLvl > 0
+                    ? html`<span class="meta-tag ${warnLvl >= 3 ? "lvl-high" : ""}">${ctx.isDe ? `Stufe ${warnLvl}` : `Level ${warnLvl}`}</span>`
+                    : nothing}
+                  ${extraCount > 0
+                    ? html`<span class="meta-tag">+${extraCount} ${ctx.isDe ? "weitere" : "more"}</span>`
+                    : nothing}
                 </div>
                 <div class="ctitle">${c.title}</div>
                 <div class="csub">${c.subtitle}</div>
@@ -233,24 +246,21 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
             ? html`
                 <div class="weather">
                   <div class="w-main">
-                    <span class=${weatherLiveIconClass(snap.weather.condition ?? snap.weather.state, Boolean(ctx.liveVideoUrl))}>${snap.weather.icon}</span>
-                    ${snap.weather.temp !== undefined
+                    ${renderIcon(weatherIconName(snap.weather.condition ?? snap.weather.state))}
+                    <span>${snap.weather.temp !== undefined
                       ? `${snap.weather.temp}°C`
-                      : payload?.weather_formatted || snap.weather.label || "—"}
+                      : payload?.weather_formatted || snap.weather.label || "—"}</span>
                   </div>
                   <div class="w-sub">
-                    ${[
-                      snap.weather.label,
-                      snap.weather.locationLabel,
-                      snap.rain ? `💧 ${snap.rain.value}${snap.rain.unit}` : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    ${[snap.weather.label, snap.weather.locationLabel].filter(Boolean).join(" · ")}
+                    ${snap.rain
+                      ? html`<span class="w-rain"><span class="kpi-sep">·</span>${renderIcon("droplet")}<span>${snap.rain.value}${snap.rain.unit}</span></span>`
+                      : nothing}
                   </div>
                   <div class="chips">
-                    ${hourly.map((h) => html`<span class="chip">${h.time} ${h.icon} ${h.temp}</span>`)}
-                    ${snap.hasWarning && snap.warning
-                      ? html`<span class="chip warn"><span class=${livePulseClass("warn", Boolean(ctx.liveVideoUrl))}>⚠️</span> ${snap.warning}</span>`
+                    ${hourly.map((h) => html`<span class="chip">${h.time} ${renderIcon(weatherIconName(h.icon))} ${h.temp}</span>`)}
+                    ${snap.hasWarning && snap.warning && !ctx.hasPinnedWarningCard
+                      ? html`<span class="chip warn">${renderIcon("warning")} <span>${snap.warningDetail?.level ? `${isDe ? "Stufe" : "Level"} ${snap.warningDetail.level}` : snap.warning}${snap.warningDetail?.extra_count ? ` · +${snap.warningDetail.extra_count}` : ""}</span></span>`
                       : nothing}
                   </div>
                 </div>
@@ -273,9 +283,25 @@ export function renderAmbientView(ctx: AmbientRenderContext) {
 
         <div class="bottom">
           <div class="kpi-groups">
-            <div class="kpis">${ctx.pinned.map((k) => html`<span class="kpi pinned">${k}</span>`)}</div>
+            <div class="kpis">${ctx.pinned.map((k) => {
+              const p = parseKpiPill(k);
+              return html`<span class="kpi pinned kpi-${p.kind}">
+                ${renderIcon(p.icon)}
+                ${p.target && p.eta
+                  ? html`<span>${p.target}</span><span class="kpi-sep">·</span><span>${p.eta}</span>`
+                  : html`<span>${p.label}</span>`}
+                ${p.cancelled
+                  ? html`<span class="kpi-delay cancelled">${isDe ? "Ausfall" : "Cancelled"}</span>`
+                  : p.delayBadge
+                    ? html`<span class="kpi-delay">${p.delayBadge}</span>`
+                    : nothing}
+              </span>`;
+            })}</div>
             ${ctx.secSlice.length && snap.scenario !== "night-clock"
-              ? html`<div class="kpis">${ctx.secSlice.map((k) => html`<span class="kpi">${k}</span>`)}</div>`
+              ? html`<div class="kpis">${ctx.secSlice.map((k) => {
+                  const p = parseKpiPill(k);
+                  return html`<span class="kpi kpi-${p.kind}">${renderIcon(p.icon)}<span>${p.label}</span></span>`;
+                })}</div>`
               : nothing}
           </div>
           <div class="credit">${ctx.creditText}</div>
